@@ -8,13 +8,27 @@ Version 1.0.1 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How
 
 ## Quick start
 
-1. **Install.** Paste this line into your AI coding tool:
+1. **Install.** Choose one of the two ways. Both give you the same skill.
+
+   **Way 1: download and upload (no coding needed).** Download the file for your app. Do not unzip it. Open your app's upload page and upload the file, as its help page shows.
+
+   | Your app | 1. Download | 2. Upload it here | Help | Video (optional) |
+   |---|---|---|---|---|
+   | Claude | [Claude zip](https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/releases/download/v1.0.1/organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.0.1.zip) | [claude.ai/plugins](https://claude.ai/plugins) | [Claude help](https://support.claude.com/en/articles/12512180-use-skills-in-claude) | [What are skills?](https://www.youtube.com/watch?v=bjdBVZa66oU) |
+   | ChatGPT | [ChatGPT zip](https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/releases/download/v1.0.1/organic-visibility-audit-skill-by-rudrabha-mukherjee-chatgpt-v1.0.1.zip) | Sidebar: **Plugins > Skills** | [ChatGPT help](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) | [Plugins & Skills](https://www.youtube.com/watch?v=5QPBVrAAdBk) |
+   | Gemini | [Gemini app zip](https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/releases/download/v1.0.1/organic-visibility-audit-skill-by-rudrabha-mukherjee-gemini-app-v1.0.1.zip) | [gemini.google.com/customize/skills](https://gemini.google.com/customize/skills) | [Gemini help](https://support.google.com/gemini/answer/17094296) | |
+
+   On a phone, upload the Gemini file at gemini.google.com in your web browser: the Gemini mobile app cannot upload skill files yet.
+
+   Other apps and the other files: [all steps](docs/install.md).
+
+   **Way 2: let your AI coding tool install it** (for example Claude Code, Codex, Antigravity or Grok Build). Paste this line into it:
 
    ```text
    Install the Organic Visibility Audit Skill by Rudrabha Mukherjee from this repository: https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee. Follow its INSTALL-WITH-AI.md exactly, verify the files, and tell me where it was installed.
    ```
 
-   In a chat app, download your app's zip from the [latest release](https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/releases/latest) and upload it in the app's skill settings ([steps for each app](docs/install.md)).
+   In a chat app, this line may install the skill only inside that one chat. Use Way 1 there.
 2. **Ask:**
 
    ```text
