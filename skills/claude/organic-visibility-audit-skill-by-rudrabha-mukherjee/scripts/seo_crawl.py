@@ -237,6 +237,9 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
         if not robots_allows(groups, UA, path_and_query(u)):
             continue
         r = fetch(u, allow=allow)
+        if r["status"] in (401, 403, 429, 503):   # refused, blocked or rate-limited: stop crawling (methodology)
+            pages.append({"url": mask(u, 150), "status": r["status"], "crawl_stopped_here": True})
+            break
         if r.get("out_of_scope"):
             pages.append({"url": mask(u, 150), "status": None, "not_fetched": mask(r["error"], 120),
                           "redirected_to": mask(r["final_url"], 150)})
@@ -277,8 +280,14 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
         if k and len(v) > 1:
             shown_k = shown(k, 80, "title")
             dup_titles[shown_k] = dup_titles.get(shown_k, 0) + len(v)
-    out = [result("F032", "WARN" if dup_titles else "PASS", {"duplicate_titles_in_sample": dup_titles},
-                  "Duplicate titles in a sample can signal competing pages; confirm intent in MODEL-REVIEW.")]
+    titled = sum(len(v) for v in titles.values())
+    if titled < 2:
+        out = [result("F032", "NOT-VERIFIABLE", {"pages_compared": titled, "duplicate_titles_in_sample": {}},
+                      "At least two readable pages are needed to compare titles.")]
+    else:
+        out = [result("F032", "WARN" if dup_titles else "PASS", {"pages_compared": titled,
+                                                                 "duplicate_titles_in_sample": dup_titles},
+                      "Duplicate titles in a sample can signal competing pages; confirm intent in MODEL-REVIEW.")]
     # ------------------------------------------------ link graph: click depth, hierarchy, orphans, sitemap coverage
     depth = _link_depths(graph, start_n, alias)
     tried = seen | seen_final | set(alias.values())

@@ -14,7 +14,7 @@ if os.name == "nt" and not str(ROOT).startswith("\\\\?\\"):
     ROOT = Path("\\\\?\\" + str(ROOT))  # allow long paths where the system limits them to 260 characters
 SHARED, OUT, ZIPS = ROOT / "shared", ROOT / "skills", ROOT / "dist"  # unpacked skills / release zips
 NAME = "organic-visibility-audit-skill-by-rudrabha-mukherjee"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 REPO_BASE = "https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee"
 POLICY_URL = f"{REPO_BASE}/blob/v{VERSION}/shared/policies/"
 CHANGELOG_URL = f"{REPO_BASE}/blob/v{VERSION}/shared/records/CHANGELOG.md"
@@ -23,19 +23,19 @@ SECURITY_URL = f"{REPO_BASE}/blob/v{VERSION}/SECURITY.md"
 
 NOTES = {
     "claude": """## Platform notes: Claude
-- **Where it works:** Claude Code (`~/.claude/skills/` or `.claude/skills/`; the Code tab of the Claude desktop app uses the same folders) and the Claude apps (Customize > Skills, with code execution on). Installation is not yet tested end to end.
+- **Where it works:** Claude Code (`~/.claude/skills/` or `.claude/skills/`; the Code tab of the Claude desktop app uses the same folders) and the Claude apps (Plugins > Add > Upload plugin; or, where the app still shows Customize, Customize > Skills > + > Create skill > Upload a skill; code execution must be on). Installation is not yet tested end to end.
 - **Network:** Claude Code has network access, so `--url` works. Where the code sandbox has no network, fetch the page with the web fetch tool, save it, then use `--html`. In the Claude apps, try `--url` first, then fall back to `--html`.
 - **Browser (RENDER checks):** use a browser tool if one is connected; otherwise mark RENDER factors NOT-VERIFIABLE with the resolver.
 - **Search (LIVE-SEARCH checks):** use the web search tool and record the query and date.""",
     "chatgpt": """## Platform notes: Codex and ChatGPT
-- **Where it works:** Codex (`~/.agents/skills/` or `.agents/skills/`) and ChatGPT where skills are available (Customize > Skills > Add > Upload from your computer). Installation is not yet tested end to end.
-- **Invoke:** `$organic-visibility-audit-skill-by-rudrabha-mukherjee` or `/skills` in Codex; in ChatGPT, ask for it by name. It starts only when you ask for it.
+- **Where it works:** Codex (`~/.agents/skills/` or `.agents/skills/`) and ChatGPT where skills are available (Plugins > Skills > Add > Upload from your computer). Installation is not yet tested end to end.
+- **Invoke:** in Codex, `$organic-visibility-audit-skill-by-rudrabha-mukherjee` or `/skills` (it starts only when you ask for it). In ChatGPT, type `@` and pick it, or ask for it by name; ChatGPT may also use it when it fits.
 - **Network:** Codex usually has network access, so use `--url`. If the code sandbox has no network, read the page with web browsing, save the HTML and use `--html`.
 - **Search (LIVE-SEARCH checks):** use web search and record the query and date.""",
-    "gemini": """## Platform notes: Gemini CLI and Antigravity
+    "gemini": """## Platform notes: Antigravity and Gemini CLI
 - **Gemini app:** use the separate **gemini-app** zip (the app refuses this full package). That edition has no scripts.
-- **Gemini CLI:** put the folder in `~/.gemini/skills/` or `.gemini/skills/`. Approve activation when asked.
 - **Antigravity:** put the folder in `~/.gemini/config/skills/` (all workspaces) or `.agents/skills/` (one workspace).
+- **Gemini CLI:** Google replaced it with Antigravity CLI on 18 June 2026 for Google AI Pro, Ultra and free users. If you still use it with a work licence or paid API key, put the folder in `~/.gemini/skills/` or `.gemini/skills/` and approve activation when asked.
 - Installation is not yet tested end to end.
 - **Search (LIVE-SEARCH checks):** use Google Search grounding where available and record the query and date.""",
     "universal": """## Platform notes: any tool that reads Agent Skills
@@ -61,9 +61,9 @@ GEMINI_OK = {".md", ".py", ".csv", ".json", ".yaml", ".yml", ".txt"}
 # attribution and licence terms travel with the edition.
 GEMINI_APP_NOTES = f"""## Platform notes: Gemini app edition
 - **This edition has no scripts.** The instructions above do every check by reading the page source, response headers or files that the user pastes or uploads; say which checks could not be done. Report every such check as labelled, never as auto-checked or cited, unless you cite dated evidence.
-- **Install:** More > Customise > Skills > Create > Upload, choose this zip, wait for the files, then click Create (leaving the page discards it). Invoke with `@` and the skill name. Installation is not yet tested end to end.
+- **Install:** Customize (or More > Customize) > Skills > Create > Upload, choose this zip, wait for the files, then click Create. Invoke with `/` (or `@`, where available) and the skill name. Installation is not yet tested end to end.
 - **Included / left out:** ships `policies/NOTICE.md`, `policies/PRIVACY.md` and `policies/LICENSE-CC-BY-4.0.txt`. Left out: `scripts/` and the Apache-2.0 licence text (this edition has no code; full packages: {REPO_TREE_URL}).
-- **Full package:** use the `gemini` zip for Gemini CLI and Antigravity, where scripts can run.
+- **Full package:** use the `gemini` zip for Antigravity and Gemini CLI, where scripts can run.
 - **Search (LIVE-SEARCH checks):** use Google Search grounding where available and record the query and date."""
 
 # Single-file edition: one self-contained Markdown file for apps that accept a single SKILL.md file (the Gemini
@@ -72,7 +72,7 @@ GEMINI_APP_NOTES = f"""## Platform notes: Gemini app edition
 SINGLE_FILE_NOTES = f"""## Platform notes: single-file edition
 - **This edition is one file.** Every file that these instructions name under `references/` is included further down in this same file, under a heading with its path (for example `## File: references/parameters.csv`). Read it there; do not look for separate files.
 - **No scripts.** The instructions above do every check by reading the page source, response headers or files that the user pastes or uploads; say which checks could not be done. Report every such check as labelled, never as auto-checked or cited, unless you cite dated evidence.
-- **Install (not yet tested end to end):** where an app accepts a skill file (for example Gemini app: More > Customise > Skills > Create > Upload), upload this file. Where an app has no skills, attach this file to the chat and ask for an audit that follows it.
+- **Install (not yet tested end to end):** where an app accepts a skill file (for example Gemini app: Customize (or More > Customize) > Skills > Create > Upload), upload this file. Where an app has no skills, attach this file to the chat and ask for an audit that follows it.
 - **Included / left out:** includes the notice (`policies/NOTICE.md`), the privacy note (`policies/PRIVACY.md`) and the CC BY 4.0 licence text (`policies/LICENSE-CC-BY-4.0.txt`) at the end of this file. Left out: `scripts/`, `records/` and the Apache-2.0 licence text (this file has no code; full packages: {REPO_TREE_URL}).
 - **Search (LIVE-SEARCH checks):** use the app's web search where available and record the query and date."""
 

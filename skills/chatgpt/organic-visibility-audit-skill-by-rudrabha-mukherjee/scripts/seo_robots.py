@@ -360,8 +360,8 @@ NAMED_CRAWLERS = (
      "token of its own; Brave says it does not crawl what Googlebot may not crawl, so the Googlebot result is shown "
      "for it. Record the site's intent; do not judge it."),
     ("F367", ("YandexAdditional", "YandexAdditionalBot"), {"*": {"use_star": False}},
-     "Yandex: a YandexAdditional or YandexAdditionalBot group keeps page content out of Yandex's AI answers (Search "
-     "with Alice) without removing the page from Yandex Search. Yandex's robot list marks these tokens as not "
+     "Yandex: a YandexAdditional or YandexAdditionalBot group keeps page content out of Yandex's AI answers "
+     "without removing the page from Yandex Search. Yandex's robot list marks these tokens as not "
      "following the general '*' group, so only a group that names them is counted. Record the site's intent."),
     ("F368", ("Google-GeminiNotebook", "Google-NotebookLM", "APIs-Google"), {},
      "Google lists the Gemini notebook fetcher (Google-GeminiNotebook; formerly Google-NotebookLM) and APIs-Google "

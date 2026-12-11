@@ -11,7 +11,7 @@ Python 3.8+ standard library only.
 import codecs, http.client, ipaddress, os, re, socket, ssl, threading, time, urllib.parse, zlib
 from seo_privacy import mask, mask_url, secret_key
 
-UA = "organic-visibility-audit-skill-by-rudrabha-mukherjee/1.0.0 (+https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee; site audit; GET/HEAD only)"
+UA = "organic-visibility-audit-skill-by-rudrabha-mukherjee/1.0.1 (+https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee; site audit; GET/HEAD only)"
 MAX_BYTES = 5 * 1024 * 1024
 TIMEOUT = 15          # seconds for each connect or read
 TOTAL_TIMEOUT = 30    # seconds for a whole request, including the body
@@ -41,6 +41,7 @@ _REFUSED_NETS = [ipaddress.ip_network(n) for n in (
     "64:ff9b:1::/48",    # local-use NAT64 prefix (RFC 8215)
     "5f00::/16",         # SRv6 segment identifiers (RFC 9602)
     "3fff::/20",         # documentation (RFC 9637)
+    "2001:20::/28",      # ORCHIDv2 (RFC 7343): not globally reachable
 )]
 # IPv6 forms that carry an IPv4 address in their last 32 bits: the IPv4 rules then apply.
 _EMBEDS_V4 = [ipaddress.ip_network(n) for n in ("64:ff9b::/96",      # NAT64 well-known prefix (RFC 6052)
@@ -525,7 +526,7 @@ def fetch(url, method="GET", follow=True, max_bytes=MAX_BYTES, allow=None, heade
             return {"url": url, "final_url": cur, "status": None, "headers": {}, "body": b"", "chain": chain,
                     "error": mask(f"{type(e).__name__}: {e}"), "elapsed_ms": None, "ttfb_ms": None}
         _last_request[0] = time.monotonic()
-        if STOP_ON_LIMIT[0] and (status == 429 or (status == 503 and "retry-after" in rh)):
+        if STOP_ON_LIMIT[0] and status in (429, 503):
             STOPPED.setdefault("run", f"it answered {status}, which asks clients to slow down")
         if status in (301, 302, 303, 307, 308) and follow and "location" in rh:
             nxt = safe_join(cur, rh["location"])

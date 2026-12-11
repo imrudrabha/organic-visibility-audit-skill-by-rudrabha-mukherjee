@@ -9,7 +9,7 @@ requests. robots.txt rules are in seo_robots.py and the bounded same-site crawl 
 imported here too, so seo_site offers them as well.
 Python 3.8+ standard library only.
 """
-import collections, datetime, re, time, urllib.parse
+import collections, datetime, ipaddress, re, time, urllib.parse
 import xml.parsers.expat as expat
 from seo_privacy import mask
 from seo_fetch import (bare_host, conditional_headers_ok, decode, fetch, inflate_limited, safe_host, safe_split,
@@ -404,13 +404,33 @@ def analyse_site(origin, page_path):
     bare = bare_host(p.hostname)
     variant_scope = same_site_scope(bare)   # http/https with and without "www." of the audited host, nothing else
     variants, hop_codes, full_final = {}, {}, {}
-    for v in (f"http://{bare}/", f"https://{bare}/", f"http://www.{bare}/", f"https://www.{bare}/"):
+    try:
+        ip_host = ipaddress.ip_address(bare)
+    except ValueError:
+        ip_host = None
+    if ip_host is not None:   # an IP address has no www. form; an IPv6 address needs brackets in a URL
+        hp = f"[{bare}]" if ip_host.version == 6 else bare
+        variant_urls = (f"http://{hp}/", f"https://{hp}/")
+    else:
+        variant_urls = (f"http://{bare}/", f"https://{bare}/", f"http://www.{bare}/", f"https://www.{bare}/")
+    for v in variant_urls:
         r = fetch(v, method="GET", max_bytes=1024, allow=variant_scope)   # documented exception: the four host variants
         hop_codes[v] = [c["status"] for c in r["chain"]]
         absent = bool(r["error"]) and "no such host" in r["error"]   # only a definite "no such host" answer
         variants[v] = {"final": mask(r["final_url"], 120), "status": r["status"], "hops": len(r["chain"]),
                        "error": r["error"], "absent": absent}
         full_final[v] = r["final_url"]
+        if r.get("refused") and not r.get("out_of_scope"):
+            variants[v]["not_checked"] = True
+    unchecked = [k for k, v in variants.items() if v.get("not_checked")]
+    if unchecked:
+        R.append(result("F157", "NOT-VERIFIABLE", {"variants": variants, "not_checked": unchecked},
+                        "Not every host variant could be checked, because the scan stopped sending requests or "
+                        "refused an address for safety."))
+        R.append(result("F141", "NOT-VERIFIABLE", {"not_checked": unchecked},
+                        "Host-variant redirects could not all be checked, because the scan stopped sending requests "
+                        "or refused an address for safety."))
+        return R, extra
     live = [v for v in variants.values() if not v["absent"]]
     finals = {full_final[k] for k, v in variants.items() if not v["absent"] and v["status"] == 200}
     failed = [k for k, v in variants.items() if not v["absent"] and v["status"] != 200]
@@ -579,8 +599,13 @@ def soft_404_checks(origin):
     probe = origin + "/rm-audit-nonexistent-" + str(int(time.time())) + "/"
     r = fetch(probe, max_bytes=20000, allow=same_origin_scope(origin))
     st = r["status"]
-    f147 = result("F147", "FAIL" if st == 200 else ("PASS" if st in (404, 410) else "INFO"),
-                  {"random_missing_url_status": st}, "A 200 for a missing page suggests soft 404 handling.")
+    if st is None or st in BOT_PROTECTION_STATUSES:
+        f147 = result("F147", "NOT-VERIFIABLE", {"random_missing_url_status": st},
+                      "The missing-page probe got no usable answer (no answer, a block or a rate limit), so soft "
+                      "404 handling is unknown.")
+    else:
+        f147 = result("F147", "FAIL" if st == 200 else ("PASS" if st in (404, 410) else "INFO"),
+                      {"random_missing_url_status": st}, "A 200 for a missing page suggests soft 404 handling.")
     hops = len(r.get("chain") or [])
     ev = {"random_missing_url_status": st, "redirect_hops": hops, "error": r.get("error")}
     if st is None:
@@ -756,6 +781,13 @@ def conditional_checks(resp):
     elif r2["status"] is None:
         f165 = result("F165", "NOT-VERIFIABLE", dict(ev2, error=r2.get("error")),
                       "The request with a non-matching validator got no answer.")
+    elif r2["status"] in BOT_PROTECTION_STATUSES:
+        f165 = result("F165", "NOT-VERIFIABLE", ev2,
+                      "The request with a non-matching validator was refused or rate-limited (%s)." % r2["status"])
+    elif not 200 <= r2["status"] < 300:
+        f165 = result("F165", "WARN", ev2,
+                      "A validator that cannot match should get the full page (200), but the server answered %s."
+                      % r2["status"])
     else:
         f165 = result("F165", "PASS", ev2,
                       "A validator that cannot match got a full answer (%s), not 304%s." % (

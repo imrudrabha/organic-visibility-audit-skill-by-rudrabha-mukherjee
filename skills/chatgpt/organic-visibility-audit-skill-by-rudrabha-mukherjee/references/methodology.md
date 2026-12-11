@@ -99,6 +99,6 @@ Resolution: for each blind spot, give (a) why it matters, (b) the exact data nee
 - [ ] Every finding has an evidence class, a confidence and a severity.
 - [ ] Page-level and site-level findings are kept apart.
 - [ ] Myth-guard factors (`myth_guard = yes`) are not used as reasons to change a site.
-- [ ] No personal data in the report (names of private people, e-mail addresses, phone numbers, ID numbers). The scanner masks these; check the model text too.
+- [ ] No personal data in the report (names of private people, e-mail addresses, phone numbers, ID numbers). The scanner masks e-mail addresses, phone numbers and some ID formats, but not names; check the scanner extracts and the model text.
 - [ ] Limitations section lists every Not verifiable item with its resolver.
 - [ ] Credit line (`report-template.md`, section 10) added unless the operator removed it.

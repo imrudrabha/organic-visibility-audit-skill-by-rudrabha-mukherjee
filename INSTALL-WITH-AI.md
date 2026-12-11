@@ -52,9 +52,9 @@ If you cannot reach this repository or its releases, stop and say so. Do not loo
 ### Step 3: verify the zip (before anything is unpacked)
 
 1. **Checksum.** Compute the SHA-256 of the zip and compare it with its line in `SHA256SUMS.txt`. They must be equal. If not, stop.
-2. **Build record.** If the GitHub CLI (`gh`) is available and signed in, run this, with the real zip file name in quotes and the release tag in place of `v1.0.0` if it differs:
+2. **Build record.** If the GitHub CLI (`gh`) is available and signed in, run this, with the real zip file name in quotes and the release tag in place of `v1.0.1` if it differs:
 
-   `gh attestation verify "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.0.0.zip" --repo imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee --signer-workflow imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/.github/workflows/release.yml --source-ref refs/tags/v1.0.0 --deny-self-hosted-runners`
+   `gh attestation verify "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.0.1.zip" --repo imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee --signer-workflow imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/.github/workflows/release.yml --source-ref refs/tags/v1.0.1 --deny-self-hosted-runners`
 
    - **Passed:** go on.
    - **Rejected** (for example "no matching attestation"): stop and install nothing.

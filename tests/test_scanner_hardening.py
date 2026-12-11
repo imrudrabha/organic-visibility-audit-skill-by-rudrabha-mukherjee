@@ -440,7 +440,8 @@ class SeoAlignment(unittest.TestCase):
         with mock.patch.object(s, "fetch", fake):
             out = s.crawl("https://e.test/", ["https://e.test/a", "https://e.test/b", "https://e.test/c"], 10, g, "ok")
         self.assertEqual(out[0]["id"], "F032")
-        self.assertEqual(out[0]["status"], "PASS")
+        self.assertNotEqual(out[0]["status"], "WARN")             # one page reached three ways is not a duplicate
+        self.assertEqual(out[0]["evidence"]["pages_compared"], 1)  # and one page is too few to compare
 
     def test_heuristics_downgraded(self):
         own = "".join(f'<script src="https://cdn{i}.example.com/a.js"></script>' for i in range(8))
