@@ -13,7 +13,7 @@ Each release has seven package files and two checksum lists (`SHA256SUMS.txt` fo
 | `organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.0.0.zip` | Claude Code and the Claude apps |
 | `organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.0.0.skill` | Claude tools that ask for a `.skill` file (the same bytes as the Claude zip; if your app asks for a zip, use the zip) |
 | `organic-visibility-audit-skill-by-rudrabha-mukherjee-chatgpt-v1.0.0.zip` | Codex and ChatGPT (includes `agents/openai.yaml`) |
-| `organic-visibility-audit-skill-by-rudrabha-mukherjee-gemini-v1.0.0.zip` | Gemini CLI and Antigravity |
+| `organic-visibility-audit-skill-by-rudrabha-mukherjee-gemini-v1.0.0.zip` | Antigravity and Gemini CLI |
 | `organic-visibility-audit-skill-by-rudrabha-mukherjee-gemini-app-v1.0.0.zip` | The Gemini app (no scripts) |
 | `organic-visibility-audit-skill-by-rudrabha-mukherjee-universal-v1.0.0.zip` | Any other tool that reads Agent Skills |
 | `organic-visibility-audit-skill-by-rudrabha-mukherjee-single-file-v1.0.0.md` | One file without scripts, for apps that accept a single skill file |
