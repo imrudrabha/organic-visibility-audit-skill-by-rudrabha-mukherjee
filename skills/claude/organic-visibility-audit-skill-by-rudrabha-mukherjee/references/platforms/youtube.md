@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # YouTube owner checklist
 
-Version 1.0.0, 11 December 2026. Based on official YouTube and Google pages checked on 11 December 2026.
+Version 1.0.1, 11 December 2026. Based on official YouTube and Google pages checked on 11 December 2026.
 
 The YouTube owner checklist has 66 factors (Y001 to Y066) in `youtube-factors.csv`. The channel owner checks them in YouTube Studio and on YouTube. Every factor links to its official help page (the `source_url` column), and each of those pages is also listed in `../sources.csv`. This checklist is not made, checked or endorsed by YouTube or Google.
 

@@ -729,9 +729,11 @@ def analyse_html(html, base_url, headers, headers_available=None):
                         "so indexability is only partly checked."))
     else:
         R.append(result("F116", "PASS", f116_ev))
-    R.append(result("F357", "INFO", {"meta_robots": mask(robots, 100), "x_robots_tag": mask(xrobots, 100)}))
-    snip = {"nosnippet": "nosnippet" in robots + xrobots, "max_snippet": re.findall(r"max-snippet:\s*-?\d+", robots + xrobots),
-            "max_image_preview": re.findall(r"max-image-preview:\s*\w+", robots + xrobots),
+    R.append(result("F357", "INFO", {"meta_robots": mask(robots, 100), "x_robots_tag": mask(xrobots, 100),
+                                     "directives_seen": f116_ev["directives_seen"]}))
+    every = " ".join(v for _, v in directives) + " " + robots + " " + xrobots
+    snip = {"nosnippet": "nosnippet" in every, "max_snippet": sorted(set(re.findall(r"max-snippet:\s*-?\d+", every))),
+            "max_image_preview": sorted(set(re.findall(r"max-image-preview:\s*\w+", every))),
             "data_nosnippet_attr": "data-nosnippet" in html}
     R.append(result("F359", "INFO", snip))
     R.append(result("F358", "INFO", {"data_nosnippet_present": "data-nosnippet" in html}))

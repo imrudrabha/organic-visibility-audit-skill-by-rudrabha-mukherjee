@@ -6,7 +6,7 @@
 
 [project]
 name = "organic-visibility-audit-skill-by-rudrabha-mukherjee"
-version = "1.0.0"
+version = "1.0.1"
 description = "Organic Visibility Audit Skill by Rudrabha Mukherjee: an evidence-based SEO, AEO and GEO audit for websites and YouTube, packaged as an open agent skill."
 readme = "README.md"
 license = "Apache-2.0 AND CC-BY-4.0"

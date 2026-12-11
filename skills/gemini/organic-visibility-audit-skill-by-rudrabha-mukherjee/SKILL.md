@@ -3,19 +3,19 @@ name: organic-visibility-audit-skill-by-rudrabha-mukherjee
 description: Organic Visibility Audit Skill by Rudrabha Mukherjee. Runs an evidence-based audit of organic visibility for websites in web search (Google, Bing, Yahoo, DuckDuckGo, Brave, Yandex) and AI answer engines, covering SEO, AEO and GEO from a catalogue of 411 factors and 41 field checks (catalogue RM-SEO-001 v1.0.0), plus a YouTube owner checklist of 66 factors that the channel owner checks, with official links. Uses scripts first (no AI model in them), with fallbacks, a blind-spot check, a coverage check (cited count reported separately), privacy masking and safe fetching. Other social platforms and app stores are not yet covered. Use it only when someone explicitly asks for an SEO, AEO, GEO or YouTube audit, an organic or AI search visibility review, a technical SEO check, or help with a crawl or indexing problem, or asks why a page or video is not ranking, recommended, indexed or cited in AI answers. A link shared without such a request is not a reason to start. Never promises rankings.
 license: Code Apache-2.0; documents and catalogues CC-BY-4.0. See policies/NOTICE.md
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
   id: "organic-visibility-audit-skill-by-rudrabha-mukherjee"
   author: "Rudrabha Mukherjee"
   catalogue: "RM-SEO-001 v1.0.0 (11 December 2026)"
   released: "2026-12-11"
 ---
 
-# Organic Visibility Audit Skill by Rudrabha Mukherjee v1.0.0
+# Organic Visibility Audit Skill by Rudrabha Mukherjee v1.0.1
 
 Conceived, designed and owned by Rudrabha Mukherjee. Code: Apache-2.0. Documents and catalogues: CC BY 4.0. Keep `policies/NOTICE.md` with every copy.
 
 ## Scope of this version
-Version 1.0.0 audits (1) **websites** for organic visibility in **web search engines** (Google, Bing, Yahoo, DuckDuckGo, Brave, Yandex) and **AI answer engines** (SEO, AEO and GEO), and (2) **YouTube channels and videos** (search, recommendations, Shorts, channel pages, Google Search, Ask YouTube) through the **YouTube owner checklist**: 66 factors that the channel owner checks in YouTube Studio and on YouTube, with official links. Other social platforms and app stores are **not yet covered**: report them as out of scope, never guess.
+Version 1.0.1 audits (1) **websites** for organic visibility in **web search engines** (Google, Bing, Yahoo, DuckDuckGo, Brave, Yandex) and **AI answer engines** (SEO, AEO and GEO), and (2) **YouTube channels and videos** (search, recommendations, Shorts, channel pages, Google Search, Ask YouTube) through the **YouTube owner checklist**: 66 factors that the channel owner checks in YouTube Studio and on YouTube, with official links. Other social platforms and app stores are **not yet covered**: report them as out of scope, never guess.
 
 ## Non-negotiable rules
 1. Evidence first. Never invent findings, numbers, sources or test results.
@@ -71,10 +71,10 @@ If any step fails, use the fallback in `parameters.csv` and `methodology.md` sec
 | `policies/` | NOTICE (copyright and licences), PRIVACY (where data goes), and the full licence texts (Apache-2.0, CC BY 4.0) |
 | `records/` | Version history and changelog |
 
-## Platform notes: Gemini CLI and Antigravity
+## Platform notes: Antigravity and Gemini CLI
 - **Gemini app:** use the separate **gemini-app** zip (the app refuses this full package). That edition has no scripts.
-- **Gemini CLI:** put the folder in `~/.gemini/skills/` or `.gemini/skills/`. Approve activation when asked.
 - **Antigravity:** put the folder in `~/.gemini/config/skills/` (all workspaces) or `.agents/skills/` (one workspace).
+- **Gemini CLI:** Google replaced it with Antigravity CLI on 18 June 2026 for Google AI Pro, Ultra and free users. If you still use it with a work licence or paid API key, put the folder in `~/.gemini/skills/` or `.gemini/skills/` and approve activation when asked.
 - Installation is not yet tested end to end.
 - **Search (LIVE-SEARCH checks):** use Google Search grounding where available and record the query and date.
 

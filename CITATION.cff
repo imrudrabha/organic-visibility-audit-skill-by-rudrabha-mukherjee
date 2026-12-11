@@ -4,7 +4,7 @@ cff-version: 1.2.0
 message: "If you cite this software, please use these details."
 title: "Organic Visibility Audit Skill by Rudrabha Mukherjee"
 type: software
-version: "1.0.0"
+version: "1.0.1"
 date-released: "2026-12-11"
 authors:
   - family-names: "Mukherjee"

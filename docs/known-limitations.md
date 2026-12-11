@@ -35,8 +35,8 @@ The audit-time list of blind spots, with how to resolve each one, is in [`shared
 | Limit | What it means |
 |---|---|
 | **`robots.txt` governs only the crawl** | The page itself, `/robots.txt`, `/llms.txt`, the sitemap, 4 host variants, the "page not found" test and the IndexNow key file are requested before or without `robots.txt` rules. Only the optional `--crawl` follows them. |
-| **GET is not always harmless** | Read-only requests can still trigger actions on badly built sites. The scanner never submits forms, but audit only sites you own or may audit. Stop live requests if the site rate-limits the scan, appears disrupted or asks you to stop. The scanner stops by itself when a site answers 429, or 503 with Retry-After. |
+| **GET is not always harmless** | Read-only requests can still trigger actions on badly built sites. The scanner never submits forms, but audit only sites you own or may audit. Stop live requests if the site rate-limits the scan, appears disrupted or asks you to stop. The scanner stops by itself when a site answers 429 or 503 ("too many requests" or "busy"), and a `--crawl` stops when a page answers 401, 403, 429 or 503. |
 | **Sharing findings** | Share findings privately with an authorised recipient unless you have permission or another lawful basis to publish them. |
 | **Reports as evidence** | A report is not a certified record. If an audit record may be needed as evidence, preserve the original file, timestamps and collection details where lawful. Seek advice on admissibility, certification and retention before submitting it. |
 | **Masking is pattern-based** | It is not anonymisation. Names, titles, descriptions, dates, timestamps and IPv4 addresses stay readable. |
-| **Audited sites see the request** | Live scans show your IP address and the scanner's User-Agent to the audited site. |
+| **Audited sites see the request** | Live scans show your IP address and the scanner's User-Agent (the name it sends to identify itself) to the audited site. |

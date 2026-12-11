@@ -7,8 +7,8 @@
 | Title | Organic Visibility Audit Skill by Rudrabha Mukherjee |
 | Purpose | End-to-end, evidence-based organic visibility audit (SEO, AEO, GEO) of any website from a catalogue of 411 factors and 41 field checks, for AI assistants that read Agent Skills |
 | Document ID | organic-visibility-audit-skill-by-rudrabha-mukherjee |
-| Current version | 1.0.0 |
-| Status | v1.0.0 (11 December 2026): first release. See the changelog below |
+| Current version | 1.0.1 |
+| Status | v1.0.1 (11 December 2026): fixes after an independent review. See the changelog below |
 | Created | 11 December 2026 |
 | Last updated | 11 December 2026 |
 | Conceived, designed and owned by | Rudrabha Mukherjee |
@@ -21,9 +21,20 @@
 
 | Version | Date | Summary |
 |---|---|---|
+| 1.0.1 | 11 Dec 2026 | Fixes after an independent review: more careful verdicts when a site blocks or rate-limits the scan, stops on every 429 or 503, every robots tag read, IPv6 address hosts, updated install notes |
 | 1.0.0 | 11 Dec 2026 | First release: website audit (411 factors, 41 field checks), YouTube owner checklist (66 factors), scripts, source register, notice, privacy and records |
 
 ## Changelog
+
+### 1.0.1 (11 December 2026)
+
+Fixes after an independent review.
+
+- **More careful verdicts:** checks that could not be completed (because the site blocked or rate-limited the scan, or too few pages could be read) are now marked not verifiable instead of passed: duplicate titles, host variants and their redirects, the missing-page test and the cache-validator test.
+- **Stops sooner:** the scanner now stops on every 429 or 503 answer, and a crawl stops at the first page that answers 401, 403, 429 or 503.
+- **Robots tags:** snippet controls are read from every robots meta tag and X-Robots-Tag line, not only the first.
+- **Addresses:** websites addressed by an IPv6 number are handled correctly, and one more reserved address range is refused.
+- **Install notes:** updated upload steps for the Claude apps, ChatGPT and the Gemini app, Antigravity listed before Gemini CLI, and a few plain-English explanations added.
 
 ### 1.0.0 (11 December 2026)
 

@@ -4,7 +4,7 @@
 
 **SEO, AEO and GEO for websites and videos.** An evidence-based audit skill for AI assistants that read Agent Skills, the open skill format. It covers web search, AI answers, local, image and video SEO, plus a YouTube owner checklist for channels and videos.
 
-Version 1.0.0 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How it works](docs/architecture.md) · [FAQ](docs/faq.md) · [Known limitations](docs/known-limitations.md)
+Version 1.0.1 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How it works](docs/architecture.md) · [FAQ](docs/faq.md) · [Known limitations](docs/known-limitations.md)
 
 ## Quick start
 
@@ -82,14 +82,14 @@ python shared/scripts/coverage_check.py verify --scan scan.json --out coverage.j
 
 Each release is built from its version tag by the [release workflow](.github/workflows/release.yml) on a GitHub-hosted runner. Before you unpack or upload a release file:
 
-1. **Checksum.** Compare the zip's SHA-256 with its line in `SHA256SUMS.txt` from the same release.
-   - Windows (PowerShell): `Get-FileHash "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.0.0.zip" -Algorithm SHA256`
-   - macOS: `shasum -a 256 "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.0.0.zip"`; Linux: `sha256sum "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.0.0.zip"`
+1. **Checksum** (a digital fingerprint of the file). Compare the zip's SHA-256 with its line in `SHA256SUMS.txt` from the same release.
+   - Windows (PowerShell): `Get-FileHash "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.0.1.zip" -Algorithm SHA256`
+   - macOS: `shasum -a 256 "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.0.1.zip"`; Linux: `sha256sum "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.0.1.zip"`
    - Use the name of the file you downloaded.
-2. **Build record** (needs the [GitHub CLI](https://cli.github.com/), signed in). Use the name of the file you downloaded, and the release tag if it is not `v1.0.0`:
+2. **Build record** (needs the [GitHub CLI](https://cli.github.com/), signed in). Use the name of the file you downloaded, and the release tag if it is not `v1.0.1`:
 
    ```text
-   gh attestation verify "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.0.0.zip" --repo imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee --signer-workflow imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/.github/workflows/release.yml --source-ref refs/tags/v1.0.0 --deny-self-hosted-runners
+   gh attestation verify "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.0.1.zip" --repo imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee --signer-workflow imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/.github/workflows/release.yml --source-ref refs/tags/v1.0.1 --deny-self-hosted-runners
    ```
 
 This proves the zip was built by this repository's release workflow from that tag. It does not prove the content is right for you.

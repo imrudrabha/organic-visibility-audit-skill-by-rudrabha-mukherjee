@@ -2,7 +2,17 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Changelog
 
-The same record is in the full skill zips as [records/CHANGELOG.md](shared/records/CHANGELOG.md).
+A fuller record (document control and version history) ships inside the skill zips as [records/CHANGELOG.md](shared/records/CHANGELOG.md).
+
+## 1.0.1 (11 December 2026)
+
+Fixes after an independent review.
+
+- **More careful verdicts:** checks that could not be completed (because the site blocked or rate-limited the scan, or too few pages could be read) are now marked not verifiable instead of passed: duplicate titles, host variants and their redirects, the missing-page test and the cache-validator test.
+- **Stops sooner:** the scanner now stops on every 429 or 503 answer, and a crawl stops at the first page that answers 401, 403, 429 or 503.
+- **Robots tags:** snippet controls are read from every robots meta tag and X-Robots-Tag line, not only the first.
+- **Addresses:** websites addressed by an IPv6 number are handled correctly, and one more reserved address range is refused.
+- **Install notes:** updated upload steps for the Claude apps, ChatGPT and the Gemini app, Antigravity listed before Gemini CLI, and a few plain-English explanations added.
 
 ## 1.0.0 (11 December 2026)
 

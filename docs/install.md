@@ -10,13 +10,13 @@ Each release has seven package files and two checksum lists (`SHA256SUMS.txt` fo
 
 | File | For |
 |---|---|
-| `organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.0.0.zip` | Claude Code and the Claude apps |
-| `organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.0.0.skill` | Claude tools that ask for a `.skill` file (the same bytes as the Claude zip; if your app asks for a zip, use the zip) |
-| `organic-visibility-audit-skill-by-rudrabha-mukherjee-chatgpt-v1.0.0.zip` | Codex and ChatGPT (includes `agents/openai.yaml`) |
-| `organic-visibility-audit-skill-by-rudrabha-mukherjee-gemini-v1.0.0.zip` | Antigravity and Gemini CLI |
-| `organic-visibility-audit-skill-by-rudrabha-mukherjee-gemini-app-v1.0.0.zip` | The Gemini app (no scripts) |
-| `organic-visibility-audit-skill-by-rudrabha-mukherjee-universal-v1.0.0.zip` | Any other tool that reads Agent Skills |
-| `organic-visibility-audit-skill-by-rudrabha-mukherjee-single-file-v1.0.0.md` | One file without scripts, for apps that accept a single skill file |
+| `organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.0.1.zip` | Claude Code and the Claude apps |
+| `organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.0.1.skill` | Claude tools that ask for a `.skill` file (the same bytes as the Claude zip; if your app asks for a zip, use the zip) |
+| `organic-visibility-audit-skill-by-rudrabha-mukherjee-chatgpt-v1.0.1.zip` | Codex and ChatGPT (includes `agents/openai.yaml`) |
+| `organic-visibility-audit-skill-by-rudrabha-mukherjee-gemini-v1.0.1.zip` | Antigravity and Gemini CLI |
+| `organic-visibility-audit-skill-by-rudrabha-mukherjee-gemini-app-v1.0.1.zip` | The Gemini app (no scripts) |
+| `organic-visibility-audit-skill-by-rudrabha-mukherjee-universal-v1.0.1.zip` | Any other tool that reads Agent Skills |
+| `organic-visibility-audit-skill-by-rudrabha-mukherjee-single-file-v1.0.1.md` | One file without scripts, for apps that accept a single skill file |
 
 The Claude, ChatGPT, Gemini and universal packages share the same core; only the platform notes in `SKILL.md` differ, and the ChatGPT package also has `agents/openai.yaml`. The Gemini app and single-file editions have no scripts: they work from page source and headers that you paste or upload.
 
@@ -35,7 +35,7 @@ Before the first release, or from a copy of the source code: copy the whole fold
 ## Codex and ChatGPT
 
 - **Codex:** unzip the ChatGPT zip into `~/.agents/skills/` (all projects) or `.agents/skills/` (one project). Start it with `$organic-visibility-audit-skill-by-rudrabha-mukherjee`, or pick it from `/skills`.
-- **ChatGPT** (Business, Enterprise, Healthcare and Edu workspaces where the admin allows skills): in the sidebar open **Plugins**, go to **Skills**, click **Add**, then **Upload from your computer**, and choose the ChatGPT zip. ChatGPT uses the skill when it fits; you can also ask for it by name.
+- **ChatGPT** (Business, Enterprise, Healthcare and Edu workspaces where the admin allows skills): in the sidebar open **Plugins**, go to **Skills**, click **Add**, then **Upload from your computer**, and choose the ChatGPT zip. ChatGPT uses the skill when it fits; you can also type `@` and pick it, or ask for it by name.
 - **Help:** [Set up skills in Codex](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills) · [Upload a skill in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) · [Optional video: Plugins & Skills](https://www.youtube.com/watch?v=5QPBVrAAdBk)
 
 ## Gemini and Antigravity
@@ -43,8 +43,8 @@ Before the first release, or from a copy of the source code: copy the whole fold
 New terminal users: Use Antigravity CLI and follow the Antigravity steps below. Already using Gemini CLI with a supported work licence or paid API key? Follow the Gemini CLI steps below.
 
 - **Gemini app** (on the web or the Mac app): download the `-gemini-app-` zip, the edition made for the app (no scripts).
-  1. In the left bar click **More > Customize**, open **Skills**, click **Create**, then **Upload**, choose the zip and click **Open**.
-  2. Click **Upload**, wait until every file has loaded, review the skill, then click **Create** at the top to save. Leaving the page throws the upload away.
+  1. In the left bar click **Customize** (if you don't see it, click **More** first), open **Skills**, click **Create**, then **Upload**, choose the zip and click **Open**.
+  2. Click **Upload**, wait until every file has loaded, review the skill, then click **Create** at the top to save.
   3. Start it by typing `/` (or `@`, where your app has that shortcut) and choosing the skill.
 - **Gemini CLI:** unzip the Gemini zip into `~/.gemini/skills/` (all projects) or `.gemini/skills/` (one project). Approve the skill when asked.
 - **Antigravity:** unzip the Gemini zip into `~/.gemini/config/skills/` (all workspaces) or `.agents/skills/` (one workspace).
@@ -56,7 +56,7 @@ Unzip the universal zip into the skills folder that your tool's help page names.
 
 ## Check it works
 
-Start a new chat or session. Where your app has a skill list, check that the skill is in it. Then ask: *"Which skill audits organic visibility, what is its version, and which file in it describes the method?"* It should name **organic-visibility-audit-skill-by-rudrabha-mukherjee**, version **1.0.0**, and the file `references/methodology.md`.
+Start a new chat or session. Where your app has a skill list, check that the skill is in it. Then ask: *"Which skill audits organic visibility, what is its version, and which file in it describes the method?"* It should name **organic-visibility-audit-skill-by-rudrabha-mukherjee**, version **1.0.1**, and the file `references/methodology.md`.
 
 ## Build the packages yourself
 

@@ -16,7 +16,7 @@ class GeminiAppSteps(unittest.TestCase):
         text = read("docs/install.md")
         gem = text[text.index("- **Gemini app**"):text.index("- **Gemini CLI:**")]
         self.assertIn("click **Create** at the top to save", gem)
-        self.assertIn("Leaving the page throws the upload away", gem)
+        self.assertIn("click **Customize** (if you don't see it, click **More** first)", gem)
 
     def test_install_guide_names_the_create_button(self):
         self.assertIn("**Create**", read("docs/install.md"))

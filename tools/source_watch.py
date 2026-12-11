@@ -27,7 +27,7 @@ import argparse, csv, hashlib, html, json, os, platform, re, subprocess, sys, ti
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "shared", "scripts"))
 import seo_scan  # noqa: E402  (the skill's scanner: safe fetch, masking)
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_SOURCES = os.path.join(HERE, "..", "shared", "references", "sources.csv")
 RETRY_WAIT = 5
