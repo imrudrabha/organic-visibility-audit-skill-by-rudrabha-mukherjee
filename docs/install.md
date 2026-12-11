@@ -30,13 +30,17 @@ Before the first release, or from a copy of the source code: copy the whole fold
 
 - **Claude apps:** in the sidebar open **Plugins**, click **Add**, then **Upload plugin**, and choose the Claude zip. If your app still shows **Customize**, use **Customize > Skills > + > Create skill > Upload a skill** instead. Code execution must be on.
 - **Claude Code** (also the **Code** tab of the Claude desktop app): unzip into `~/.claude/skills/` (all projects) or `.claude/skills/` (one project).
+- **Help:** [Upload a skill in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude) · [Set up skills in Claude Code](https://code.claude.com/docs/en/skills) · [Optional video: What are skills?](https://www.youtube.com/watch?v=bjdBVZa66oU)
 
 ## Codex and ChatGPT
 
 - **Codex:** unzip the ChatGPT zip into `~/.agents/skills/` (all projects) or `.agents/skills/` (one project). Start it with `$organic-visibility-audit-skill-by-rudrabha-mukherjee`, or pick it from `/skills`.
 - **ChatGPT** (Business, Enterprise, Healthcare and Edu workspaces where the admin allows skills): in the sidebar open **Plugins**, go to **Skills**, click **Add**, then **Upload from your computer**, and choose the ChatGPT zip. ChatGPT uses the skill when it fits; you can also ask for it by name.
+- **Help:** [Set up skills in Codex](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills) · [Upload a skill in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) · [Optional video: Plugins & Skills](https://www.youtube.com/watch?v=5QPBVrAAdBk)
 
 ## Gemini and Antigravity
+
+New terminal users: Use Antigravity CLI and follow the Antigravity steps below. Already using Gemini CLI with a supported work licence or paid API key? Follow the Gemini CLI steps below.
 
 - **Gemini app** (on the web or the Mac app): download the `-gemini-app-` zip, the edition made for the app (no scripts).
   1. In the left bar click **More > Customize**, open **Skills**, click **Create**, then **Upload**, choose the zip and click **Open**.
@@ -44,6 +48,7 @@ Before the first release, or from a copy of the source code: copy the whole fold
   3. Start it by typing `/` (or `@`, where your app has that shortcut) and choosing the skill.
 - **Gemini CLI:** unzip the Gemini zip into `~/.gemini/skills/` (all projects) or `.gemini/skills/` (one project). Approve the skill when asked.
 - **Antigravity:** unzip the Gemini zip into `~/.gemini/config/skills/` (all workspaces) or `.agents/skills/` (one workspace).
+- **Help:** [Upload a skill in the Gemini app](https://support.google.com/gemini/answer/17094296) · [Set up skills in Antigravity](https://antigravity.google/docs/skills/)
 
 ## Other tools that read Agent Skills
 

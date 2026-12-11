@@ -15,6 +15,7 @@ OTHER_ALLOWED = {
     "www.apache.org", "creativecommons.org",          # licence texts
     "policies.google.com", "search.yahoo.com", "www.googleapis.com",  # official service addresses
     "schemas.openxmlformats.org",                     # file format name space
+    "antigravity.google", "code.claude.com", "learn.chatgpt.com",  # official install help pages
     "example.com", "example.org", "host.invalid", "www", "x",  # reserved or placeholder examples
 }
 OWN_REPO = "https://github.com/imrudrabha/"
