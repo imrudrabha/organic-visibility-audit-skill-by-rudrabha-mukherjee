@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 Rudrabha Mukherjee
+# SPDX-License-Identifier: CC-BY-4.0
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{py,yml,yaml,json,md,csv}]
+indent_style = space
+
+[*.py]
+indent_size = 4
+
+[*.{yml,yaml}]
+indent_size = 2

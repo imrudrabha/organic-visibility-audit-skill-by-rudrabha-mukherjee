@@ -1,0 +1,6 @@
+interface:
+  display_name: "Organic Visibility Audit Skill by Rudrabha Mukherjee"
+  short_description: "Website organic visibility audit (SEO, AEO, GEO): 411-factor catalogue, labelled vs cited coverage"
+  default_prompt: "Run a full SEO audit of this URL with the Organic Visibility Audit Skill by Rudrabha Mukherjee:"
+policy:
+  allow_implicit_invocation: false   # start only when the user asks for it

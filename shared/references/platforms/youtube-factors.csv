@@ -1,0 +1,67 @@
+id,area,parameter,official_basis,check_method,myth_guard,source_url
+Y001,Search,Relevance: title description and tags match the target queries,"Search ranks on relevance, engagement and quality; weights vary by search type",OWNER-CHECK+MODEL-REVIEW,no,https://support.google.com/youtube/answer/16090438
+Y002,Search,Engagement for the query: watch time from YouTube search traffic,Engagement includes watch time for that particular query,OWNER-STUDIO,no,https://support.google.com/youtube/answer/16090438
+Y003,Search,Quality: expertise authoritativeness and trust on the topic,Quality signals named: expertise authoritativeness trustworthiness,MODEL-REVIEW,no,https://support.google.com/youtube/answer/16090438
+Y004,Search,No paid placement in organic search results,YouTube does not accept payment for better organic placement,REFERENCE,yes,https://support.google.com/youtube/answer/16090438
+Y005,Search,Search terms that brought viewers (Studio search report),Studio shows what terms viewers searched when they found the content,OWNER-STUDIO,no,https://support.google.com/youtube/answer/9002587
+Y006,Recommendations,Viewer satisfaction: surveys likes shares dislikes and Not interested,Recommendations aim at long-term viewer satisfaction not only watch time,OWNER-STUDIO,no,https://support.google.com/youtube/answer/16533387
+Y007,Recommendations,Average view duration and average percentage viewed,Used as signals to inform ranking,OWNER-STUDIO,no,https://support.google.com/youtube/answer/11914225
+Y008,Recommendations,Audience retention: intro at 30 seconds dips spikes and top moments,Retention report per video (needs 60 s and 100 views),OWNER-STUDIO,no,https://support.google.com/youtube/answer/9314415
+Y009,Recommendations,Impressions and impressions click-through rate read together with view duration,CTR for half of channels ranges 2% to 10%; context matters,OWNER-STUDIO,no,https://support.google.com/youtube/answer/7628154
+Y010,Recommendations,Clickbait warning pattern: high CTR with low average view duration,High CTR plus low view duration and fewer impressions signals clickbait,OWNER-STUDIO,no,https://support.google.com/youtube/answer/7628154
+Y011,Recommendations,Series playlists end screens and calls to action guide viewers to the next video,Named as ways to help viewers find more videos,OWNER-CHECK+MODEL-REVIEW,no,https://support.google.com/youtube/answer/16533387
+Y012,Recommendations,Recognisable and consistent title and thumbnail style,Official optimisation guidance,MODEL-REVIEW,no,https://www.youtube.com/creators/grow/optimize-your-content/
+Y013,Recommendations,Outside factors: topic interest competition and season,YouTube names these as outside influences on performance,REFERENCE,yes,https://support.google.com/youtube/answer/11914225
+Y014,Metadata,Title is accurate gets to the point and puts key words early,Official title guidance,OWNER-CHECK+MODEL-REVIEW,no,https://www.youtube.com/creators/grow/optimize-your-content/
+Y015,Metadata,Title avoids excessive capital letters and emojis,Official title guidance,OWNER-CHECK,no,https://www.youtube.com/creators/grow/optimize-your-content/
+Y016,Metadata,Description within 5000 characters and front-loaded,Maximum 5000 characters; important information first,OWNER-CHECK,no,https://support.google.com/youtube/answer/12948449
+Y017,Metadata,Description shares one or two main words with the title,Use 1-2 main words in both title and description,OWNER-CHECK,no,https://support.google.com/youtube/answer/12948449
+Y018,Metadata,Each description is unique (not only a repeated default text),Make each description unique,OWNER-CHECK+MODEL-REVIEW,no,https://support.google.com/youtube/answer/12948449
+Y019,Metadata,Tags play a minimal role; useful mainly for common misspellings,Tags play a minimal role in discovery,OWNER-CHECK,yes,https://support.google.com/youtube/answer/146402
+Y020,Metadata,Hashtags: 60 or fewer (more than 60 are all ignored),More than 60 hashtags means every hashtag is ignored,OWNER-CHECK,no,https://support.google.com/youtube/answer/6390658
+Y021,Metadata,No plain tag lists or repetitive sentences in the description,Prohibited by the hashtag and spam rules,OWNER-CHECK+MODEL-REVIEW,no,https://support.google.com/youtube/answer/6390658
+Y022,Metadata,Custom thumbnail: JPG or PNG; 16:9 (9:16 for Shorts); at least 640 px; verified account needed,Official thumbnail specification,OWNER-STUDIO+MODEL-REVIEW,no,https://support.google.com/youtube/answer/72431
+Y023,Metadata,Thumbnail is not misleading sexual gory or vulgar,Thumbnail policy,MODEL-REVIEW,no,https://support.google.com/youtube/answer/9229980
+Y024,Metadata,Chapters: first at 00:00; at least three; ascending; each at least 10 seconds,Official chapter requirements,OWNER-CHECK,no,https://support.google.com/youtube/answer/9884579
+Y025,Metadata,Captions or subtitles available,Captions extend reach; no ranking claim is made,OWNER-CHECK,no,https://support.google.com/youtube/answer/2734796
+Y026,Metadata,Default language and default audio language set,Each video records its title language and its audio language; automatic captions use the audio language,OWNER-CHECK,no,https://developers.google.com/youtube/v3/docs/videos
+Y027,Metadata,Translated titles and descriptions for target languages,Translated metadata helps viewers who search in that language,OWNER-CHECK,no,https://support.google.com/youtube/answer/13338784
+Y028,Metadata,Multi-language audio or auto-dubbing considered for other markets,Over 25% of watch time from non-primary languages for adopters,OWNER-STUDIO,no,https://support.google.com/youtube/answer/13338784
+Y029,Metadata,Video location tag where location matters,Location tag lets viewers find content by that location; no ranking claim,OWNER-STUDIO,no,https://support.google.com/youtube/answer/7638112
+Y030,Metadata,Category set to the most fitting category,Category is part of video metadata (categoryId),OWNER-CHECK+MODEL-REVIEW,no,https://developers.google.com/youtube/v3/docs/videos
+Y031,Engagement features,End screens on videos of 25 seconds or more,End screens run in the last 5-20 seconds; not on made-for-kids videos,OWNER-STUDIO,no,https://support.google.com/youtube/answer/6388789
+Y032,Engagement features,Cards (up to 5) pointing to related content,Official cards guidance; not on made-for-kids videos,OWNER-STUDIO,no,https://support.google.com/youtube/answer/6140493
+Y033,Engagement features,Playlists organise videos into series,Playlists help viewers watch more; daily creation limit,OWNER-CHECK+MODEL-REVIEW,no,https://support.google.com/youtube/answer/57792
+Y034,Engagement features,Title and thumbnail A/B testing (Test & compare) where eligible,Winner chosen by watch time not click-through rate,OWNER-STUDIO,no,https://support.google.com/youtube/answer/16391400
+Y035,Shorts,"Shorts classification follows YouTube's current rules (length, square or vertical format, upload date); duration is shown for information only",Shorts limit 3 minutes (from 15 Oct 2024),OWNER-CHECK,no,https://support.google.com/youtube/answer/15424877
+Y036,Shorts,Shorts over 1 minute with an active Content ID claim are blocked,Official rule,OWNER-STUDIO,no,https://support.google.com/youtube/answer/15424877
+Y037,Shorts,Shorts traffic measured separately (Shorts feed source),Traffic source: Shorts vertical viewing experience,OWNER-STUDIO,no,https://support.google.com/youtube/answer/9314355
+Y038,Channel,Handle set (3-30 characters) and consistent with the brand,Handle appears in comments mentions and the @ URL,OWNER-CHECK,no,https://support.google.com/youtube/answer/11585688
+Y039,Channel,Channel name stable (a name change removes the verification badge),Official channel-name guidance,REFERENCE,no,https://support.google.com/youtube/answer/2657964
+Y040,Channel,Channel description clear with up to 14 links,Official channel-description guidance,OWNER-CHECK+MODEL-REVIEW,no,https://support.google.com/youtube/answer/2657964
+Y041,Channel,Channel name and description translated for target markets,Translations help reach a global audience,OWNER-CHECK,no,https://support.google.com/youtube/answer/2657964
+Y042,Channel,Trailer for non-subscribers and featured sections (up to 12),Official layout guidance,OWNER-STUDIO,no,https://support.google.com/youtube/answer/3219384
+Y043,Channel,Channel keywords in basic settings,Field exists in the channel settings (brandingSettings.channel.keywords); its discovery effect is not documented,OWNER-CHECK,yes,https://developers.google.com/youtube/v3/docs/channels
+Y044,Channel,Posts used to keep the audience engaged (not for made-for-kids channels),Official Posts guidance,OWNER-STUDIO,no,https://support.google.com/youtube/answer/7124474
+Y045,Channel,Premieres and live streams planned (publish time matters for these),Publish time matters for Live and Premieres,REFERENCE,no,https://support.google.com/youtube/answer/9080341
+Y046,Audience settings,Made-for-kids setting correct (it turns off comments end screens cards notifications and more),Required by COPPA and the FTC agreement,OWNER-CHECK,no,https://support.google.com/youtube/answer/9528076
+Y047,Policy,AI-generated or altered realistic content disclosed,Disclosure required for realistic altered or synthetic content,OWNER-CHECK+MODEL-REVIEW,no,https://support.google.com/youtube/answer/14328491
+Y048,Policy,No misleading titles thumbnails or descriptions (spam and deceptive practices),Spam deceptive practices and scams policy,MODEL-REVIEW,no,https://support.google.com/youtube/answer/2801973
+Y049,Policy,No fake engagement (bought views or subscribers or sub-for-sub),Fake engagement policy; strikes can end the channel,MODEL-REVIEW,no,https://support.google.com/youtube/answer/3399767
+Y050,Policy,No impersonation of other channels or people,Impersonation policy,MODEL-REVIEW,no,https://support.google.com/youtube/answer/2801947
+Y051,Policy,Links in titles and descriptions go only to allowed destinations,External links policy,OWNER-CHECK+MODEL-REVIEW,no,https://support.google.com/youtube/answer/9054257
+Y052,Policy,No mass-produced or repetitive inauthentic content (monetisation),Inauthentic content policy from 15 Jul 2025,MODEL-REVIEW,no,https://support.google.com/youtube/answer/1311392
+Y053,Google Search,Description timestamps support key moments in Google Search,Google can use YouTube description timestamps for key moments,OWNER-CHECK,no,https://developers.google.com/search/docs/appearance/video
+Y054,Google Search,Own website pages that embed videos use VideoObject (name thumbnailUrl uploadDate),Required VideoObject properties (see website factors F210),SCRIPT-HTML,no,https://developers.google.com/search/docs/appearance/structured-data/video
+Y055,Google Search,Live streams on own website use BroadcastEvent for the LIVE badge,Official structured-data guidance,OWNER-CHECK,no,https://developers.google.com/search/docs/appearance/structured-data/video
+Y056,AI search,Ask YouTube answers start clips at the most relevant timestamp,Ask YouTube ranks on relevance engagement and quality; US English rollout,REFERENCE,no,https://support.google.com/youtube/answer/16943763
+Y057,Measurement,Traffic sources compared (search suggested browse Shorts external),Official traffic source list,OWNER-STUDIO,no,https://support.google.com/youtube/answer/9314355
+Y058,Measurement,Unique viewers used rather than subscriber count to judge the audience,Subscriber count does not represent viewers who watch,OWNER-STUDIO,yes,https://support.google.com/youtube/answer/141805
+Y059,Measurement,View counts compared only within the same counting rules (rules changed 2025 and 2026),Shorts view rule 31 Mar 2025; play-start rule 27 Aug 2026; co-views 16 Nov 2026,REFERENCE,no,https://developers.google.com/youtube/v3/revision_history
+Y060,Myths,Upload time does not affect long-term performance (except Live and Premieres),Official performance FAQ,REFERENCE,yes,https://support.google.com/youtube/answer/141805
+Y061,Myths,One weak video does not penalise the channel,Each piece of content is evaluated individually,REFERENCE,yes,https://support.google.com/youtube/answer/16559651
+Y062,Myths,No universal ideal video length,Official performance FAQ,REFERENCE,yes,https://support.google.com/youtube/answer/16559651
+Y063,Myths,Changing unlisted to public does not significantly affect performance,Official performance FAQ,REFERENCE,yes,https://support.google.com/youtube/answer/16559651
+Y064,Myths,Mixing Shorts long videos and Live is not penalised; monetisation does not affect recommendations,Official performance FAQ,REFERENCE,yes,https://support.google.com/youtube/answer/16559651
+Y065,Myths,AI-made videos can be recommended as broadly as others (disclosure rules still apply),Official recommendations page,REFERENCE,yes,https://support.google.com/youtube/answer/16089387
+Y066,Optimisation,Refreshing titles thumbnails and descriptions of older videos can help discovery,Can help without affecting views and data,MODEL-REVIEW,no,https://www.youtube.com/creators/grow/optimize-your-content/

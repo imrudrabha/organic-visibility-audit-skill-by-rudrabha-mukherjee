@@ -1,0 +1,340 @@
+ref,source,url,note,authority
+01,Google Search Essentials,https://developers.google.com/search/docs/essentials,,official
+02,Google SEO Starter Guide,https://developers.google.com/search/docs/fundamentals/seo-starter-guide,,official
+03,Google Search spam policies,https://developers.google.com/search/docs/essentials/spam-policies,,official
+04,"Google helpful, reliable, people-first content",https://developers.google.com/search/docs/fundamentals/creating-helpful-content,,official
+05,Google ranking principles and ranking hub,https://developers.google.com/search/docs/ranking/principles-for-ranking-results,,official
+06,Google technical SEO,https://developers.google.com/search/docs/fundamentals/get-started,,official
+07,Google canonicalisation,https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls,,official
+08,Google robots meta tags and X-Robots-Tag,https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag,,official
+09,Google sitemaps,https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap,,official
+10,Google crawlable links,https://developers.google.com/search/docs/crawling-indexing/links-crawlable,,official
+11,Google JavaScript SEO,https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics,,official
+12,Google title links,https://developers.google.com/search/docs/appearance/title-link,,official
+13,Google search appearance documentation,https://developers.google.com/search/docs/appearance,,official
+14,Google structured data policies,https://developers.google.com/search/docs/appearance/structured-data/sd-policies,,official
+15,Google article structured data,https://developers.google.com/search/docs/appearance/structured-data/article,,official
+16,Google image SEO,https://developers.google.com/search/docs/appearance/google-images,,official
+17,Google Core Web Vitals,https://developers.google.com/search/docs/appearance/core-web-vitals,,official
+18,web.dev Core Web Vitals thresholds,https://web.dev/articles/defining-core-web-vitals-thresholds,,official
+19,Google generative AI optimisation guide,https://developers.google.com/search/docs/fundamentals/ai-optimization-guide,Read 11 Dec 2026 for F370: Google Search ignores llms.txt files.,official
+21,"Google Search Central changelog (English page)",https://developers.google.com/search/updates,Also: https://developers.google.com/search/updates?hl=en,official
+22,"Google Search Analytics API update, 16 November 2026",https://developers.google.com/search/blog/2026/11/search-analytics-api-update,,official
+23,Google staying informed on ranking updates,https://developers.google.com/search/docs/ranking/stay-informed,,official
+24,Bing Webmaster Guidelines,https://www.bing.com/webmasters/help/bing-webmaster-guidelines-30fba23a,Also: https://www.bing.com/webmasters/help/webmaster-guidelines-30fba23a,official
+25,Microsoft: how Bing delivers search results,https://support.microsoft.com/en-us/bing/how-bing-delivers-search-results,,official
+26,Bing AI Performance report,https://www.bing.com/webmasters/help/ai-performance-9f8e7d6c,,official
+27,Bing new AI preferences (search extract; recheck before changing directives),https://www.bing.com/webmasters/help/new-ai-preferences-2t1cc16d,,official
+28,Yahoo Webmaster tools,https://help.yahoo.com/kb/webmaster-tools-yahoo-search-sln2213.html,,official
+29,Yahoo webmaster resources,https://in.help.yahoo.com/kb/search-for-desktop/webmaster-resources-sln2248.html,,official
+30,Brave Search crawler,https://search.brave.com/help/brave-search-crawler,,official
+31,DuckDuckGo result sources,https://duckduckgo.com/duckduckgo-help-pages/results/sources,,official
+32,DuckDuckBot,https://duckduckgo.com/duckduckgo-help-pages/results/duckduckbot,,official
+33,Yandex site indexing,https://yandex.com/support/webmaster/en/yandex-indexing/site-indexing,,official
+34,Yandex ranking and site quality,https://yandex.com/support/webmaster/en/yandex-indexing/rank.html,,official
+35,Yandex rendering and bot visibility,https://www.yandex.com/support/webmaster/en/robot-workings/vision,,official
+36,Yandex indexing recommendations,https://yandex.com/support/webmaster/en/recommendations/indexing,,official
+37,AOL Search,https://search.aol.com/,,official
+38,Google: how search works,https://developers.google.com/search/docs/fundamentals/how-search-works,,official
+39,Google crawling infrastructure: HTTP status codes,https://developers.google.com/crawling/docs/troubleshooting/http-status-codes,,official
+40,Google crawling infrastructure: crawl budget,https://developers.google.com/crawling/docs/crawl-budget,,official
+41,Google crawling infrastructure: robots.txt specification,https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec,,official
+42,Google crawling infrastructure: faceted navigation,https://developers.google.com/crawling/docs/faceted-navigation,,official
+43,Google: redirects and Search,https://developers.google.com/search/docs/crawling-indexing/301-redirects,,official
+44,Google: mobile-first indexing,https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing,,official
+45,Google: localised page versions,https://developers.google.com/search/docs/specialty/international/localized-versions,,official
+46,Google: URL structure,https://developers.google.com/search/docs/crawling-indexing/url-structure,,official
+47,Google: site moves,https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes,,official
+48,Google: lazy-loaded content,https://developers.google.com/search/docs/crawling-indexing/javascript/lazy-loading,,official
+49,Google: qualifying outbound links,https://developers.google.com/search/docs/crawling-indexing/qualify-outbound-links,,official
+50,Google: ProfilePage structured data,https://developers.google.com/search/docs/appearance/structured-data/profile-page,,official
+51,Google: image licence metadata,https://developers.google.com/search/docs/appearance/structured-data/image-license-metadata,,official
+52,Google: video SEO,https://developers.google.com/search/docs/appearance/video,,official
+53,Google: ecommerce SEO,https://developers.google.com/search/docs/specialty/ecommerce/,,official
+54,Google: high-quality reviews,https://developers.google.com/search/docs/specialty/ecommerce/write-high-quality-reviews,,official
+55,Google Business Profile: local ranking,https://support.google.com/business/answer/7091?hl=en,,official
+56,IndexNow: protocol documentation,https://www.indexnow.org/documentation?hl=en,,standard
+57,Brave: independent index and removal rights,https://search.brave.com/help/brave-search-index-right-to-be-forgotten,,official
+58,Brave Search: API and crawler information,https://api-dashboard.search.brave.com/documentation/resources/help-feedback,,official
+59,Yandex: low-value or low-demand pages,https://www.yandex.com/support/webmaster/en/site-indexing/low-demand,,official
+60,Yandex: duplicate pages,https://yandex.com/support/webmaster/en/yandex-indexing/about-doubles,,official
+61,Google: Search Console guide,https://developers.google.com/search/docs/monitor-debug/search-console-start/,,official
+62,Google: generative AI content guidance,https://developers.google.com/search/docs/fundamentals/using-gen-ai-content/,,official
+63,Google crawling changelog,https://developers.google.com/crawling/docs/changelog,,official
+64,Google: guide to ranking systems,https://developers.google.com/search/docs/appearance/ranking-systems-guide,,official
+65,Google: reviews system,https://developers.google.com/search/docs/appearance/reviews-system,,official
+66,Bing: AI Performance public preview,https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/,,official
+67,DuckDuckGo: removal of traditional results,https://duckduckgo.com/duckduckgo-help-pages/results/can-a-result-be-removed,,official
+68,Yandex: site structure,https://yandex.com/support/webmaster/en/recommendations/site-structure.html,,official
+69,Google: common crawlers and user agents,https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers,,official
+70,Google: verifying crawler and fetcher requests,https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests,,official
+71,Google: crawler overview and HTTP caching,https://developers.google.com/crawling/docs/crawlers-fetchers/overview-google-crawlers,,official
+72,IETF RFC 9309: Robots Exclusion Protocol,https://www.rfc-editor.org/rfc/rfc9309.html,,standard
+73,IETF RFC 9110: HTTP semantics,https://www.rfc-editor.org/rfc/rfc9110.html,,standard
+74,Bing: Webmaster support and indexing diagnostics,https://www.bing.com/webmasters/help/webmaster-support-24ab5ebf,,official
+75,Bing: URL submission,https://www.bing.com/webmasters/help/URL-Submission-62f2860b,,official
+76,Bing: Crawl Control,https://www.bing.com/webmasters/help/crawl-control-55a30303,,official
+77,Bing: Site Scan,https://www.bing.com/webmasters/help/site-scan-623520c9,,official
+78,Bing: URL Inspection,https://www.bing.com/webmasters/help/url-inspection-55a30305,,official
+79,Bing: permanent removal from Bing or Copilot,https://www.bing.com/webmasters/help?topicid=37c07477,,official
+80,Yandex: Clean-param directive,https://yandex.com/support/webmaster/en/robot-workings/clean-param,,official
+81,Yandex: meta tags,https://www.yandex.com/support/webmaster/en/controlling-robot/metatags,,official
+82,Yandex: excluded pages,https://www.yandex.com/support/webmaster/en/site-indexing/excluded-pages,,official
+83,Yandex: robots.txt,https://www.yandex.com/support/webmaster/en/controlling-robot/robots-txt,,official
+84,Yandex: sitemap,https://www.yandex.com/support/webmaster/en/controlling-robot/sitemap,,official
+85,Yandex: site diagnostics and regional recommendations,https://www.yandex.com/support/webmaster/en/diagnosis/recommendations,,official
+86,Google: site names,https://developers.google.com/search/docs/appearance/site-names,,official
+87,Google: page experience,https://developers.google.com/search/docs/appearance/page-experience,,official
+88,Google: intrusive interstitials,https://developers.google.com/search/docs/appearance/avoid-intrusive-interstitials,,official
+89,Google: visual elements gallery,https://developers.google.com/search/docs/appearance/visual-elements-gallery,,official
+90,Google: supported structured data gallery,https://developers.google.com/search/docs/appearance/structured-data/search-gallery,,official
+91,Google: BreadcrumbList,https://developers.google.com/search/docs/appearance/structured-data/breadcrumb,,official
+92,Google: Organization markup,https://developers.google.com/search/docs/appearance/structured-data/organization,,official
+93,Google: paywalled content markup,https://developers.google.com/search/docs/appearance/structured-data/paywalled-content,,official
+94,Google: merchant listing,https://developers.google.com/search/docs/appearance/structured-data/merchant-listing,,official
+95,Google: product variant markup,https://developers.google.com/search/docs/appearance/structured-data/product-variants/,,official
+96,Google: Dataset markup,https://developers.google.com/search/docs/appearance/structured-data/dataset,,official
+97,Google: JobPosting markup,https://developers.google.com/search/docs/appearance/structured-data/job-posting,,official
+98,Google: enriched search,https://developers.google.com/search/docs/appearance/enriched-search-results,,official
+99,Google: Indexing API eligibility and use,https://developers.google.com/search/apis/indexing-api/v3/using-api,,official
+100,Google: translated results,https://developers.google.com/search/docs/appearance/translated-results,,official
+101,Google: Discover guidance,https://developers.google.com/search/docs/appearance/google-discover,,official
+102,Google: February 2026 Discover core update,https://developers.google.com/search/blog/2026/02/discover-core-update,,official
+103,Google: news sitemap,https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap,,official
+104,Google: manual actions report,https://support.google.com/webmasters/answer/9044175,,official
+105,Google: disavow links,https://support.google.com/webmasters/answer/2648487,,official
+106,Google: temporary removals and SafeSearch report,https://support.google.com/webmasters/answer/9689846,,official
+107,Google: debugging traffic drops,https://developers.google.com/search/docs/monitor-debug/debugging-search-traffic-drops,,official
+108,Google: Search Console and Analytics comparison,https://developers.google.com/search/docs/monitor-debug/google-analytics-search-console,,official
+109,Google: search operators,https://developers.google.com/search/docs/monitor-debug/search-operators,,official
+110,Google: A/B testing and search,https://developers.google.com/search/docs/crawling-indexing/website-testing,,official
+111,Google: temporarily pausing an online business,https://developers.google.com/search/docs/crawling-indexing/pause-online-business,,official
+112,Google: May 2026 generative AI search guide announcement,https://developers.google.com/search/blog/2026/05/a-new-resource-for-optimizing,,official
+113,"Google: developer guide, rendering and crawlability",https://developers.google.com/search/docs/fundamentals/get-started-developers,,official
+114,Google: canonicalisation fundamentals,https://developers.google.com/search/docs/crawling-indexing/canonicalization,,official
+115,"Google: combining sitemap extensions, worked XML example",https://developers.google.com/search/docs/crawling-indexing/sitemaps/combine-sitemap-extensions,,official
+116,Google: faceted navigation examples (December 2024),https://developers.google.com/search/blog/2024/12/crawling-december-faceted-nav,,official
+117,Google: alt-text training examples,https://developers.google.com/tech-writing/accessibility/self-study/write-alt-text,,official
+118,Yandex: canonical URLs and duplicate PDF example,https://yandex.com/support/webmaster/en/robot-workings/canonical,,official
+119,Yandex: Sitemap directive examples,https://www.yandex.com/support/webmaster/en/robot-workings/sitemap,,official
+120,Yandex: site errors and Clean-param example,https://www.yandex.com/support/webmaster/en/diagnosis/mistakes,,official
+121,Brave Search: help and snippet explanation,https://search.brave.com/help,,official
+122,Google: core updates and traffic analysis,https://developers.google.com/search/docs/appearance/core-updates,,official
+123,Google: sitemap overview,https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview,,official
+124,Google Search Status Dashboard: December 2026 core update preannouncement,https://status.search.google.com/incidents/AXrqxXXdtSjj3672ux7X,,official
+125,Google Search Status Dashboard: ranking history,https://status.search.google.com/summary,,official
+126,Google: November 2026 core update incident,https://status.search.google.com/incidents/WLxcJyC6jMWMfryxsKMc,,official
+127,Google: back-button hijacking policy announcement,https://developers.google.com/search/blog/2026/04/back-button-hijacking,,official
+128,"Google: site reputation policy update, 28 August 2026",https://developers.google.com/search/blog/2026/08/update-site-reputation-policy,,official
+129,"Google: Inside Googlebot, March 2026, corrected 29 October 2026",https://developers.google.com/search/blog/2026/03/crawler-blog-post,,official
+130,Google: Googlebot file-size limit documentation,https://developers.google.com/search/docs/crawling-indexing/googlebot,,official
+131,"Google: CDN crawling guidance, 11 November 2026",https://developers.google.com/search/blog/2026/11/crawling-cdn,,official
+132,"Google: Search Generative AI performance reports, 3 June 2026",https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports,,official
+133,"Google: Search Console platform properties, 7 July 2026",https://developers.google.com/search/blog/2026/07/search-console-social-video-platforms,,official
+134,"Google: global platform properties rollout, 29 July 2026",https://developers.google.com/search/blog/2026/07/platform-properties-social-video-guide,,official
+135,"Google: web multimodal reporting, 24 September 2026",https://developers.google.com/search/blog/2026/09/web-multimodal-in-sc,,official
+136,Google: generative AI content controls,https://developers.google.com/search/docs/fundamentals/gen-ai-controls,Also: https://support.google.com/gemini/answer/14143489?co=GENIE.Platform%3DAndroid&hl=en-en,official
+137,"Google: shared AI training control, 30 October 2026",https://developers.google.com/search/blog/2026/10/ai-training-control,,official
+138,Microsoft Bing training and grounding preferences,https://blogs.bing.com/search/2026/10/your-content-your-choice-clearer-preferences-for-training-and-grounding/,Also: https://datatracker.ietf.org/doc/draft-kelley-aipref-training-preference-signal/00/,official
+139,"Microsoft Bing: data-nosnippet support, October 2025",https://blogs.bing.com/webmaster/2025/10/Bing-Introduces-Support-for-the-data-nosnippet-HTML-Attribute/,,official
+140,IndexNow: participant registry,https://www.indexnow.org/searchengines.json,,standard
+141,IndexNow: official FAQ and endpoints,https://www.indexnow.org/faq,,standard
+142,"Yahoo: Scout launch, 27 January 2026",https://www.yahooinc.com/press/introducing-yahoo-scout-a-new-ai-answer-engine,,official
+143,Yahoo: Scout exits beta and Pivot Search announcement,https://www.yahooinc.com/press/after-delivering-more-than-3-billion-answers-yahoo-scout-exits-beta-to-underpin-all-of-yahoo-search,,official
+144,Yahoo Help: Scout search,https://help.yahoo.com/kb/yahoo-scout/article-sln37204.html,,official
+146,Google: control the content shared on Search,https://developers.google.com/search/docs/crawling-indexing/control-what-you-share,,official
+147,Google: ranking change feedback,https://developers.google.com/search/docs/ranking/submit-feedback,,official
+148,"Bing: Topics Portfolio beta, 13 October 2026",https://blogs.bing.com/webmaster/2026/10/introducing-topics-portfolio-beta-in-ai-performance/,,official
+149,Google: previous structured-data feature retirement announcement,https://developers.google.com/search/blog/2025/06/simplifying-search-results,,official
+150,"Google: user-triggered fetchers, including Google-Agent",https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers,,official
+151,Google: experimental Web Bot Auth,https://developers.google.com/crawling/docs/crawlers-fetchers/web-bot-auth,,official
+152,Google: allowing verified Google-Agent traffic,https://developers.google.com/crawling/docs/crawlers-fetchers/allow-google-agent,,official
+153,Google Indexing API quotas (7 November 2026 update),https://developers.google.com/search/apis/indexing-api/v3/quota-pricing,,official
+155,"Google Search Quality Rater Guidelines (PDF, version of 10 December 2026)",https://static.googleusercontent.com/media/guidelines.raterhub.com/en//searchqualityevaluatorguidelines.pdf,,official
+158,Google: report spam and quality issues,https://developers.google.com/search/help/report-quality-issues,,official
+159,Google: favorites in Search (formerly Preferred Sources),https://developers.google.com/search/docs/appearance/favorites,,official
+160,Google: Merchant Center product data specification update 2026,https://support.google.com/merchants/answer/16989427?hl=en,,official
+161,Google: Merchant Center announcements,https://support.google.com/merchants/announcements/6192467?hl=en,,official
+162,Ecosia: search result providers,https://support.ecosia.org/article/579-search-results-providers,,official
+163,Ecosia: generative AI features,https://support.ecosia.org/article/1006-ai-search,,official
+164,Yandex: Search with Alice,https://yandex.ru/support/webmaster/en/alice,,official
+165,Microsoft Bing AI answer controls,https://blogs.bing.com/search/2026/11/your-choice-turn-ai-answers-on-or-off-in-bing/,,official
+168,Google: identify Search traffic in analytics and logs,https://developers.google.com/search/docs/monitor-debug/identify-google-search-traffic,Also: https://developers.google.com/search/docs/monitor-debug/identify-google-search-traffic/,official
+169,Google: Search profile badge,https://developers.google.com/search/docs/appearance/search-profiles,,official
+170,Google: VideoObject properties and examples,https://developers.google.com/search/docs/appearance/structured-data/video,,official
+171,Google documentation subscription feed,https://developers.google.com/search/updates/search_docs_updates.rss,,official
+172,Google: evaluating third-party SEO tools and advice,https://developers.google.com/search/docs/fundamentals/third-party-seo,,official
+173,Google: factuality and attribution in generative search,https://developers.google.com/search/docs/fundamentals/gen-ai-attribution-factuality?hl=en,,official
+175,Google canonicalisation troubleshooting,https://developers.google.com/search/docs/crawling-indexing/canonicalization-troubleshooting,,official
+176,Google user-generated spam prevention,https://developers.google.com/search/docs/monitor-debug/prevent-abuse,,official
+177,Google regional search features,https://developers.google.com/search/docs/appearance/aggregator-features,,official
+178,Google UGC Fresh Data Program,https://developers.google.com/search/docs/appearance/ugc-fresh-data-program,,official
+180,Google Search Central Blog archive,https://developers.google.com/search/blog,,official
+181,Google Search Central changelog with the version query parameter,https://developers.google.com/search/updates?version=published,,official
+182,Google Indexing API quickstart and eligibility,https://developers.google.com/search/apis/indexing-api/v3/quickstart,,official
+183,Google-Extended product token,https://developers.google.com/crawling/docs/google-extended,The IETF AI Preferences working group is ref 213.,official
+185,"Bing intents, topics and Citation Share",https://blogs.bing.com/search/2026/6/New-AI-Visibility-Insights-in-Bing-Webmaster-Tools-Intents-Topics-Citation-Share-Compare/,,official
+186,Bingbot identity verification,https://blogs.bing.com/webmaster/2012/8/How-to-Verify-that-Bingbot-is-Bingbot/,Also: https://blogs.bing.com/webmaster/2020/9/Bing-Webmaster-Tools-makes-it-easy-to-edit-and-verify-your-robots-txt/,official
+187,Bing robots.txt tester,https://blogs.bing.com/webmaster/2020/9/Bing-Webmaster-Tools-makes-it-easy-to-edit-and-verify-your-robots-txt/,,official
+188,Microsoft Foundry web search tools,https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/web-search,,official
+189,OpenAI crawlers,https://developers.openai.com/api/docs/bots,,official
+190,ChatGPT search help: searching the web with ChatGPT,https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt,Checked 11 Dec 2026: this help page is the working OpenAI address for ChatGPT search.,official
+192,Anthropic bot and training controls,https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler,,official
+193,Claude web-search help,https://support.claude.com/en/articles/10684626-enable-and-use-web-search,,official
+194,Perplexity crawler controls,https://docs.perplexity.ai/docs/resources/perplexity-crawlers,,official
+195,Perplexity answer-engine help,https://www.perplexity.ai/help-center/en/articles/10352155-what-is-perplexity,,official
+196,Meta web crawlers,https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers,,official
+197,Meta real-time news and content,https://about.fb.com/news/2025/12/bringing-more-real-time-news-and-content-to-meta-ai/,,official
+198,Meta search integration announcement,https://about.fb.com/news/2024/04/meta-ai-assistant-built-with-llama-3/?who=meta,,official
+199,Applebot publisher guidance,https://support.apple.com/en-in/119829,,official
+200,"Apple Siri, Dictation and privacy",https://www.apple.com/in/legal/privacy/data/en/ask-siri-dictation/,,official
+201,Apple Intelligence and ChatGPT integration,https://www.apple.com/in/newsroom/2025/03/apple-intelligence-features-are-now-available-in-india/,,official
+202,DuckDuckGo Search Assist,https://duckduckgo.com/duckduckgo-help-pages/results/ai-assisted-answers,,official
+203,DuckAssistBot,https://duckduckgo.com/duckduckgo-help-pages/results/duckassistbot,,official
+204,Brave Answer with AI,https://brave.com/blog/answer-with-ai/,,official
+205,Brave Summarizer history,https://brave.com/blog/ai-summarizer/,,official
+206,Brave LLM Context API,https://api-dashboard.search.brave.com/documentation/services/llm-context,,official
+207,Brave AI Answers API,https://api-dashboard.search.brave.com/documentation/services/answers,,official
+209,Yandex robot identity verification,https://yandex.ru/support/webmaster/en/robot-workings/check-yandex-robots.html?lang=en,,official
+210,Yahoo Scout getting-started help,https://help.yahoo.com/kb/yahoo-scout/started-yahoo-scout-search-sln37203.html,,official
+211,Gemini Apps related sources,https://support.google.com/gemini/answer/14143489?co=GENIE.Platform%3DAndroid&hl=en-en,,official
+212,GA4 custom channel groups,https://support.google.com/analytics/answer/13051316?hl=en-SG,,official
+213,IETF AI Preferences working group,https://datatracker.ietf.org/wg/aipref/about/,,standard
+214,Machine-Readable Training Preference Signal Internet-Draft,https://datatracker.ietf.org/doc/draft-kelley-aipref-training-preference-signal/00/,,standard
+215,Cloudflare managed robots.txt and Content Signals,https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/,,official
+216,Cloudflare AI Crawl Control,https://developers.cloudflare.com/ai-crawl-control/,,official
+217,Really Simple Licensing specification,https://rslstandard.org/,,standard
+219,W3C Community Group TDM Reservation Protocol,https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240510/,,standard
+229,Google AI Overviews May 2024 announcement,https://blog.google/products-and-platforms/products/search/generative-ai-google-search-may-2024/,,official
+230,Google AI Mode March 2025 announcement,https://blog.google/products-and-platforms/products/search/ai-mode-search/,,official
+231,Google historical Search Generative Experience announcement,https://blog.google/products-and-platforms/products/search/generative-ai-search/,,official
+233,OpenAI Agentic Commerce Protocol announcement,https://openai.com/index/buy-it-in-chatgpt/,,official
+234,Google Agent Payments Protocol announcement,https://cloud.google.com/blog/products/ai-machine-learning/announcing-agents-to-payments-ap2-protocol,,official
+236,Model Context Protocol specification,https://modelcontextprotocol.io/specification/2026-07-28,,standard
+239,DuckDuckGo historical DuckAssist announcement,https://spreadprivacy.com/duckassist-launch/,,official
+240,"Google Search Console Help | Search generative AI control, exact option wording and property",https://support.google.com/webmasters/answer/16908024?hl=en,,official
+241,Google Crawling Infrastructure | Create a robots.txt file (visible official examples),https://developers.google.com/crawling/docs/robots-txt/create-robots-txt,,official
+242,Gemini Apps Help | View related sources on desktop (visible official guidance),https://support.google.com/gemini/answer/14143489?co=GENIE.Platform%3DWeb&hl=en,,official
+243,"Sitemaps protocol | XML fields, escaping and index samples",https://www.sitemaps.org/protocol.html,,standard
+244,Google Search Central | Image sitemap sample and fields,https://developers.google.com/search/docs/crawling-indexing/sitemaps/image-sitemaps,,official
+245,Google Search Central | Video sitemap sample and fields,https://developers.google.com/search/docs/crawling-indexing/sitemaps/video-sitemaps,,official
+246,Microsoft Bing: Media RSS video feed fields and templates,https://www.bing.com/webmasters/help/?topicid=350cfabf,,official
+247,"Google Search Console API: Search Analytics query (field definitions)",https://developers.google.com/webmaster-tools/v1/searchanalytics/query,,official
+248,"Google Search Console API: URL Inspection index.inspect (field definitions)",https://developers.google.com/webmaster-tools/v1/urlInspection.index/inspect,,official
+249,"Google Analytics Data API: create a report (field definitions)",https://developers.google.com/analytics/devguides/reporting/data/v1/basics,,official
+250,Google Search Central: product snippet structured data (field definitions),https://developers.google.com/search/docs/appearance/structured-data/product-snippet,,official
+251,Google Search Central: SoftwareApplication structured data (field definitions),https://developers.google.com/search/docs/appearance/structured-data/software-app,,official
+252,Google Search Central: Recipe structured data (field definitions),https://developers.google.com/search/docs/appearance/structured-data/recipe,,official
+253,Google Search Central: LocalBusiness structured data (field definitions),https://developers.google.com/search/docs/appearance/structured-data/local-business,,official
+254,Google Search Central: Event structured data (field definitions),https://developers.google.com/search/docs/appearance/structured-data/event,,official
+255,"Google Search Central: Review snippet (Review, AggregateRating) structured data (field definitions)",https://developers.google.com/search/docs/appearance/structured-data/review-snippet,,official
+256,Google Search Central: meta descriptions and snippets (field definitions),https://developers.google.com/search/docs/appearance/snippet,,official
+257,"The Open Graph protocol (field definitions)",https://ogp.me/,,standard
+258,"IETF RFC 9110: HTTP Semantics, datatracker copy (field definitions)",https://datatracker.ietf.org/doc/html/rfc9110,,standard
+259,"IETF RFC 9111: HTTP Caching (field definitions)",https://datatracker.ietf.org/doc/html/rfc9111,,standard
+260,"web.dev: Web Vitals (field definitions)",https://web.dev/articles/vitals,,official
+261,"Search Console Help: impressions, position and clicks (field definitions)",https://support.google.com/webmasters/answer/7042828,,official
+262,Google Search Central: DiscussionForumPosting and SocialMediaPosting structured data (field definitions),https://developers.google.com/search/docs/appearance/structured-data/discussion-forum,,official
+263,Google Search Central: Education Q&A structured data (field definitions),https://developers.google.com/search/docs/appearance/structured-data/education-qa,,official
+264,Google Search Central: Course list structured data (field definitions),https://developers.google.com/search/docs/appearance/structured-data/course,,official
+265,Google Search Central: Carousel (ItemList) structured data (field definitions),https://developers.google.com/search/docs/appearance/structured-data/carousel,,official
+266,Google Search Central: Q&A page (QAPage) structured data (field definitions),https://developers.google.com/search/docs/appearance/structured-data/qapage,,official
+267,Google Search Central: MerchantReturnPolicy structured data (field definitions),https://developers.google.com/search/docs/appearance/structured-data/return-policy,,official
+268,"Google Merchant Center Help: product data specification (field definitions)",https://support.google.com/merchants/answer/7052112?hl=en,,official
+269,Google Search Central: favicon in search results (field definitions),https://developers.google.com/search/docs/appearance/favicon-in-search,,official
+270,YouTube Help: How YouTube search works,https://support.google.com/youtube/answer/16090438,"Source for Y001, Y002, Y003, Y004 in platforms/youtube-factors.csv.",official
+271,YouTube Help: Get started with YouTube Insights,https://support.google.com/youtube/answer/9002587,Source for Y005 in platforms/youtube-factors.csv.,official
+272,YouTube Help: YouTube's Recommendation System,https://support.google.com/youtube/answer/16533387,"Source for Y006, Y011 in platforms/youtube-factors.csv.",official
+273,YouTube Help: Search & discovery tips,https://support.google.com/youtube/answer/11914225,"Source for Y007, Y013 in platforms/youtube-factors.csv.",official
+274,YouTube Help: Measure key moments for audience retention,https://support.google.com/youtube/answer/9314415,Source for Y008 in platforms/youtube-factors.csv.,official
+275,YouTube Help: Impressions & click-through-rate FAQs,https://support.google.com/youtube/answer/7628154,"Source for Y009, Y010 in platforms/youtube-factors.csv.",official
+276,YouTube for Creators: Optimize & Evolve Your Content on YouTube,https://www.youtube.com/creators/grow/optimize-your-content/,"Source for Y012, Y014, Y015, Y066 in platforms/youtube-factors.csv.",official
+277,YouTube Help: Tips for video descriptions,https://support.google.com/youtube/answer/12948449,"Source for Y016, Y017, Y018 in platforms/youtube-factors.csv.",official
+278,YouTube Help: Add tags to your YouTube videos,https://support.google.com/youtube/answer/146402,Source for Y019 in platforms/youtube-factors.csv.,official
+279,YouTube Help: Find playlists & videos using hashtags,https://support.google.com/youtube/answer/6390658,"Source for Y020, Y021 in platforms/youtube-factors.csv.",official
+280,YouTube Help: Add custom thumbnails on YouTube,https://support.google.com/youtube/answer/72431,Source for Y022 in platforms/youtube-factors.csv.,official
+281,YouTube Help: Thumbnails policy,https://support.google.com/youtube/answer/9229980,Source for Y023 in platforms/youtube-factors.csv.,official
+282,YouTube Help: Video Chapters,https://support.google.com/youtube/answer/9884579,Source for Y024 in platforms/youtube-factors.csv.,official
+283,YouTube Help: Add subtitles & captions,https://support.google.com/youtube/answer/2734796,Source for Y025 in platforms/youtube-factors.csv.,official
+284,YouTube Help: Add Multi-language features to your videos,https://support.google.com/youtube/answer/13338784,"Source for Y026, Y027, Y028 in platforms/youtube-factors.csv.",official
+285,YouTube Help: Tag your location on videos and live streams,https://support.google.com/youtube/answer/7638112,Source for Y029 in platforms/youtube-factors.csv.,official
+286,YouTube Data API: Videos,https://developers.google.com/youtube/v3/docs/videos,Source for Y030 in platforms/youtube-factors.csv.,official
+287,YouTube Help: Add end screens to videos,https://support.google.com/youtube/answer/6388789,Source for Y031 in platforms/youtube-factors.csv.,official
+288,YouTube Help: Add info cards to videos,https://support.google.com/youtube/answer/6140493,Source for Y032 in platforms/youtube-factors.csv.,official
+289,YouTube Help: Create & manage playlists,https://support.google.com/youtube/answer/57792,Source for Y033 in platforms/youtube-factors.csv.,official
+290,YouTube Help: A/B test titles & thumbnails,https://support.google.com/youtube/answer/16391400,Source for Y034 in platforms/youtube-factors.csv.,official
+291,YouTube Help: Understand three-minute YouTube Shorts,https://support.google.com/youtube/answer/15424877,"Source for Y035, Y036 in platforms/youtube-factors.csv.",official
+292,YouTube Help: Understand your YouTube video reach,https://support.google.com/youtube/answer/9314355,"Source for Y037, Y057 in platforms/youtube-factors.csv.",official
+293,YouTube Help: Learn about YouTube handles,https://support.google.com/youtube/answer/11585688,Source for Y038 in platforms/youtube-factors.csv.,official
+294,YouTube Help: Manage your YouTube channel's profile,https://support.google.com/youtube/answer/2657964,"Source for Y039, Y040, Y041 in platforms/youtube-factors.csv.",official
+295,YouTube Help: Customize your YouTube channel layout,https://support.google.com/youtube/answer/3219384,Source for Y042 in platforms/youtube-factors.csv.,official
+296,YouTube Data API: Channels,https://developers.google.com/youtube/v3/docs/channels,Source for Y043 in platforms/youtube-factors.csv.,official
+297,YouTube Help: Create a post,https://support.google.com/youtube/answer/7124474,Source for Y044 in platforms/youtube-factors.csv.,official
+298,YouTube Help: Premiere a new video,https://support.google.com/youtube/answer/9080341,Source for Y045 in platforms/youtube-factors.csv.,official
+299,"YouTube Help: Determining if your content is ""made for kids""",https://support.google.com/youtube/answer/9528076,Source for Y046 in platforms/youtube-factors.csv.,official
+300,YouTube Help: Disclosing use of GenAI content,https://support.google.com/youtube/answer/14328491,Source for Y047 in platforms/youtube-factors.csv.,official
+301,YouTube Help: Spam Policy,https://support.google.com/youtube/answer/2801973,Source for Y048 in platforms/youtube-factors.csv.,official
+302,YouTube Help: Fake engagement policy,https://support.google.com/youtube/answer/3399767,Source for Y049 in platforms/youtube-factors.csv.,official
+303,YouTube Help: Impersonation policy,https://support.google.com/youtube/answer/2801947,Source for Y050 in platforms/youtube-factors.csv.,official
+304,YouTube Help: External links policy,https://support.google.com/youtube/answer/9054257,Source for Y051 in platforms/youtube-factors.csv.,official
+305,YouTube Help: YouTube channel monetization policies,https://support.google.com/youtube/answer/1311392,Source for Y052 in platforms/youtube-factors.csv.,official
+306,YouTube Help: Search with Ask YouTube,https://support.google.com/youtube/answer/16943763,Source for Y056 in platforms/youtube-factors.csv.,official
+307,YouTube Help: YouTube performance FAQ & Troubleshooting,https://support.google.com/youtube/answer/141805,"Source for Y058, Y060 in platforms/youtube-factors.csv.",official
+308,YouTube Data API: Revision History,https://developers.google.com/youtube/v3/revision_history,Source for Y059 in platforms/youtube-factors.csv.,official
+309,YouTube Help: Good to know about recommendations for YouTube's recommendation system,https://support.google.com/youtube/answer/16559651,"Source for Y061, Y062, Y063, Y064 in platforms/youtube-factors.csv.",official
+310,YouTube Help: How YouTube recommendations work,https://support.google.com/youtube/answer/16089387,Source for Y065 in platforms/youtube-factors.csv.,official
+311,W3C Web Content Accessibility Guidelines (WCAG) 2.2,https://www.w3.org/TR/WCAG22/,,standard
+312,Schema.org: getting started with the vocabulary,https://schema.org/docs/gs.html,,standard
+313,Google Search Central: introduction to structured data markup,https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data,,official
+314,Chrome for Developers: Lighthouse llms.txt audit (agentic browsing audits),https://developer.chrome.com/docs/lighthouse/agentic-browsing/llms-txt,Page dated 5 May 2026.,official
+315,"Google: How Search works, ranking results",https://www.google.com/search/howsearchworks/how-search-works/ranking-results/,,official
+316,Google Trends Help: FAQ about Google Trends data,https://support.google.com/trends/answer/4365533?hl=en,,official
+317,Google Search Central: Help Google understand your ecommerce site structure,https://developers.google.com/search/docs/specialty/ecommerce/help-google-understand-your-ecommerce-site-structure,,official
+318,Google Search Central: Sitelinks,https://developers.google.com/search/docs/appearance/sitelinks,,official
+319,W3C WAI: Headings tutorial,https://www.w3.org/WAI/tutorials/page-structure/headings/,,standard
+320,Google Search Central: Meta tags and attributes that Google supports,https://developers.google.com/search/docs/crawling-indexing/special-tags,,official
+321,W3C WCAG technique H49: Semantic markup for emphasized text,https://www.w3.org/WAI/WCAG22/Techniques/html/H49,,standard
+322,Google Search Central: Featured snippets and your website,https://developers.google.com/search/docs/appearance/featured-snippets,,official
+323,Google Search Central: Byline dates in Google Search,https://developers.google.com/search/docs/appearance/publication-dates,,official
+324,Google Publisher Center Help: Google News policies,https://support.google.com/news/publisher-center/answer/6204050?hl=en,,official
+325,Google Search Central Blog: Understanding the sources behind Google News,https://developers.google.com/search/blog/2021/06/google-news-sources,,official
+326,Search Console Help: URL Inspection tool,https://support.google.com/webmasters/answer/9012289?hl=en,,official
+327,Google Search Central: Ask Google to recrawl your URLs,https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl,,official
+328,Google Search Central: Changing web hosting without URL changes,https://developers.google.com/search/docs/crawling-indexing/site-move-no-url-changes,,official
+329,IETF RFC 3986: URI Generic Syntax,https://www.rfc-editor.org/rfc/rfc3986.html,,standard
+330,Google Search Central: Pagination and incremental page loading,https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading,,official
+331,Google Search Central: Fix Search-related JavaScript problems,https://developers.google.com/search/docs/crawling-indexing/javascript/fix-search-javascript,,official
+332,web.dev: Time to First Byte (TTFB),https://web.dev/articles/ttfb,,official
+333,web.dev: Optimize Largest Contentful Paint,https://web.dev/articles/optimize-lcp,,official
+334,web.dev: Optimize Interaction to Next Paint,https://web.dev/articles/optimize-inp,,official
+335,web.dev: Reduce JavaScript payloads with code splitting,https://web.dev/articles/reduce-javascript-payloads-with-code-splitting,,official
+336,web.dev: Best practices for fonts,https://web.dev/articles/font-best-practices,,official
+337,web.dev: Establish network connections early,https://web.dev/articles/preconnect-and-dns-prefetch,,official
+338,web.dev: Efficiently load third-party JavaScript,https://web.dev/articles/optimizing-content-efficiency-loading-third-party-javascript,,official
+339,web.dev: Why lab and field data can be different,https://web.dev/articles/lab-and-field-data-differences,,official
+340,Google Search Central: Employer rating structured data,https://developers.google.com/search/docs/appearance/structured-data/employer-rating,,official
+341,Google Search Central: Speakable (beta) structured data,https://developers.google.com/search/docs/appearance/structured-data/speakable,,official
+342,Google Search Central: Structured data testing tools,https://developers.google.com/search/docs/appearance/structured-data,,official
+343,Google Help: About knowledge panels,https://support.google.com/knowledgepanel/answer/9163198?hl=en,,official
+344,Apple Podcasts for Creators: Present your podcast,https://podcasters.apple.com/support/867-featured-present-your-podcast,,official
+345,Google Search Central: Managing multi-regional and multilingual sites,https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites,,official
+346,Google Business Profile Help: Guidelines for representing your business on Google,https://support.google.com/business/answer/3038177?hl=en,,official
+347,Google Merchant Center Help: About landing page requirements,https://support.google.com/merchants/answer/4752265?hl=en,,official
+348,Google Search Central: Share your product data with Google,https://developers.google.com/search/docs/specialty/ecommerce/share-your-product-data-with-google,,official
+349,Google Search Central: Loyalty program (MemberProgram) structured data,https://developers.google.com/search/docs/appearance/structured-data/loyalty-program,,official
+350,Google Merchant Center Help: Checkout link template,https://support.google.com/merchants/answer/13580733?hl=en,,official
+351,Google Search Central: File types indexable by Google,https://developers.google.com/search/docs/crawling-indexing/indexable-file-types,,official
+352,Apple Developer: App Store search,https://developer.apple.com/app-store/search/,,official
+353,Search Console Help: Page indexing report,https://support.google.com/webmasters/answer/7440203?hl=en,,official
+354,Search Console Help: Crawl Stats report,https://support.google.com/webmasters/answer/9679690?hl=en,,official
+355,Google: Search engine testing and evaluation,https://www.google.com/search/howsearchworks/how-search-works/rigorous-testing/,,official
+356,Content Signals (Cloudflare): the Content-Signal line for robots.txt,https://contentsignals.org/,,official
+357,The /llms.txt file (llmstxt.org): the llms.txt format,https://llmstxt.org/,"The format's own page: a proposal, not a standard of a standards body.",standard
+358,WHATWG URL Standard,https://url.spec.whatwg.org/,,standard
+359,WHATWG HTML Standard: the lang attribute,https://html.spec.whatwg.org/multipage/dom.html#the-lang-and-xml:lang-attributes,,standard
+360,"IANA: Link Relations registry (canonical, alternate)",https://www.iana.org/assignments/link-relations/link-relations.xhtml,,standard
+361,IANA: Language Subtag Registry (language and region codes),https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry,,standard
+362,IANA: Media Types registry,https://www.iana.org/assignments/media-types/media-types.xhtml,,standard
+363,IANA: HTTP Status Code registry,https://www.iana.org/assignments/http-status-codes/http-status-codes.xhtml,,standard
+364,"IANA: Root Zone Database (top-level domains, including country codes)",https://www.iana.org/domains/root/db,,standard
+365,ICANN: Internationalized Domain Names (IDNs),https://www.icann.org/resources/pages/idn-2012-02-25-en,,standard

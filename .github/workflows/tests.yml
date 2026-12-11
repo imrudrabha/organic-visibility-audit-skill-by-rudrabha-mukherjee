@@ -1,0 +1,84 @@
+# SPDX-FileCopyrightText: 2026 Rudrabha Mukherjee
+# SPDX-License-Identifier: Apache-2.0
+# Tests on every push to a branch, on fresh standard GitHub-hosted runners.
+# Two Python versions: the newest stable one (job "tests") and the oldest supported one, 3.8 (job "tests-python38").
+# Python 3.8 has no build for ubuntu-latest (Ubuntu 26.04), so that job uses the standard ubuntu-24.04 runner.
+# Read-only token. Pull requests from forks start nothing here. One secret: CONTENT_RULES (job "content-check").
+name: tests
+on:
+  push:
+    branches:
+      - "**"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+      - name: Runner rule (standard GitHub-hosted runners only, actions pinned, read-only by default)
+        run: python -I tools/check_hosted_only.py
+      - name: Build and validate the packages, and check they match the committed skills/
+        run: |
+          python -I tools/build_packages.py
+          git diff --exit-code --stat -- skills
+      - name: Lint with ruff (exact version, installed only if its SHA-256 hash matches)
+        run: |
+          python -m venv "$RUNNER_TEMP/ci"
+          "$RUNNER_TEMP/ci/bin/python" -m pip install --quiet --only-binary :all: --require-hashes -r tools/requirements-ci.txt
+          "$RUNNER_TEMP/ci/bin/python" -m ruff check --no-cache .
+      - name: Regression tests (synthetic data, no network), measured with coverage.py
+        run: |
+          "$RUNNER_TEMP/ci/bin/python" -I -m coverage run -m unittest discover -s tests -p "test_*.py" -v
+          "$RUNNER_TEMP/ci/bin/python" -I -m coverage combine --quiet
+      - name: Test coverage (a measured figure, not a target)
+        run: |
+          echo "Shipped scripts (shared/scripts):"
+          "$RUNNER_TEMP/ci/bin/python" -I -m coverage report --include="shared/scripts/*"
+          echo "All scripts, including the maintainer tools in tools/:"
+          "$RUNNER_TEMP/ci/bin/python" -I -m coverage report
+      - name: Coverage planner
+        run: python -I shared/scripts/coverage_check.py plan --have network,search
+  tests-python38:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.8"
+      - name: Build and validate the packages on Python 3.8, and check they match the committed skills/
+        run: |
+          python -I tools/build_packages.py
+          git diff --exit-code --stat -- skills
+      - name: Regression tests on Python 3.8 (synthetic data, no network)
+        run: python -I -m unittest discover -s tests -p "test_*.py" -v
+      - name: Coverage planner on Python 3.8
+        run: python -I shared/scripts/coverage_check.py plan --have network,search
+  content-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+      - name: Content check (files and every commit on this branch)
+        env:
+          CONTENT_RULES: ${{ secrets.CONTENT_RULES }}
+        run: python -I tools/content_check.py --range HEAD

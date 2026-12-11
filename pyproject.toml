@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: 2026 Rudrabha Mukherjee
+# SPDX-License-Identifier: Apache-2.0
+# Project metadata only. This is an agent skill, not a Python package: there is nothing to pip-install and no
+# build backend. The scripts use only the Python standard library.
+# Code is Apache-2.0 (LICENSE); documents, catalogues and diagrams are CC BY 4.0 (LICENSES/CC-BY-4.0.txt). See NOTICE.
+
+[project]
+name = "organic-visibility-audit-skill-by-rudrabha-mukherjee"
+version = "1.0.0"
+description = "Organic Visibility Audit Skill by Rudrabha Mukherjee: an evidence-based SEO, AEO and GEO audit for websites and YouTube, packaged as an open agent skill."
+readme = "README.md"
+license = "Apache-2.0 AND CC-BY-4.0"
+requires-python = ">=3.8"
+dependencies = []
+authors = [{ name = "Rudrabha Mukherjee" }]
+keywords = ["organic visibility", "SEO", "AEO", "GEO", "YouTube", "technical SEO", "website audit", "agent skills"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Operating System :: OS Independent",
+]
+
+[project.urls]
+Homepage = "https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee"
+Releases = "https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/releases"
+Security = "https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/security"
+
+# Test coverage (CI only; coverage.py is pinned by hash in tools/requirements-ci.txt).
+# Statement coverage of the scripts, including scripts the tests start as separate processes.
+[tool.coverage.run]
+source = ["shared/scripts", "tools"]
+patch = ["subprocess"]
+parallel = true
+core = "sysmon"
+
+[tool.coverage.report]
+precision = 1

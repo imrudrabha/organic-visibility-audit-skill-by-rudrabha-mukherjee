@@ -1,0 +1,4759 @@
+{
+ "tool": "source_watch",
+ "version": "1.0.0",
+ "python": "3.12.10",
+ "commit": null,
+ "run_id": null,
+ "started_utc": "2026-12-11T04:28:11Z",
+ "checked_unique": 339,
+ "duplicate_addresses": 0,
+ "changes": [],
+ "results": [
+  {
+   "refs": [
+    "01"
+   ],
+   "url": "https://developers.google.com/search/docs/essentials",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/essentials",
+   "moved": false,
+   "title": "Google Search Essentials (formerly Webmaster Guidelines) | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "6a786edfbe661474",
+   "text_length": 3081,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "02"
+   ],
+   "url": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/fundamentals/seo-starter-guide",
+   "moved": false,
+   "title": "SEO Starter Guide: The Basics | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "5141c2ff297dc901",
+   "text_length": 23881,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "03"
+   ],
+   "url": "https://developers.google.com/search/docs/essentials/spam-policies",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/essentials/spam-policies",
+   "moved": false,
+   "title": "Spam Policies for Google Web Search | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "e257d9ddb5b30ae6",
+   "text_length": 32767,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "04"
+   ],
+   "url": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/fundamentals/creating-helpful-content",
+   "moved": false,
+   "title": "Creating Helpful, Reliable, People-First Content | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "d29824fafc80dfdc",
+   "text_length": 14608,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "05"
+   ],
+   "url": "https://developers.google.com/search/docs/ranking/principles-for-ranking-results",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/ranking/principles-for-ranking-results",
+   "moved": false,
+   "title": "Our Principles for Ranking Results | Google Search | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "ffbc7df92e565a57",
+   "text_length": 5371,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "06"
+   ],
+   "url": "https://developers.google.com/search/docs/fundamentals/get-started",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/fundamentals/get-started",
+   "moved": false,
+   "title": "Technical SEO Techniques and Strategies | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "e04e597f2152958a",
+   "text_length": 11131,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "07"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls",
+   "moved": false,
+   "title": "How to Specify a Canonical with rel=\"canonical\" and Other Methods | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "7a4c167dee927222",
+   "text_length": 13531,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "08"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag",
+   "moved": false,
+   "title": "Robots Meta Tags Specifications | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "1e1f64f2ed7814fb",
+   "text_length": 17685,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "09"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap",
+   "moved": false,
+   "title": "Build and Submit a Sitemap | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "a95dd9d14b874e70",
+   "text_length": 12763,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "10"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/links-crawlable",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/links-crawlable",
+   "moved": false,
+   "title": "SEO Link Best Practices for Google | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "1ca4409583f71f15",
+   "text_length": 8173,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "11"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics",
+   "moved": false,
+   "title": "Understand JavaScript SEO Basics | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "a349b433ab382133",
+   "text_length": 13904,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "12"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/title-link",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/title-link",
+   "moved": false,
+   "title": "Influencing Title Links in Google Search | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "5fc16412ab7e257f",
+   "text_length": 10843,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "13"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance",
+   "moved": false,
+   "title": "Google Search Appearance | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "218792a427f3695e",
+   "text_length": 1995,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "14"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/sd-policies",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/sd-policies",
+   "moved": false,
+   "title": "General Structured Data Guidelines | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "c402d2ac846eb1c5",
+   "text_length": 10008,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "15"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/article",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/article",
+   "moved": false,
+   "title": "Learn About Article Schema Markup | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "2ef10ec028827a20",
+   "text_length": 13805,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "16"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/google-images",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/google-images",
+   "moved": false,
+   "title": "Image SEO Best Practices | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "c3076988db8ccb46",
+   "text_length": 12475,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "17"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/core-web-vitals",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/core-web-vitals",
+   "moved": false,
+   "title": "Understanding Core Web Vitals and Google search results | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "048a17eb3ef06327",
+   "text_length": 1930,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "18"
+   ],
+   "url": "https://web.dev/articles/defining-core-web-vitals-thresholds",
+   "status": 200,
+   "final_url": "https://web.dev/articles/defining-core-web-vitals-thresholds",
+   "moved": false,
+   "title": "How the Core Web Vitals metrics thresholds were defined | Articles | web.dev",
+   "text_sha256_16": "b534f931d69c9334",
+   "text_length": 21092,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "19"
+   ],
+   "url": "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide",
+   "moved": false,
+   "title": "Google's Guide to Optimizing for Generative AI Features on Google Search | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "56a48a0ddefe658b",
+   "text_length": 19555,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "21"
+   ],
+   "url": "https://developers.google.com/search/updates",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/updates",
+   "moved": false,
+   "title": "Latest Google Search Documentation Updates | Google Search Central | What's new | Google for Developers",
+   "text_sha256_16": "37a2ad40c08389d1",
+   "text_length": 121665,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "22"
+   ],
+   "url": "https://developers.google.com/search/blog/2026/11/search-analytics-api-update",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/blog/2026/11/search-analytics-api-update",
+   "moved": false,
+   "title": "New filtering and reporting capabilities in the Search Analytics API | Google Search Central Blog | Google for Developers",
+   "text_sha256_16": "7a13548d4a203591",
+   "text_length": 2865,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "23"
+   ],
+   "url": "https://developers.google.com/search/docs/ranking/stay-informed",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/ranking/stay-informed",
+   "moved": false,
+   "title": "How to Stay Informed on Google Search Ranking Updates | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "ec5427cb10b68b20",
+   "text_length": 2492,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "24"
+   ],
+   "url": "https://www.bing.com/webmasters/help/bing-webmaster-guidelines-30fba23a",
+   "status": 200,
+   "final_url": "https://www.bing.com/webmasters/help/[path-token-masked]",
+   "moved": true,
+   "title": "Bing Webmaster Tools - Help Documentation",
+   "text_sha256_16": "e3b0c44298fc1c14",
+   "text_length": 0,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "25"
+   ],
+   "url": "https://support.microsoft.com/en-us/bing/how-bing-delivers-search-results",
+   "status": 200,
+   "final_url": "https://support.microsoft.com/en-us/bing/how-bing-delivers-search-results",
+   "moved": false,
+   "title": "How Bing delivers search results | Microsoft Support",
+   "text_sha256_16": "77c409f3fc1990be",
+   "text_length": 45056,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "26"
+   ],
+   "url": "https://www.bing.com/webmasters/help/ai-performance-9f8e7d6c",
+   "status": 200,
+   "final_url": "https://www.bing.com/webmasters/help/ai-performance-9f8e7d6c",
+   "moved": false,
+   "title": "Bing Webmaster Tools - Help Documentation",
+   "text_sha256_16": "e3b0c44298fc1c14",
+   "text_length": 0,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "27"
+   ],
+   "url": "https://www.bing.com/webmasters/help/new-ai-preferences-2t1cc16d",
+   "status": 200,
+   "final_url": "https://www.bing.com/webmasters/help/new-ai-preferences-2t1cc16d",
+   "moved": false,
+   "title": "Bing Webmaster Tools - Help Documentation",
+   "text_sha256_16": "e3b0c44298fc1c14",
+   "text_length": 0,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "28"
+   ],
+   "url": "https://help.yahoo.com/kb/webmaster-tools-yahoo-search-sln2213.html",
+   "status": 200,
+   "final_url": "https://help.yahoo.com/kb/webmaster-tools-yahoo-search-sln2213.html",
+   "moved": false,
+   "title": "Webmaster tools available for Yahoo Search | Yahoo Help",
+   "text_sha256_16": "70ac6b44b9504f8d",
+   "text_length": 281,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "29"
+   ],
+   "url": "https://in.help.yahoo.com/kb/search-for-desktop/webmaster-resources-sln2248.html",
+   "status": 200,
+   "final_url": "https://in.help.yahoo.com/kb/search-for-desktop/webmaster-resources-sln2248.html",
+   "moved": false,
+   "title": "Webmaster resources | Search for Desktop Help | Yahoo Help",
+   "text_sha256_16": "81e24996bf06c2c8",
+   "text_length": 832,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "30"
+   ],
+   "url": "https://search.brave.com/help/brave-search-crawler",
+   "status": 200,
+   "final_url": "https://search.brave.com/help/brave-search-crawler",
+   "moved": false,
+   "title": "Brave Search Crawler | Brave Search",
+   "text_sha256_16": "3accac32c5dd7d31",
+   "text_length": 1448,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "31"
+   ],
+   "url": "https://duckduckgo.com/duckduckgo-help-pages/results/sources",
+   "status": 200,
+   "final_url": "https://duckduckgo.com/duckduckgo-help-pages/results/sources",
+   "moved": false,
+   "title": "Where do DuckDuckGo search results come from? - DuckDuckGo Help Pages",
+   "text_sha256_16": "d0fd60b3366df863",
+   "text_length": 2982,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "32"
+   ],
+   "url": "https://duckduckgo.com/duckduckgo-help-pages/results/duckduckbot",
+   "status": 200,
+   "final_url": "https://duckduckgo.com/duckduckgo-help-pages/results/duckduckbot",
+   "moved": false,
+   "title": "Is DuckDuckBot related to DuckDuckGo? - DuckDuckGo Help Pages",
+   "text_sha256_16": "fe114257250156ed",
+   "text_length": 1908,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "33"
+   ],
+   "url": "https://yandex.com/support/webmaster/en/yandex-indexing/site-indexing",
+   "status": 200,
+   "final_url": "https://yandex.com/support/webmaster/en/yandex-indexing/site-indexing",
+   "moved": false,
+   "title": "How does Yandex search work? | Webmaster",
+   "text_sha256_16": "bc206a7c713577f3",
+   "text_length": 11526,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "34"
+   ],
+   "url": "https://yandex.com/support/webmaster/en/yandex-indexing/rank.html",
+   "status": 200,
+   "final_url": "https://yandex.com/support/webmaster/en/yandex-indexing/rank.html",
+   "moved": false,
+   "title": "How do I improve the site's ranking in the search? | Webmaster",
+   "text_sha256_16": "ab976d636c827c07",
+   "text_length": 10019,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "35"
+   ],
+   "url": "https://www.yandex.com/support/webmaster/en/robot-workings/vision",
+   "status": 200,
+   "final_url": "https://www.yandex.com/support/webmaster/en/robot-workings/vision",
+   "moved": false,
+   "title": "How do my site pages appear to indexing bots and users, and how can I influence that? | Webmaster",
+   "text_sha256_16": "0837f0306a606bc7",
+   "text_length": 6114,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "36"
+   ],
+   "url": "https://yandex.com/support/webmaster/en/recommendations/indexing",
+   "status": 200,
+   "final_url": "https://yandex.com/support/webmaster/en/recommendations/indexing",
+   "moved": false,
+   "title": "Site indexing | Webmaster",
+   "text_sha256_16": "2111d49d17fc2fae",
+   "text_length": 4395,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "37"
+   ],
+   "url": "https://search.aol.com/",
+   "status": 200,
+   "final_url": "https://search.yahoo.com/yhs/?hspart=aol&hsimp=yhs-aol_catchall&type=aolyhsrd",
+   "moved": true,
+   "title": "Yahoo Search - Web Search",
+   "text_sha256_16": "ada680663c8a2b2a",
+   "text_length": 94,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "38"
+   ],
+   "url": "https://developers.google.com/search/docs/fundamentals/how-search-works",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/fundamentals/how-search-works",
+   "moved": false,
+   "title": "In-Depth Guide to How Google Search Works | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "d904b07356d8d27e",
+   "text_length": 6970,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "39"
+   ],
+   "url": "https://developers.google.com/crawling/docs/troubleshooting/http-status-codes",
+   "status": 200,
+   "final_url": "https://developers.google.com/crawling/docs/troubleshooting/http-status-codes",
+   "moved": false,
+   "title": "How HTTP Status Codes Affect Google's Crawlers | Google Crawling Infrastructure | Crawling infrastructure | Google for Developers",
+   "text_sha256_16": "e500c9a86b7c1871",
+   "text_length": 6072,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "40"
+   ],
+   "url": "https://developers.google.com/crawling/docs/crawl-budget",
+   "status": 200,
+   "final_url": "https://developers.google.com/crawling/docs/crawl-budget",
+   "moved": false,
+   "title": "Crawl Budget Management | Google Crawling Infrastructure | Crawling infrastructure | Google for Developers",
+   "text_sha256_16": "3ca8019d0c4da7e6",
+   "text_length": 8736,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "41"
+   ],
+   "url": "https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec",
+   "status": 200,
+   "final_url": "https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec",
+   "moved": false,
+   "title": "How Google Interprets the robots.txt Specification | Google Crawling Infrastructure | Crawling infrastructure | Google for Developers",
+   "text_sha256_16": "68c45a5ecf85d749",
+   "text_length": 18329,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "42"
+   ],
+   "url": "https://developers.google.com/crawling/docs/faceted-navigation",
+   "status": 200,
+   "final_url": "https://developers.google.com/crawling/docs/faceted-navigation",
+   "moved": false,
+   "title": "Managing crawling of faceted navigation URLs | Google Crawling Infrastructure | Crawling infrastructure | Google for Developers",
+   "text_sha256_16": "d7fcdc9a5a30dabb",
+   "text_length": 5863,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "43"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/301-redirects",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/301-redirects",
+   "moved": false,
+   "title": "Redirects and Google Search | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "1da53cb52ef7b97f",
+   "text_length": 10592,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "44"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/mobile/mobile-sites-mobile-first-indexing",
+   "moved": false,
+   "title": "Mobile-first Indexing Best Practices | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "7aa829000ea726bc",
+   "text_length": 19366,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "45"
+   ],
+   "url": "https://developers.google.com/search/docs/specialty/international/localized-versions",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/specialty/international/localized-versions",
+   "moved": false,
+   "title": "Localized Versions of your Pages | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "2b96560ef2ffde11",
+   "text_length": 16495,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "46"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/url-structure",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/url-structure",
+   "moved": false,
+   "title": "URL Structure Best Practices for Google Search | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "7e940c525b4ce0af",
+   "text_length": 9472,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "47"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes",
+   "moved": false,
+   "title": "Site Moves and Migrations | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "534a9a4bd99dea78",
+   "text_length": 21220,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "48"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/javascript/lazy-loading",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/javascript/lazy-loading",
+   "moved": false,
+   "title": "Fix Lazy-Loaded Website Content | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "ad2c16b86bc9549f",
+   "text_length": 3505,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "49"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/qualify-outbound-links",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/qualify-outbound-links",
+   "moved": false,
+   "title": "Qualify Outbound Links for SEO | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "328e3916d80aa7ea",
+   "text_length": 2943,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "50"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/profile-page",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/profile-page",
+   "moved": false,
+   "title": "Profile Page (ProfilePage) Schema Markup | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "a37abc00dadf6b1f",
+   "text_length": 16382,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "51"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/image-license-metadata",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/image-license-metadata",
+   "moved": false,
+   "title": "Google Images SEO: Image Metadata | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "57a598edeffd8ab2",
+   "text_length": 30991,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "52"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/video",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/video",
+   "moved": false,
+   "title": "Video SEO Best Practices | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "205e3c8bfb527a17",
+   "text_length": 19344,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "53"
+   ],
+   "url": "https://developers.google.com/search/docs/specialty/ecommerce/",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/specialty/ecommerce/",
+   "moved": false,
+   "title": "SEO Best Practices for Ecommerce Sites | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "3a6d58f7cb438409",
+   "text_length": 2544,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "54"
+   ],
+   "url": "https://developers.google.com/search/docs/specialty/ecommerce/write-high-quality-reviews",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/specialty/ecommerce/write-high-quality-reviews",
+   "moved": false,
+   "title": "How To Write Reviews | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "299ae80e866022ca",
+   "text_length": 3127,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "55"
+   ],
+   "url": "https://support.google.com/business/answer/7091?hl=en",
+   "status": 200,
+   "final_url": "https://support.google.com/business/answer/7091?hl=en",
+   "moved": false,
+   "title": "Tips to improve your local ranking on Google - Google Business Profile Help",
+   "text_sha256_16": "1f92cd5063943627",
+   "text_length": 3618,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "56"
+   ],
+   "url": "https://www.indexnow.org/documentation?hl=en",
+   "status": 200,
+   "final_url": "https://www.indexnow.org/documentation?hl=en",
+   "moved": false,
+   "title": "Documentation | IndexNow.org",
+   "text_sha256_16": "94774d2ca64c1b9a",
+   "text_length": 5709,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "57"
+   ],
+   "url": "https://search.brave.com/help/brave-search-index-right-to-be-forgotten",
+   "status": 200,
+   "final_url": "https://search.brave.com/help/brave-search-index-right-to-be-forgotten",
+   "moved": false,
+   "title": "Brave Search Index & the Right to be Forgotten & to Object | Brave Search",
+   "text_sha256_16": "d5f3564e31684440",
+   "text_length": 6917,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "58"
+   ],
+   "url": "https://api-dashboard.search.brave.com/documentation/resources/help-feedback",
+   "status": 200,
+   "final_url": "https://api-dashboard.search.brave.com/documentation/resources/help-feedback",
+   "moved": false,
+   "title": "Help & Feedback - Brave Search API",
+   "text_sha256_16": "1c9c6462add3d426",
+   "text_length": 15931,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "59"
+   ],
+   "url": "https://www.yandex.com/support/webmaster/en/site-indexing/low-demand",
+   "status": 200,
+   "final_url": "https://www.yandex.com/support/webmaster/en/site-indexing/low-demand",
+   "moved": false,
+   "title": "Low-value or low-demand pages | Webmaster",
+   "text_sha256_16": "8efce0d701016c3e",
+   "text_length": 8078,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "60"
+   ],
+   "url": "https://yandex.com/support/webmaster/en/yandex-indexing/about-doubles",
+   "status": 200,
+   "final_url": "https://yandex.com/support/webmaster/en/yandex-indexing/about-doubles",
+   "moved": false,
+   "title": "Why should I avoid duplicate pages? | Webmaster",
+   "text_sha256_16": "ce23b4f35b472e55",
+   "text_length": 5759,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "61"
+   ],
+   "url": "https://developers.google.com/search/docs/monitor-debug/search-console-start/",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/monitor-debug/search-console-start/",
+   "moved": false,
+   "title": "How To Use Search Console | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "3e393ea7695fca06",
+   "text_length": 5265,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "62"
+   ],
+   "url": "https://developers.google.com/search/docs/fundamentals/using-gen-ai-content/",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/fundamentals/using-gen-ai-content/",
+   "moved": false,
+   "title": "Google Search's Guidance on Generative AI Content on Your Website | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "ad5ead1a0878de86",
+   "text_length": 2971,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "63"
+   ],
+   "url": "https://developers.google.com/crawling/docs/changelog",
+   "status": 200,
+   "final_url": "https://developers.google.com/crawling/docs/changelog",
+   "moved": false,
+   "title": "Google's Crawling Documentation Changelog | Google Crawling Infrastructure | Crawling infrastructure | Google for Developers",
+   "text_sha256_16": "461237963f271849",
+   "text_length": 12016,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "64"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/ranking-systems-guide",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/ranking/ranking-systems-guide",
+   "moved": true,
+   "title": "A Guide to Google Search Ranking Systems | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "469b4d87b5da5573",
+   "text_length": 11746,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "65"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/reviews-system",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/ranking/reviews-system",
+   "moved": true,
+   "title": "Google Search's Reviews System | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "368541571136dec6",
+   "text_length": 3041,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "66"
+   ],
+   "url": "https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/",
+   "status": 200,
+   "final_url": "https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/",
+   "moved": false,
+   "title": "Introducing AI Performance in Bing Webmaster Tools Public Preview |...",
+   "text_sha256_16": "bfc0ea7486062ae7",
+   "text_length": 6064,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "67"
+   ],
+   "url": "https://duckduckgo.com/duckduckgo-help-pages/results/can-a-result-be-removed",
+   "status": 200,
+   "final_url": "https://duckduckgo.com/duckduckgo-help-pages/results/can-a-result-be-removed",
+   "moved": false,
+   "title": "Can a traditional search result be removed from DuckDuckGo? - DuckDuckGo Help Pages",
+   "text_sha256_16": "6b01acb6fe9dd9be",
+   "text_length": 2540,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "68"
+   ],
+   "url": "https://yandex.com/support/webmaster/en/recommendations/site-structure.html",
+   "status": 200,
+   "final_url": "https://yandex.com/support/webmaster/en/recommendations/site-structure.html",
+   "moved": false,
+   "title": "Site structure | Webmaster",
+   "text_sha256_16": "7b3ae2a29f15e2ce",
+   "text_length": 4621,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "69"
+   ],
+   "url": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers",
+   "status": 200,
+   "final_url": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers",
+   "moved": false,
+   "title": "Google's common crawlers and user agents | Google Crawling Infrastructure | Crawling infrastructure | Google for Developers",
+   "text_sha256_16": "345ade7fedb5d39e",
+   "text_length": 7959,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "70"
+   ],
+   "url": "https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests",
+   "status": 200,
+   "final_url": "https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests",
+   "moved": false,
+   "title": "Verify Requests from Google Crawlers and Fetchers | Google Crawling Infrastructure | Crawling infrastructure | Google for Developers",
+   "text_sha256_16": "b888c8c014be8336",
+   "text_length": 4247,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "71"
+   ],
+   "url": "https://developers.google.com/crawling/docs/crawlers-fetchers/overview-google-crawlers",
+   "status": 200,
+   "final_url": "https://developers.google.com/crawling/docs/crawlers-fetchers/overview-google-crawlers",
+   "moved": false,
+   "title": "Google Crawler (User Agent) Overview | Google Crawling Infrastructure | Crawling infrastructure | Google for Developers",
+   "text_sha256_16": "50c89bebc044960a",
+   "text_length": 6943,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "72"
+   ],
+   "url": "https://www.rfc-editor.org/rfc/rfc9309.html",
+   "status": 200,
+   "final_url": "https://www.rfc-editor.org/rfc/rfc9309.html",
+   "moved": false,
+   "title": "RFC 9309: Robots Exclusion Protocol",
+   "text_sha256_16": "3dc0769bf833f295",
+   "text_length": 20439,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "73"
+   ],
+   "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+   "status": 200,
+   "final_url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+   "moved": false,
+   "title": "RFC 9110: HTTP Semantics",
+   "text_sha256_16": "8adcd4f4546d607b",
+   "text_length": 427739,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "74"
+   ],
+   "url": "https://www.bing.com/webmasters/help/[path-token-masked]",
+   "status": 200,
+   "final_url": "https://www.bing.com/webmasters/help/[path-token-masked]",
+   "moved": false,
+   "title": "Bing Webmaster Tools - Help Documentation",
+   "text_sha256_16": "e3b0c44298fc1c14",
+   "text_length": 0,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "75"
+   ],
+   "url": "https://www.bing.com/webmasters/help/URL-Submission-62f2860b",
+   "status": 200,
+   "final_url": "https://www.bing.com/webmasters/help/URL-Submission-62f2860b",
+   "moved": false,
+   "title": "Bing Webmaster Tools - Help Documentation",
+   "text_sha256_16": "e3b0c44298fc1c14",
+   "text_length": 0,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "76"
+   ],
+   "url": "https://www.bing.com/webmasters/help/crawl-control-55a30303",
+   "status": 200,
+   "final_url": "https://www.bing.com/webmasters/help/crawl-control-55a30303",
+   "moved": false,
+   "title": "Bing Webmaster Tools - Help Documentation",
+   "text_sha256_16": "e3b0c44298fc1c14",
+   "text_length": 0,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "77"
+   ],
+   "url": "https://www.bing.com/webmasters/help/site-scan-623520c9",
+   "status": 200,
+   "final_url": "https://www.bing.com/webmasters/help/site-scan-623520c9",
+   "moved": false,
+   "title": "Bing Webmaster Tools - Help Documentation",
+   "text_sha256_16": "e3b0c44298fc1c14",
+   "text_length": 0,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "78"
+   ],
+   "url": "https://www.bing.com/webmasters/help/url-inspection-55a30305",
+   "status": 200,
+   "final_url": "https://www.bing.com/webmasters/help/url-inspection-55a30305",
+   "moved": false,
+   "title": "Bing Webmaster Tools - Help Documentation",
+   "text_sha256_16": "e3b0c44298fc1c14",
+   "text_length": 0,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "79"
+   ],
+   "url": "https://www.bing.com/webmasters/help?topicid=37c07477",
+   "status": 200,
+   "final_url": "https://www.bing.com/webmasters/help?topicid=37c07477",
+   "moved": false,
+   "title": "Bing Webmaster Tools - Help Documentation",
+   "text_sha256_16": "e3b0c44298fc1c14",
+   "text_length": 0,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "80"
+   ],
+   "url": "https://yandex.com/support/webmaster/en/robot-workings/clean-param",
+   "status": 200,
+   "final_url": "https://yandex.com/support/webmaster/en/robot-workings/clean-param",
+   "moved": false,
+   "title": "The Clean-param directive | Webmaster",
+   "text_sha256_16": "c5fd3ab40eee4f2b",
+   "text_length": 2875,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "81"
+   ],
+   "url": "https://www.yandex.com/support/webmaster/en/controlling-robot/metatags",
+   "status": 200,
+   "final_url": "https://www.yandex.com/support/webmaster/en/controlling-robot/metatags",
+   "moved": false,
+   "title": "Meta tags | Webmaster",
+   "text_sha256_16": "db025d98822f3a5b",
+   "text_length": 5218,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "82"
+   ],
+   "url": "https://www.yandex.com/support/webmaster/en/site-indexing/excluded-pages",
+   "status": 200,
+   "final_url": "https://www.yandex.com/support/webmaster/en/site-indexing/excluded-pages",
+   "moved": false,
+   "title": "Why are pages excluded from the search? | Webmaster",
+   "text_sha256_16": "3d3b6974299e1910",
+   "text_length": 7417,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "83"
+   ],
+   "url": "https://www.yandex.com/support/webmaster/en/controlling-robot/robots-txt",
+   "status": 200,
+   "final_url": "https://www.yandex.com/support/webmaster/en/controlling-robot/robots-txt",
+   "moved": false,
+   "title": "Using robots.txt | Webmaster",
+   "text_sha256_16": "a8475aa0d8a78ccc",
+   "text_length": 4243,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "84"
+   ],
+   "url": "https://www.yandex.com/support/webmaster/en/controlling-robot/sitemap",
+   "status": 200,
+   "final_url": "https://www.yandex.com/support/webmaster/en/controlling-robot/sitemap",
+   "moved": false,
+   "title": "Using the Sitemap file | Webmaster",
+   "text_sha256_16": "474d60372a04914e",
+   "text_length": 3029,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "85"
+   ],
+   "url": "https://www.yandex.com/support/webmaster/en/diagnosis/recommendations",
+   "status": 200,
+   "final_url": "https://www.yandex.com/support/webmaster/en/diagnosis/recommendations",
+   "moved": false,
+   "title": "Recommendations | Webmaster",
+   "text_sha256_16": "80c3970427111111",
+   "text_length": 11007,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "86"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/site-names",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/site-names",
+   "moved": false,
+   "title": "Site Names in Google Search | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "696af41fe91a230e",
+   "text_length": 12909,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "87"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/page-experience",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/page-experience",
+   "moved": false,
+   "title": "Understanding Google Page Experience | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "8b9f1a6038aa6182",
+   "text_length": 4413,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "88"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/avoid-intrusive-interstitials",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/avoid-intrusive-interstitials",
+   "moved": false,
+   "title": "Interstitials and dialogs | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "360697e68a3a65be",
+   "text_length": 4034,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "89"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/visual-elements-gallery",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/visual-elements-gallery",
+   "moved": false,
+   "title": "Visual Elements Gallery of Google Search | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "e91561027edaf66d",
+   "text_length": 7609,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "90"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/search-gallery",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/search-gallery",
+   "moved": false,
+   "title": "Structured Data Markup that Google Search Supports | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "8e778f9dea61c6d7",
+   "text_length": 5549,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "91"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/breadcrumb",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/breadcrumb",
+   "moved": false,
+   "title": "How To Add Breadcrumb (BreadcrumbList) Markup | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "860b23b63b7cc22d",
+   "text_length": 21750,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "92"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/organization",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/organization",
+   "moved": false,
+   "title": "Organization Schema Markup | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "71ebba95644e1bda",
+   "text_length": 18494,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "93"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/paywalled-content",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/paywalled-content",
+   "moved": false,
+   "title": "Subscription and Paywalled Content Markup | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "069896db5436a97c",
+   "text_length": 9551,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "94"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/merchant-listing",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/merchant-listing",
+   "moved": false,
+   "title": "How To Add Merchant Listing Structured Data | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "c7eb5d82b172b846",
+   "text_length": 81300,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "95"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/product-variants/",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/product-variants/",
+   "moved": false,
+   "title": "Product Variant Structured Data (ProductGroup, Product) | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "34588d9e1d71a633",
+   "text_length": 42535,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "96"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/dataset",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/dataset",
+   "moved": false,
+   "title": "Dataset Structured Data | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "e6f8b15f04a5d7fa",
+   "text_length": 31774,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "97"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/job-posting",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/job-posting",
+   "moved": false,
+   "title": "Learn About Job Posting Schema Markup | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "1b69b0172509cd9e",
+   "text_length": 44825,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "98"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/enriched-search-results",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/enriched-search-results",
+   "moved": false,
+   "title": "Enriched and Interactive Search Results | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "35d9cb815245dddd",
+   "text_length": 4265,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "99"
+   ],
+   "url": "https://developers.google.com/search/apis/indexing-api/v3/using-api",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/apis/indexing-api/v3/using-api",
+   "moved": false,
+   "title": "How to Use the Indexing API | Google Search Central | Google for Developers",
+   "text_sha256_16": "62216ec21e6d9972",
+   "text_length": 8231,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "100"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/translated-results",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/translated-results",
+   "moved": false,
+   "title": "Translated Google Search Results | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "0f8facedc31aee79",
+   "text_length": 2884,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "101"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/google-discover",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/google-discover",
+   "moved": false,
+   "title": "Get on Discover | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "6d3ea98ccdeeb79c",
+   "text_length": 6388,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "102"
+   ],
+   "url": "https://developers.google.com/search/blog/2026/02/discover-core-update",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/blog/2026/02/discover-core-update",
+   "moved": false,
+   "title": "Google's February 2026 Discover Core Update | Google Search Central Blog | Google for Developers",
+   "text_sha256_16": "7db2f3198967cd63",
+   "text_length": 2249,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "103"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap",
+   "moved": false,
+   "title": "Create a News Sitemap | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "187be3c90f0f7cb5",
+   "text_length": 4887,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "104"
+   ],
+   "url": "https://support.google.com/webmasters/answer/9044175",
+   "status": 200,
+   "final_url": "https://support.google.com/webmasters/answer/9044175",
+   "moved": false,
+   "title": "Manual actions report - Search Console Help",
+   "text_sha256_16": "aa10e00dd6353b17",
+   "text_length": 58871,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "105"
+   ],
+   "url": "https://support.google.com/webmasters/answer/2648487",
+   "status": 200,
+   "final_url": "https://support.google.com/webmasters/answer/2648487",
+   "moved": false,
+   "title": "Disavow links to your site - Search Console Help",
+   "text_sha256_16": "f5a6a87784e97848",
+   "text_length": 4774,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "106"
+   ],
+   "url": "https://support.google.com/webmasters/answer/9689846",
+   "status": 200,
+   "final_url": "https://support.google.com/webmasters/answer/9689846",
+   "moved": false,
+   "title": "Removals and SafeSearch reports tool - Search Console Help",
+   "text_sha256_16": "c9f11afacc241423",
+   "text_length": 17714,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "107"
+   ],
+   "url": "https://developers.google.com/search/docs/monitor-debug/debugging-search-traffic-drops",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/monitor-debug/debugging-search-traffic-drops",
+   "moved": false,
+   "title": "Debug Google Search Traffic Drops | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "37501c80695584b8",
+   "text_length": 11504,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "108"
+   ],
+   "url": "https://developers.google.com/search/docs/monitor-debug/google-analytics-search-console",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/monitor-debug/google-analytics-search-console",
+   "moved": false,
+   "title": "Using Search Console and Google Analytics Data for SEO | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "b78b703a829557e7",
+   "text_length": 15999,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "109"
+   ],
+   "url": "https://developers.google.com/search/docs/monitor-debug/search-operators",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/monitor-debug/search-operators",
+   "moved": false,
+   "title": "Debugging with Google Search Operators | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "8fa67ac2a77362ce",
+   "text_length": 1752,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "110"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/website-testing",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/website-testing",
+   "moved": false,
+   "title": "A/B Testing Best Practices for Search | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "bcd1e0be691334a6",
+   "text_length": 5868,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "111"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/pause-online-business",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/pause-online-business",
+   "moved": false,
+   "title": "Temporarily Pause Or Disable Website | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "55dc0765942d9c39",
+   "text_length": 8993,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "112"
+   ],
+   "url": "https://developers.google.com/search/blog/2026/05/a-new-resource-for-optimizing",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/blog/2026/05/a-new-resource-for-optimizing",
+   "moved": false,
+   "title": "A new resource for optimizing for generative AI in Google Search | Google Search Central Blog | Google for Developers",
+   "text_sha256_16": "1f4ff6de90fcbc25",
+   "text_length": 1520,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "113"
+   ],
+   "url": "https://developers.google.com/search/docs/fundamentals/get-started-developers",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/fundamentals/get-started-developers",
+   "moved": false,
+   "title": "SEO Guide for Web Developers | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "6d62baf7b9c7b995",
+   "text_length": 6627,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "114"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/canonicalization",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/canonicalization",
+   "moved": false,
+   "title": "What is URL Canonicalization | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "a4a2e9f3d14e8388",
+   "text_length": 3789,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "115"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/combine-sitemap-extensions",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/combine-sitemap-extensions",
+   "moved": false,
+   "title": "How to Combine Sitemap Extensions | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "160217a581a22ef6",
+   "text_length": 4241,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "116"
+   ],
+   "url": "https://developers.google.com/search/blog/2024/12/crawling-december-faceted-nav",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/blog/2024/12/crawling-december-faceted-nav",
+   "moved": false,
+   "title": "Crawling December: Faceted navigation | Google Search Central Blog | Google for Developers",
+   "text_sha256_16": "4278895ce62dc27f",
+   "text_length": 3173,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "117"
+   ],
+   "url": "https://developers.google.com/tech-writing/accessibility/self-study/write-alt-text",
+   "status": 200,
+   "final_url": "https://developers.google.com/tech-writing/accessibility/self-study/write-alt-text",
+   "moved": false,
+   "title": "Write helpful alt text | Technical Writing | Google for Developers",
+   "text_sha256_16": "811f82edbd9a467e",
+   "text_length": 9670,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "118"
+   ],
+   "url": "https://yandex.com/support/webmaster/en/robot-workings/canonical",
+   "status": 200,
+   "final_url": "https://yandex.com/support/webmaster/en/robot-workings/canonical",
+   "moved": false,
+   "title": "Canonical URLs | Webmaster",
+   "text_sha256_16": "7cce2df88b3af34c",
+   "text_length": 3043,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "119"
+   ],
+   "url": "https://www.yandex.com/support/webmaster/en/robot-workings/sitemap",
+   "status": 200,
+   "final_url": "https://www.yandex.com/support/webmaster/en/robot-workings/sitemap",
+   "moved": false,
+   "title": "The Sitemap directive | Webmaster",
+   "text_sha256_16": "6b5f955ee4e13ea6",
+   "text_length": 1828,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "120"
+   ],
+   "url": "https://www.yandex.com/support/webmaster/en/diagnosis/mistakes",
+   "status": 200,
+   "final_url": "https://www.yandex.com/support/webmaster/en/diagnosis/mistakes",
+   "moved": false,
+   "title": "Site errors | Webmaster",
+   "text_sha256_16": "37354e7d646ac540",
+   "text_length": 10051,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "121"
+   ],
+   "url": "https://search.brave.com/help",
+   "status": 429,
+   "final_url": "https://search.brave.com/help",
+   "moved": false,
+   "title": "",
+   "text_sha256_16": "",
+   "text_length": 0,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "122"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/core-updates",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/ranking/core-updates",
+   "moved": true,
+   "title": "Google Search's Core Updates | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "e97b68c29e3170d9",
+   "text_length": 6381,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "123"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/overview",
+   "moved": false,
+   "title": "What Is a Sitemap | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "ff236450096d5168",
+   "text_length": 3617,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "124"
+   ],
+   "url": "https://status.search.google.com/incidents/AXrqxXXdtSjj3672ux7X",
+   "status": 200,
+   "final_url": "https://status.search.google.com/incidents/AXrqxXXdtSjj3672ux7X",
+   "moved": false,
+   "title": "Incident details | Google Search Status Dashboard",
+   "text_sha256_16": "ac987cda447cb335",
+   "text_length": 1303,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "125"
+   ],
+   "url": "https://status.search.google.com/summary",
+   "status": 200,
+   "final_url": "https://status.search.google.com/summary",
+   "moved": false,
+   "title": "History | Google Search Status Dashboard",
+   "text_sha256_16": "36651a4506894c8c",
+   "text_length": 1766,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "126"
+   ],
+   "url": "https://status.search.google.com/incidents/WLxcJyC6jMWMfryxsKMc",
+   "status": 200,
+   "final_url": "https://status.search.google.com/incidents/WLxcJyC6jMWMfryxsKMc",
+   "moved": false,
+   "title": "Incident details | Google Search Status Dashboard",
+   "text_sha256_16": "dec5e86daf7ebeed",
+   "text_length": 1003,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "127"
+   ],
+   "url": "https://developers.google.com/search/blog/2026/04/back-button-hijacking",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/blog/2026/04/back-button-hijacking",
+   "moved": false,
+   "title": "Introducing a new spam policy for \"back button hijacking\" | Google Search Central Blog | Google for Developers",
+   "text_sha256_16": "4311fd44473cc8d6",
+   "text_length": 3408,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "128"
+   ],
+   "url": "https://developers.google.com/search/blog/2026/08/update-site-reputation-policy",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/blog/2026/08/update-site-reputation-policy",
+   "moved": false,
+   "title": "Update to the Site Reputation Policy | Google Search Central Blog | Google for Developers",
+   "text_sha256_16": "c6f2464d8171de54",
+   "text_length": 2372,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "129"
+   ],
+   "url": "https://developers.google.com/search/blog/2026/03/crawler-blog-post",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/blog/2026/03/crawler-blog-post",
+   "moved": false,
+   "title": "Inside Googlebot: demystifying crawling, fetching, and the bytes we process | Google Search Central Blog | Google for Developers",
+   "text_sha256_16": "35d67182a2f6e4e7",
+   "text_length": 6088,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "130"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/googlebot",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/googlebot",
+   "moved": false,
+   "title": "What Is Googlebot | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "6374fe103680dff4",
+   "text_length": 3795,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "131"
+   ],
+   "url": "https://developers.google.com/search/blog/2026/11/crawling-cdn",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/blog/2026/11/crawling-cdn",
+   "moved": false,
+   "title": "Moving to a CDN without overwhelming your origin (or blocking Googlebot) | Google Search Central Blog | Google for Developers",
+   "text_sha256_16": "c93fc7f3c8026540",
+   "text_length": 8956,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "132"
+   ],
+   "url": "https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports",
+   "moved": false,
+   "title": "Introducing Search Generative AI performance reports in Search Console | Google Search Central Blog | Google for Developers",
+   "text_sha256_16": "256399b4da3d55af",
+   "text_length": 2544,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "133"
+   ],
+   "url": "https://developers.google.com/search/blog/2026/07/search-console-social-video-platforms",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/blog/2026/07/search-console-social-video-platforms",
+   "moved": false,
+   "title": "See how content from social and video platforms performs on Google Search | Google Search Central Blog | Google for Developers",
+   "text_sha256_16": "b749476ae3e952ad",
+   "text_length": 2661,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "134"
+   ],
+   "url": "https://developers.google.com/search/blog/2026/07/platform-properties-social-video-guide",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/blog/2026/07/platform-properties-social-video-guide",
+   "moved": false,
+   "title": "Platform properties roll out globally, plus a new social and video performance guide | Google Search Central Blog | Google for Developers",
+   "text_sha256_16": "008b485efd278f7d",
+   "text_length": 3152,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "135"
+   ],
+   "url": "https://developers.google.com/search/blog/2026/09/web-multimodal-in-sc",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/blog/2026/09/web-multimodal-in-sc",
+   "moved": false,
+   "title": "Announcing web multimodal Search performance reporting in Search Console | Google Search Central Blog | Google for Developers",
+   "text_sha256_16": "22e117bd47dd8fa2",
+   "text_length": 1964,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "136"
+   ],
+   "url": "https://developers.google.com/search/docs/fundamentals/gen-ai-controls",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/fundamentals/gen-ai-controls",
+   "moved": false,
+   "title": "Control How Your Content Is Used for Generative AI at Google | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "b1003abae654c172",
+   "text_length": 6695,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "137"
+   ],
+   "url": "https://developers.google.com/search/blog/2026/10/ai-training-control",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/blog/2026/10/ai-training-control",
+   "moved": false,
+   "title": "Supporting a shared AI training control for websites | Google Search Central Blog | Google for Developers",
+   "text_sha256_16": "5dd1e346a68194a5",
+   "text_length": 3009,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "138"
+   ],
+   "url": "https://blogs.bing.com/search/2026/10/your-content-your-choice-clearer-preferences-for-training-and-grounding/",
+   "status": 200,
+   "final_url": "https://blogs.bing.com/search/2026/10/your-content-your-choice-clearer-preferences-for-training-and-grounding/",
+   "moved": false,
+   "title": "Your content, your choice: clearer preferences for training and...",
+   "text_sha256_16": "f4a7371d4cfaeb5d",
+   "text_length": 12768,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "139"
+   ],
+   "url": "https://blogs.bing.com/webmaster/2025/10/Bing-Introduces-Support-for-the-data-nosnippet-HTML-Attribute/",
+   "status": 200,
+   "final_url": "https://blogs.bing.com/webmaster/2025/10/Bing-Introduces-Support-for-the-data-nosnippet-HTML-Attribute/",
+   "moved": false,
+   "title": "Bing Introduces Support for the data-nosnippet HTML Attribute |...",
+   "text_sha256_16": "26e285de2afe28bd",
+   "text_length": 4163,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "140"
+   ],
+   "url": "https://www.indexnow.org/searchengines.json",
+   "status": 200,
+   "final_url": "https://www.indexnow.org/searchengines.json",
+   "moved": false,
+   "title": "",
+   "text_sha256_16": "42b10236904153af",
+   "text_length": 423,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "141"
+   ],
+   "url": "https://www.indexnow.org/faq",
+   "status": 200,
+   "final_url": "https://www.indexnow.org/faq",
+   "moved": false,
+   "title": "FAQ | IndexNow.org",
+   "text_sha256_16": "00fff97af318a907",
+   "text_length": 26459,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "142"
+   ],
+   "url": "https://www.yahooinc.com/press/introducing-yahoo-scout-a-new-ai-answer-engine",
+   "status": 200,
+   "final_url": "https://www.yahooinc.com/press/introducing-yahoo-scout-a-new-ai-answer-engine",
+   "moved": false,
+   "title": "Introducing Yahoo Scout, a New AI Answer Engine | Yahoo Inc.",
+   "text_sha256_16": "f4582c79531cc1e3",
+   "text_length": 7685,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "143"
+   ],
+   "url": "https://www.yahooinc.com/press/after-delivering-more-than-3-billion-answers-yahoo-scout-exits-beta-to-underpin-all-of-yahoo-search",
+   "status": 200,
+   "final_url": "https://www.yahooinc.com/press/after-delivering-more-than-3-billion-answers-yahoo-scout-exits-beta-to-underpin-all-of-yahoo-search",
+   "moved": false,
+   "title": "After Delivering More Than 3 Billion Answers, Yahoo Scout Exits Beta to Underpin All of Yahoo Search | Yahoo Inc.",
+   "text_sha256_16": "7611dfb4d055b387",
+   "text_length": 6977,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "144"
+   ],
+   "url": "https://help.yahoo.com/kb/yahoo-scout/article-sln37204.html",
+   "status": 200,
+   "final_url": "https://help.yahoo.com/kb/yahoo-scout/article-sln37204.html",
+   "moved": false,
+   "title": "Search with Yahoo Scout AI search | Yahoo Scout Search Help | Yahoo Help",
+   "text_sha256_16": "5b20aea66d937d34",
+   "text_length": 816,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "146"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/control-what-you-share",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/control-what-you-share",
+   "moved": false,
+   "title": "Control the Content You Share on Search | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "c859005bcb99ec83",
+   "text_length": 3961,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "147"
+   ],
+   "url": "https://developers.google.com/search/docs/ranking/submit-feedback",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/ranking/submit-feedback",
+   "moved": false,
+   "title": "Submit Feedback About Ranking Changes in Google Search | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "196cd124add6672d",
+   "text_length": 4957,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "148"
+   ],
+   "url": "https://blogs.bing.com/webmaster/2026/10/introducing-topics-portfolio-beta-in-ai-performance/",
+   "status": 200,
+   "final_url": "https://blogs.bing.com/webmaster/2026/10/introducing-topics-portfolio-beta-in-ai-performance/",
+   "moved": false,
+   "title": "Introducing Topics Portfolio (Beta) in AI Performance | Bing...",
+   "text_sha256_16": "8a9c7b92d5a8ded7",
+   "text_length": 5763,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "149"
+   ],
+   "url": "https://developers.google.com/search/blog/2025/06/simplifying-search-results",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/blog/2025/06/simplifying-search-results",
+   "moved": false,
+   "title": "Simplifying the search results page | Google Search Central Blog | Google for Developers",
+   "text_sha256_16": "2b9afda714994121",
+   "text_length": 3782,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "150"
+   ],
+   "url": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers",
+   "status": 200,
+   "final_url": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-user-triggered-fetchers",
+   "moved": false,
+   "title": "Google User-Triggered Fetchers | Google Crawling Infrastructure | Crawling infrastructure | Google for Developers",
+   "text_sha256_16": "b15add9c82291a89",
+   "text_length": 8328,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "151"
+   ],
+   "url": "https://developers.google.com/crawling/docs/crawlers-fetchers/web-bot-auth",
+   "status": 200,
+   "final_url": "https://developers.google.com/crawling/docs/crawlers-fetchers/web-bot-auth",
+   "moved": false,
+   "title": "Google's Guide to Authenticating Requests with Web Bot Auth (Experimental) | Google Crawling Infrastructure | Crawling infrastructure | Google for Developers",
+   "text_sha256_16": "616a601ebefc1911",
+   "text_length": 5286,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "152"
+   ],
+   "url": "https://developers.google.com/crawling/docs/crawlers-fetchers/allow-google-agent",
+   "status": 200,
+   "final_url": "https://developers.google.com/crawling/docs/crawlers-fetchers/allow-google-agent",
+   "moved": false,
+   "title": "Allow Google-Agent Traffic | Google Crawling Infrastructure | Crawling infrastructure | Google for Developers",
+   "text_sha256_16": "5c66ac13cd5134a0",
+   "text_length": 3586,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "153"
+   ],
+   "url": "https://developers.google.com/search/apis/indexing-api/v3/quota-pricing",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/apis/indexing-api/v3/quota-pricing",
+   "moved": false,
+   "title": "Quota | Indexing API Documentation | Google Search Central | Google for Developers",
+   "text_sha256_16": "655cd968096c5933",
+   "text_length": 1256,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "155"
+   ],
+   "url": "https://static.googleusercontent.com/media/guidelines.raterhub.com/en//searchqualityevaluatorguidelines.pdf",
+   "status": 200,
+   "final_url": "https://static.googleusercontent.com/media/guidelines.raterhub.com/en//searchqualityevaluatorguidelines.pdf",
+   "moved": false,
+   "title": "",
+   "text_sha256_16": "7bf4d211febb31dd",
+   "text_length": 2000000,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "158"
+   ],
+   "url": "https://developers.google.com/search/help/report-quality-issues",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/help/report-quality-issues",
+   "moved": false,
+   "title": "Report Spam, Phishing, or Malware | Google Search Central | Support | Google for Developers",
+   "text_sha256_16": "cee4eb968349cae6",
+   "text_length": 1786,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "159"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/favorites",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/favorites",
+   "moved": false,
+   "title": "Guide to Favorites in Google Search for Web Publishers | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "516b54d7717acd96",
+   "text_length": 8903,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "160"
+   ],
+   "url": "https://support.google.com/merchants/answer/16989427?hl=en",
+   "status": 200,
+   "final_url": "https://support.google.com/merchants/answer/16989427?hl=en",
+   "moved": false,
+   "title": "Merchant Center product data specification update 2026 - Google Merchant Center Help",
+   "text_sha256_16": "e09d246b009a7a76",
+   "text_length": 3372,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "161"
+   ],
+   "url": "https://support.google.com/merchants/announcements/6192467?hl=en",
+   "status": 200,
+   "final_url": "https://support.google.com/merchants/announcements/6192467?hl=en",
+   "moved": false,
+   "title": "Merchant Center announcements change log - Google Merchant Center Help",
+   "text_sha256_16": "0250457244b8dfa1",
+   "text_length": 52789,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "162"
+   ],
+   "url": "https://support.ecosia.org/article/579-search-results-providers",
+   "status": 200,
+   "final_url": "https://support.ecosia.org/article/579-search-results-providers",
+   "moved": false,
+   "title": "Search Result Providers - Ecosia Help Center",
+   "text_sha256_16": "755e2202296b1435",
+   "text_length": 11159,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "163"
+   ],
+   "url": "https://support.ecosia.org/article/1006-ai-search",
+   "status": 200,
+   "final_url": "https://support.ecosia.org/article/1006-ai-search",
+   "moved": false,
+   "title": "Generative AI on Ecosia Search - Ecosia Help Center",
+   "text_sha256_16": "007817603d958e53",
+   "text_length": 20412,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "164"
+   ],
+   "url": "https://yandex.ru/support/webmaster/en/alice",
+   "status": 200,
+   "final_url": "https://yandex.ru/support/webmaster/en/alice",
+   "moved": false,
+   "title": "Search with Alice | Webmaster",
+   "text_sha256_16": "8df78a8ef19d08de",
+   "text_length": 1876,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "165"
+   ],
+   "url": "https://blogs.bing.com/search/2026/11/your-choice-turn-ai-answers-on-or-off-in-bing/",
+   "status": 200,
+   "final_url": "https://blogs.bing.com/search/2026/11/your-choice-turn-ai-answers-on-or-off-in-bing/",
+   "moved": false,
+   "title": "Your choice: Turn AI answers on or off in Bing | Bing Search Blog",
+   "text_sha256_16": "96c86c587ea6dca9",
+   "text_length": 2058,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "168"
+   ],
+   "url": "https://developers.google.com/search/docs/monitor-debug/identify-google-search-traffic",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/monitor-debug/identify-google-search-traffic",
+   "moved": false,
+   "title": "Identify Google Search Traffic in Analytics and Logs | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "654516528a774b29",
+   "text_length": 6775,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "169"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/search-profiles",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/search-profiles",
+   "moved": false,
+   "title": "Add a Search Profile Badge to Your Website | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "865eab6b6b0c36da",
+   "text_length": 2914,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "170"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/video",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/video",
+   "moved": false,
+   "title": "Video (VideoObject, Clip, BroadcastEvent) Schema Markup | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "8d51813aaa44128c",
+   "text_length": 40483,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "171"
+   ],
+   "url": "https://developers.google.com/search/updates/search_docs_updates.rss",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/updates/search_docs_updates.rss",
+   "moved": false,
+   "title": "Google Search Central Documentation Updates",
+   "text_sha256_16": "2dcad26608d99e6a",
+   "text_length": 41609,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "172"
+   ],
+   "url": "https://developers.google.com/search/docs/fundamentals/third-party-seo",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/fundamentals/third-party-seo",
+   "moved": false,
+   "title": "Google Search's Guidance on Third-Party SEO Tools & Advice | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "57adce3360c511ef",
+   "text_length": 2973,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "173"
+   ],
+   "url": "https://developers.google.com/search/docs/fundamentals/gen-ai-attribution-factuality?hl=en",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/fundamentals/gen-ai-attribution-factuality?hl=en",
+   "moved": false,
+   "title": "Attribution and Factuality in Search Generative AI Features | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "30e77e59aff1f0dc",
+   "text_length": 8889,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "175"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/canonicalization-troubleshooting",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/canonicalization-troubleshooting",
+   "moved": false,
+   "title": "Fix Canonicalization Issues | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "8ba39bca150c101c",
+   "text_length": 4881,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "176"
+   ],
+   "url": "https://developers.google.com/search/docs/monitor-debug/prevent-abuse",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/monitor-debug/prevent-abuse",
+   "moved": false,
+   "title": "Prevent User-Generated Spam on Your Site | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "32dd881cbdd015f0",
+   "text_length": 5173,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "177"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/aggregator-features",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/overview-regional-differences",
+   "moved": true,
+   "title": "Regional differences in Search experience | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "88b0bf63c63a17c1",
+   "text_length": 3042,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "178"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/ugc-fresh-data-program",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/ugc-fresh-data-program",
+   "moved": false,
+   "title": "About the UGC Fresh Data Program | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "ebd142c9cfb40467",
+   "text_length": 3430,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "180"
+   ],
+   "url": "https://developers.google.com/search/blog",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/blog",
+   "moved": false,
+   "title": "Search and SEO Blog | Google Search Central | Google Search Central Blog | Google for Developers",
+   "text_sha256_16": "849358f99db2c5bd",
+   "text_length": 1826,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "181"
+   ],
+   "url": "https://developers.google.com/search/updates?version=published",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/updates?version=published",
+   "moved": false,
+   "title": "Latest Google Search Documentation Updates | Google Search Central | What's new | Google for Developers",
+   "text_sha256_16": "37a2ad40c08389d1",
+   "text_length": 121665,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "182"
+   ],
+   "url": "https://developers.google.com/search/apis/indexing-api/v3/quickstart",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/apis/indexing-api/v3/quickstart",
+   "moved": false,
+   "title": "Indexing API Quickstart | Google Search Central | Google for Developers",
+   "text_sha256_16": "367ffa7363c51afb",
+   "text_length": 2099,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "183"
+   ],
+   "url": "https://developers.google.com/crawling/docs/google-extended",
+   "status": 200,
+   "final_url": "https://developers.google.com/crawling/docs/google-extended",
+   "moved": false,
+   "title": "How the Google-Extended Product Token Works | Google Crawling Infrastructure | Crawling infrastructure | Google for Developers",
+   "text_sha256_16": "77a36ba6e761fe0b",
+   "text_length": 3277,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "185"
+   ],
+   "url": "https://blogs.bing.com/search/2026/6/New-AI-Visibility-Insights-in-Bing-Webmaster-Tools-Intents-Topics-Citation-Share-Compare/",
+   "status": 200,
+   "final_url": "https://blogs.bing.com/search/2026/6/New-AI-Visibility-Insights-in-Bing-Webmaster-Tools-Intents-Topics-Citation-Share-Compare/",
+   "moved": false,
+   "title": "New AI Visibility Insights in Bing Webmaster Tools: Intents,...",
+   "text_sha256_16": "8eb3e0befa708cf0",
+   "text_length": 9055,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "186"
+   ],
+   "url": "https://blogs.bing.com/webmaster/2012/8/How-to-Verify-that-Bingbot-is-Bingbot/",
+   "status": 200,
+   "final_url": "https://blogs.bing.com/webmaster/2012/8/How-to-Verify-that-Bingbot-is-Bingbot/",
+   "moved": false,
+   "title": "How to Verify that Bingbot is Bingbot | Bing Webmaster Blog",
+   "text_sha256_16": "d1d019ce2e64d1e2",
+   "text_length": 4300,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "187"
+   ],
+   "url": "https://blogs.bing.com/webmaster/2020/9/Bing-Webmaster-Tools-makes-it-easy-to-edit-and-verify-your-robots-txt/",
+   "status": 200,
+   "final_url": "https://blogs.bing.com/webmaster/2020/9/Bing-Webmaster-Tools-makes-it-easy-to-edit-and-verify-your-robots-txt/",
+   "moved": false,
+   "title": "Bing Webmaster Tools makes it easy to edit and verify your...",
+   "text_sha256_16": "4e8bad3eb6442a55",
+   "text_length": 2683,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "188"
+   ],
+   "url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/web-search",
+   "status": 200,
+   "final_url": "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/web-search",
+   "moved": false,
+   "title": "Use web search tool in Foundry Agent Service - Microsoft Foundry | Microsoft Learn",
+   "text_sha256_16": "b6bf8c01967f4287",
+   "text_length": 64137,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "189"
+   ],
+   "url": "https://developers.openai.com/api/docs/bots",
+   "status": 200,
+   "final_url": "https://developers.openai.com/api/docs/bots",
+   "moved": false,
+   "title": "Overview of OpenAI Crawlers",
+   "text_sha256_16": "dd86eeb302ee1470",
+   "text_length": 4180,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "190"
+   ],
+   "url": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt",
+   "status": 200,
+   "final_url": "https://help.openai.com/en/articles/9237897-searching-the-web-with-chatgpt",
+   "moved": false,
+   "title": "Searching the web with ChatGPT | OpenAI Help Center",
+   "text_sha256_16": "6fade6f370e6e139",
+   "text_length": 16564,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "192"
+   ],
+   "url": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+   "status": 200,
+   "final_url": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler",
+   "moved": false,
+   "title": "Does Anthropic crawl data from the web, and how can site owners block the crawler? | Claude Help Center",
+   "text_sha256_16": "d3f9559b70909167",
+   "text_length": 5594,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "193"
+   ],
+   "url": "https://support.claude.com/en/articles/10684626-enable-and-use-web-search",
+   "status": 200,
+   "final_url": "https://support.claude.com/en/articles/10684626-enable-and-use-web-search",
+   "moved": false,
+   "title": "Enable and use web search | Claude Help Center",
+   "text_sha256_16": "4f62f55b3d034190",
+   "text_length": 6267,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "194"
+   ],
+   "url": "https://docs.perplexity.ai/docs/resources/perplexity-crawlers",
+   "status": 200,
+   "final_url": "https://docs.perplexity.ai/docs/resources/perplexity-crawlers",
+   "moved": false,
+   "title": "Perplexity Crawlers - Perplexity",
+   "text_sha256_16": "411617d15a82cf62",
+   "text_length": 5325,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "195"
+   ],
+   "url": "https://www.perplexity.ai/help-center/en/articles/10352155-what-is-perplexity",
+   "status": 200,
+   "final_url": "https://www.perplexity.ai/help-center/en/articles/10352155-what-is-perplexity",
+   "moved": false,
+   "title": "What is Perplexity? - Perplexity Help Center",
+   "text_sha256_16": "6a70d66e18fee209",
+   "text_length": 2316,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "196"
+   ],
+   "url": "https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers",
+   "status": 200,
+   "final_url": "https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers",
+   "moved": false,
+   "title": "Meta Web Crawlers | Meta for Developers",
+   "text_sha256_16": "8b51696a50010606",
+   "text_length": 5186,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "197"
+   ],
+   "url": "https://about.fb.com/news/2025/12/bringing-more-real-time-news-and-content-to-meta-ai/",
+   "status": 200,
+   "final_url": "https://about.fb.com/news/2025/12/bringing-more-real-time-news-and-content-to-meta-ai/",
+   "moved": false,
+   "title": "Bringing More Real-Time News and Content to Meta AI",
+   "text_sha256_16": "249c7b86b13314f4",
+   "text_length": 2800,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "198"
+   ],
+   "url": "https://about.fb.com/news/2024/04/meta-ai-assistant-built-with-llama-3/?who=meta",
+   "status": 200,
+   "final_url": "https://about.fb.com/news/2024/04/meta-ai-assistant-built-with-llama-3/?who=meta",
+   "moved": false,
+   "title": "Meet Your New Assistant: Meta AI, Built With Llama 3",
+   "text_sha256_16": "92c27b2c81f23742",
+   "text_length": 5221,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "199"
+   ],
+   "url": "https://support.apple.com/en-in/119829",
+   "status": 200,
+   "final_url": "https://support.apple.com/en-in/119829",
+   "moved": false,
+   "title": "About Applebot - Apple Support (IN)",
+   "text_sha256_16": "f36c86ed01524426",
+   "text_length": 10196,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "200"
+   ],
+   "url": "https://www.apple.com/in/legal/privacy/data/en/ask-siri-dictation/",
+   "status": 200,
+   "final_url": "https://www.apple.com/in/legal/privacy/data/en/ask-siri-dictation/",
+   "moved": false,
+   "title": "Legal - Siri, Dictation & Privacy- Apple",
+   "text_sha256_16": "dddcfc12eecde715",
+   "text_length": 14323,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "201"
+   ],
+   "url": "https://www.apple.com/in/newsroom/2025/03/apple-intelligence-features-are-now-available-in-india/",
+   "status": 200,
+   "final_url": "https://www.apple.com/in/newsroom/2025/03/apple-intelligence-features-are-now-available-in-india/",
+   "moved": false,
+   "title": "Apple Intelligence features are now available in India - Apple (IN)",
+   "text_sha256_16": "f685bb4d3df53c6d",
+   "text_length": 27024,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "202"
+   ],
+   "url": "https://duckduckgo.com/duckduckgo-help-pages/results/ai-assisted-answers",
+   "status": 200,
+   "final_url": "https://duckduckgo.com/duckduckgo-help-pages/results/ai-assisted-answers",
+   "moved": false,
+   "title": "About DuckDuckGo Search Assist - DuckDuckGo Help Pages",
+   "text_sha256_16": "d3496483966cfb4a",
+   "text_length": 2656,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "203"
+   ],
+   "url": "https://duckduckgo.com/duckduckgo-help-pages/results/duckassistbot",
+   "status": 200,
+   "final_url": "https://duckduckgo.com/duckduckgo-help-pages/results/duckassistbot",
+   "moved": false,
+   "title": "Is DuckAssistBot related to DuckDuckGo? - DuckDuckGo Help Pages",
+   "text_sha256_16": "b646af6f07bd1238",
+   "text_length": 2429,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "204"
+   ],
+   "url": "https://brave.com/blog/answer-with-ai/",
+   "status": 200,
+   "final_url": "https://brave.com/blog/answer-with-ai/",
+   "moved": false,
+   "title": "Brave Unveils New Privacy-Focused AI Answer Engine, Set to Handle Nearly 10 Billion Annual Queries | Brave",
+   "text_sha256_16": "639f8e487bbd21fd",
+   "text_length": 63799,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "205"
+   ],
+   "url": "https://brave.com/blog/ai-summarizer/",
+   "status": 200,
+   "final_url": "https://brave.com/blog/ai-summarizer/",
+   "moved": false,
+   "title": "Brave Search introduces the Summarizer, an AI tool for synthesized, relevant results | Brave",
+   "text_sha256_16": "6fbe5fbec2d3ce38",
+   "text_length": 9350,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "206"
+   ],
+   "url": "https://api-dashboard.search.brave.com/documentation/services/llm-context",
+   "status": 200,
+   "final_url": "https://api-dashboard.search.brave.com/documentation/services/llm-context",
+   "moved": false,
+   "title": "LLM Context - Brave Search API",
+   "text_sha256_16": "818c4e7997c5983d",
+   "text_length": 16229,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "207"
+   ],
+   "url": "https://api-dashboard.search.brave.com/documentation/services/answers",
+   "status": 200,
+   "final_url": "https://api-dashboard.search.brave.com/documentation/services/answers",
+   "moved": false,
+   "title": "Answers - Brave Search API",
+   "text_sha256_16": "788c859b3947b209",
+   "text_length": 13587,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "209"
+   ],
+   "url": "https://yandex.ru/support/webmaster/en/robot-workings/check-yandex-robots.html?lang=en",
+   "status": 200,
+   "final_url": "https://yandex.ru/support/webmaster/en/robot-workings/check-yandex-robots.html?lang=en",
+   "moved": false,
+   "title": "How to check that a robot belongs to Yandex | Webmaster",
+   "text_sha256_16": "f8409feb5a141ef3",
+   "text_length": 3311,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "210"
+   ],
+   "url": "https://help.yahoo.com/kb/yahoo-scout/started-yahoo-scout-search-sln37203.html",
+   "status": 200,
+   "final_url": "https://help.yahoo.com/kb/yahoo-scout/started-yahoo-scout-search-sln37203.html",
+   "moved": false,
+   "title": "Get started with Yahoo Scout AI search | Yahoo Scout Search Help | Yahoo Help",
+   "text_sha256_16": "9268be0e5fc29060",
+   "text_length": 2932,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "211"
+   ],
+   "url": "https://support.google.com/gemini/answer/14143489?co=GENIE.Platform%3DAndroid&hl=en-en",
+   "status": 200,
+   "final_url": "https://support.google.com/gemini/answer/14143489?co=GENIE.Platform%3DAndroid&hl=en-en",
+   "moved": false,
+   "title": "View related sources from Gemini Apps - Android phone & tablet - Gemini Apps Help",
+   "text_sha256_16": "589659ea01f74385",
+   "text_length": 1562,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "212"
+   ],
+   "url": "https://support.google.com/analytics/answer/13051316?hl=en-SG",
+   "status": 200,
+   "final_url": "https://support.google.com/analytics/answer/13051316?hl=en-SG",
+   "moved": false,
+   "title": "Custom channel groups - Analytics Help",
+   "text_sha256_16": "7a17163af7dd369a",
+   "text_length": 9602,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "213"
+   ],
+   "url": "https://datatracker.ietf.org/wg/aipref/about/",
+   "status": 200,
+   "final_url": "https://datatracker.ietf.org/wg/aipref/about/",
+   "moved": false,
+   "title": "AI Preferences (aipref)",
+   "text_sha256_16": "415c2b93bd01b5b4",
+   "text_length": 2965,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "214"
+   ],
+   "url": "https://datatracker.ietf.org/doc/draft-kelley-aipref-training-preference-signal/00/",
+   "status": 200,
+   "final_url": "https://datatracker.ietf.org/doc/draft-kelley-aipref-training-preference-signal/00/",
+   "moved": false,
+   "title": "draft-kelley-aipref-training-preference-signal-00 - Machine-Readable Training Preference Signal",
+   "text_sha256_16": "6351c88e0e03ce0a",
+   "text_length": 18907,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "215"
+   ],
+   "url": "https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/",
+   "status": 200,
+   "final_url": "https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/",
+   "moved": false,
+   "title": "robots.txt setting · Cloudflare bot solutions docs",
+   "text_sha256_16": "dbb4ab4ccbea78bf",
+   "text_length": 8513,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "216"
+   ],
+   "url": "https://developers.cloudflare.com/ai-crawl-control/",
+   "status": 200,
+   "final_url": "https://developers.cloudflare.com/ai-crawl-control/",
+   "moved": false,
+   "title": "Overview · Cloudflare AI Crawl Control docs",
+   "text_sha256_16": "9d9c6835026ed4ca",
+   "text_length": 2332,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "217"
+   ],
+   "url": "https://rslstandard.org/",
+   "status": 200,
+   "final_url": "https://rslstandard.org/",
+   "moved": false,
+   "title": "RSL: Really Simple Licensing",
+   "text_sha256_16": "7da40de20a4d8e19",
+   "text_length": 7124,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "219"
+   ],
+   "url": "https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240510/",
+   "status": 200,
+   "final_url": "https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240510/",
+   "moved": false,
+   "title": "TDM Reservation Protocol (TDMRep)",
+   "text_sha256_16": "751a17170b59d85d",
+   "text_length": 29888,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "229"
+   ],
+   "url": "https://blog.google/products-and-platforms/products/search/generative-ai-google-search-may-2024/",
+   "status": 200,
+   "final_url": "https://blog.google/products-and-platforms/products/search/generative-ai-google-search-may-2024/",
+   "moved": false,
+   "title": "Google I/O 2024: New generative AI experiences in Search",
+   "text_sha256_16": "0634e16181cb543e",
+   "text_length": 7357,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "230"
+   ],
+   "url": "https://blog.google/products-and-platforms/products/search/ai-mode-search/",
+   "status": 200,
+   "final_url": "https://blog.google/products-and-platforms/products/search/ai-mode-search/",
+   "moved": false,
+   "title": "Expanding AI Overviews and introducing AI Mode",
+   "text_sha256_16": "9ffb806767259d6b",
+   "text_length": 6159,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "231"
+   ],
+   "url": "https://blog.google/products-and-platforms/products/search/generative-ai-search/",
+   "status": 200,
+   "final_url": "https://blog.google/products-and-platforms/products/search/generative-ai-search/",
+   "moved": false,
+   "title": "How Google is improving Search with Generative AI",
+   "text_sha256_16": "57b850ce89683985",
+   "text_length": 6327,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "233"
+   ],
+   "url": "https://openai.com/index/buy-it-in-chatgpt/",
+   "status": 200,
+   "final_url": "https://openai.com/index/buy-it-in-chatgpt/",
+   "moved": false,
+   "title": "Buy it in ChatGPT: Instant Checkout and the Agentic Commerce Protocol | OpenAI",
+   "text_sha256_16": "31d32f4ee1fecc81",
+   "text_length": 5700,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "234"
+   ],
+   "url": "https://cloud.google.com/blog/products/ai-machine-learning/announcing-agents-to-payments-ap2-protocol",
+   "status": 200,
+   "final_url": "https://cloud.google.com/blog/products/ai-machine-learning/announcing-agents-to-payments-ap2-protocol",
+   "moved": false,
+   "title": "Announcing Agent Payments Protocol (AP2) | Google Cloud Blog",
+   "text_sha256_16": "9c458ed9023c65be",
+   "text_length": 25622,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "236"
+   ],
+   "url": "https://modelcontextprotocol.io/specification/2026-07-28",
+   "status": 200,
+   "final_url": "https://modelcontextprotocol.io/specification/2026-07-28",
+   "moved": false,
+   "title": "Specification - Model Context Protocol",
+   "text_sha256_16": "ba85db616fd3a571",
+   "text_length": 4855,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "239"
+   ],
+   "url": "https://spreadprivacy.com/duckassist-launch/",
+   "status": 200,
+   "final_url": "https://spreadprivacy.com/duckassist-launch/",
+   "moved": false,
+   "title": "DuckDuckGo Launches DuckAssist",
+   "text_sha256_16": "3edb42478d157494",
+   "text_length": 8490,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "240"
+   ],
+   "url": "https://support.google.com/webmasters/answer/16908024?hl=en",
+   "status": 200,
+   "final_url": "https://support.google.com/webmasters/answer/16908024?hl=en",
+   "moved": false,
+   "title": "Search generative AI control - Search Console Help",
+   "text_sha256_16": "0b2b45f0f7af16cc",
+   "text_length": 7952,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "241"
+   ],
+   "url": "https://developers.google.com/crawling/docs/robots-txt/create-robots-txt",
+   "status": 200,
+   "final_url": "https://developers.google.com/crawling/docs/robots-txt/create-robots-txt",
+   "moved": false,
+   "title": "Create and Submit a robots.txt File | Google Crawling Infrastructure | Crawling infrastructure | Google for Developers",
+   "text_sha256_16": "b17aefb1cd3430d6",
+   "text_length": 9314,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "242"
+   ],
+   "url": "https://support.google.com/gemini/answer/14143489?co=GENIE.Platform%3DWeb&hl=en",
+   "status": 200,
+   "final_url": "https://support.google.com/gemini/answer/14143489?co=GENIE.Platform%3DWeb&hl=en",
+   "moved": false,
+   "title": "View related sources from Gemini Apps - Computer - Gemini Apps Help",
+   "text_sha256_16": "237e7ead24d9976c",
+   "text_length": 1562,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "243"
+   ],
+   "url": "https://www.sitemaps.org/protocol.html",
+   "status": 200,
+   "final_url": "https://www.sitemaps.org/protocol.html",
+   "moved": false,
+   "title": "sitemaps.org - Protocol",
+   "text_sha256_16": "8f9414d04f2b1247",
+   "text_length": 20994,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "244"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/image-sitemaps",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/image-sitemaps",
+   "moved": false,
+   "title": "Image Sitemaps | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "bae06bdfc7425562",
+   "text_length": 3019,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "245"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/video-sitemaps",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/sitemaps/video-sitemaps",
+   "moved": false,
+   "title": "Video Sitemaps and Examples | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "9dd1dc48053c857b",
+   "text_length": 18485,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "246"
+   ],
+   "url": "https://www.bing.com/webmasters/help/?topicid=350cfabf",
+   "status": 200,
+   "final_url": "https://www.bing.com/webmasters/help/?topicid=350cfabf",
+   "moved": false,
+   "title": "Bing Webmaster Tools - Help Documentation",
+   "text_sha256_16": "e3b0c44298fc1c14",
+   "text_length": 0,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "247"
+   ],
+   "url": "https://developers.google.com/webmaster-tools/v1/searchanalytics/query",
+   "status": 200,
+   "final_url": "https://developers.google.com/webmaster-tools/v1/searchanalytics/query",
+   "moved": false,
+   "title": "Search Analytics: query | Search Console API | Google for Developers",
+   "text_sha256_16": "db61006653826555",
+   "text_length": 14681,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "248"
+   ],
+   "url": "https://developers.google.com/webmaster-tools/v1/urlInspection.index/inspect",
+   "status": 200,
+   "final_url": "https://developers.google.com/webmaster-tools/v1/urlInspection.index/inspect",
+   "moved": false,
+   "title": "Method: index.inspect | Search Console API | Google for Developers",
+   "text_sha256_16": "a3f311ce755088e3",
+   "text_length": 2536,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "249"
+   ],
+   "url": "https://developers.google.com/analytics/devguides/reporting/data/v1/basics",
+   "status": 200,
+   "final_url": "https://developers.google.com/analytics/devguides/reporting/data/v1/basics",
+   "moved": false,
+   "title": "Create a report | Google Analytics | Google for Developers",
+   "text_sha256_16": "409d22a2d4b1a438",
+   "text_length": 85134,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "250"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/product-snippet",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/product-snippet",
+   "moved": false,
+   "title": "How To Add Product Snippet Structured Data | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "9f3eb82a97b50de0",
+   "text_length": 40869,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "251"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/software-app",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/software-app",
+   "moved": false,
+   "title": "Software App (SoftwareApplication) Schema | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "01c06a616819d98b",
+   "text_length": 10244,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "252"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/recipe",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/recipe",
+   "moved": false,
+   "title": "Recipe Schema Markup | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "a72688a4b526368c",
+   "text_length": 25128,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "253"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/local-business",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/local-business",
+   "moved": false,
+   "title": "Local Business (LocalBusiness) Structured Data | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "40d60c6f45b4b2b6",
+   "text_length": 22088,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "254"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/event",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/event",
+   "moved": false,
+   "title": "Learn About Google Event Schema Markup | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "7c12216d72b8f5d1",
+   "text_length": 33107,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "255"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/review-snippet",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/review-snippet",
+   "moved": false,
+   "title": "Review Snippet (Review, AggregateRating) Structured Data | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "a4c733d7f7f02861",
+   "text_length": 41974,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "256"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/snippet",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/snippet",
+   "moved": false,
+   "title": "How to Write Meta Descriptions | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "0ceac7b7affb256e",
+   "text_length": 8096,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "257"
+   ],
+   "url": "https://ogp.me/",
+   "status": 200,
+   "final_url": "https://ogp.me/",
+   "moved": false,
+   "title": "The Open Graph protocol",
+   "text_sha256_16": "12f8eecd611b5777",
+   "text_length": 12749,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "258"
+   ],
+   "url": "https://datatracker.ietf.org/doc/html/rfc9110",
+   "status": 200,
+   "final_url": "https://datatracker.ietf.org/doc/html/rfc9110",
+   "moved": false,
+   "title": "RFC 9110 - HTTP Semantics",
+   "text_sha256_16": "a34c358fd72d5134",
+   "text_length": 429913,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "259"
+   ],
+   "url": "https://datatracker.ietf.org/doc/html/rfc9111",
+   "status": 200,
+   "final_url": "https://datatracker.ietf.org/doc/html/rfc9111",
+   "moved": false,
+   "title": "RFC 9111 - HTTP Caching",
+   "text_sha256_16": "b02503e0feec5963",
+   "text_length": 74704,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "260"
+   ],
+   "url": "https://web.dev/articles/vitals",
+   "status": 200,
+   "final_url": "https://web.dev/articles/vitals",
+   "moved": false,
+   "title": "Web Vitals | Articles | web.dev",
+   "text_sha256_16": "ea80949c04a917b7",
+   "text_length": 12766,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "261"
+   ],
+   "url": "https://support.google.com/webmasters/answer/7042828",
+   "status": 200,
+   "final_url": "https://support.google.com/webmasters/answer/7042828",
+   "moved": false,
+   "title": "What are impressions, position, and clicks? - Search Console Help",
+   "text_sha256_16": "b10b833e284f37ce",
+   "text_length": 32216,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "262"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/discussion-forum",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/discussion-forum",
+   "moved": false,
+   "title": "Discussion Forum (DiscussionForumPosting, SocialMediaPosting) Schema Markup | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "2ef7dae683e02f6a",
+   "text_length": 30201,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "263"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/education-qa",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/education-qa",
+   "moved": false,
+   "title": "Education Q&A Structured Data | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "c5d5065c1c856330",
+   "text_length": 14341,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "264"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/course",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/course",
+   "moved": false,
+   "title": "Use Schema for Course List | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "db7d9e961f27bcab",
+   "text_length": 11265,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "265"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/carousel",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/carousel",
+   "moved": false,
+   "title": "Carousel (ItemList) Structured Data | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "22622637e9183f72",
+   "text_length": 28141,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "266"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/qapage",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/qapage",
+   "moved": false,
+   "title": "Schema for Q&A Pages (QAPage) | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "9bae3c825c510aa3",
+   "text_length": 28812,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "267"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/return-policy",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/return-policy",
+   "moved": false,
+   "title": "Merchant Return Policy Structured Data (MerchantReturnPolicy) | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "c147a16fb08d8f66",
+   "text_length": 19830,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "268"
+   ],
+   "url": "https://support.google.com/merchants/answer/7052112?hl=en",
+   "status": 200,
+   "final_url": "https://support.google.com/merchants/answer/7052112?hl=en",
+   "moved": false,
+   "title": "Product data specification - Google Merchant Center Help",
+   "text_sha256_16": "f79391cccda3248e",
+   "text_length": 96976,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "269"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/favicon-in-search",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/favicon-in-search",
+   "moved": false,
+   "title": "Define Website Favicon for Search Results | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "50310def832e6e65",
+   "text_length": 4235,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "270"
+   ],
+   "url": "https://support.google.com/youtube/answer/16090438",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/16090438",
+   "moved": false,
+   "title": "How YouTube search works - YouTube Help",
+   "text_sha256_16": "58a935bf9b5020eb",
+   "text_length": 2538,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "271"
+   ],
+   "url": "https://support.google.com/youtube/answer/9002587",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/9002587",
+   "moved": false,
+   "title": "Get started with YouTube Insights - Computer - YouTube Help",
+   "text_sha256_16": "0d952decd489ca13",
+   "text_length": 4968,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "272"
+   ],
+   "url": "https://support.google.com/youtube/answer/16533387",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/16533387",
+   "moved": false,
+   "title": "YouTube's Recommendation System - YouTube Help",
+   "text_sha256_16": "4d60bb7f47503ca7",
+   "text_length": 5893,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "273"
+   ],
+   "url": "https://support.google.com/youtube/answer/11914225",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/11914225",
+   "moved": false,
+   "title": "Search & discovery tips - Video - YouTube Help",
+   "text_sha256_16": "ccdb091925fa9d6d",
+   "text_length": 3129,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "274"
+   ],
+   "url": "https://support.google.com/youtube/answer/9314415",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/9314415",
+   "moved": false,
+   "title": "Measure key moments for audience retention - Computer - YouTube Help",
+   "text_sha256_16": "42dfe2a6b798744c",
+   "text_length": 6640,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "275"
+   ],
+   "url": "https://support.google.com/youtube/answer/7628154",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/7628154",
+   "moved": false,
+   "title": "Impressions & click-through-rate FAQs - YouTube Help",
+   "text_sha256_16": "608c5e446891038c",
+   "text_length": 4634,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "276"
+   ],
+   "url": "https://www.youtube.com/creators/grow/optimize-your-content/",
+   "status": 200,
+   "final_url": "https://www.youtube.com/creators/grow/optimize-your-content/",
+   "moved": false,
+   "title": "Optimize & Evolve Your Content on YouTube | YouTube for Creators",
+   "text_sha256_16": "f3cb8bdf8952e6a3",
+   "text_length": 5778,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "277"
+   ],
+   "url": "https://support.google.com/youtube/answer/12948449",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/12948449",
+   "moved": false,
+   "title": "Tips for video descriptions - YouTube Help",
+   "text_sha256_16": "a5ea17f582ab4b9b",
+   "text_length": 3397,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "278"
+   ],
+   "url": "https://support.google.com/youtube/answer/146402",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/146402",
+   "moved": false,
+   "title": "Add tags to your YouTube videos - YouTube Help",
+   "text_sha256_16": "e5f6e9cbc0bef1b6",
+   "text_length": 1085,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "279"
+   ],
+   "url": "https://support.google.com/youtube/answer/6390658",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/6390658",
+   "moved": false,
+   "title": "Find playlists & videos using hashtags - YouTube Help",
+   "text_sha256_16": "274fcf195378f143",
+   "text_length": 4399,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "280"
+   ],
+   "url": "https://support.google.com/youtube/answer/72431",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/72431",
+   "moved": false,
+   "title": "Add custom thumbnails on YouTube - Computer - YouTube Help",
+   "text_sha256_16": "857bb528c3f04bec",
+   "text_length": 4536,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "281"
+   ],
+   "url": "https://support.google.com/youtube/answer/9229980",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/9229980",
+   "moved": false,
+   "title": "Thumbnails policy - YouTube Help",
+   "text_sha256_16": "af8c4614e5fa14ab",
+   "text_length": 3712,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "282"
+   ],
+   "url": "https://support.google.com/youtube/answer/9884579",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/9884579",
+   "moved": false,
+   "title": "Video Chapters - YouTube Help",
+   "text_sha256_16": "7990a184927c2988",
+   "text_length": 2196,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "283"
+   ],
+   "url": "https://support.google.com/youtube/answer/2734796",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/2734796",
+   "moved": false,
+   "title": "Add subtitles & captions - YouTube Help",
+   "text_sha256_16": "5cdd344987f6d03a",
+   "text_length": 3241,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "284"
+   ],
+   "url": "https://support.google.com/youtube/answer/13338784",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/13338784",
+   "moved": false,
+   "title": "Add Multi-language features to your videos - YouTube Help",
+   "text_sha256_16": "82b16b84e57d4034",
+   "text_length": 5945,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "285"
+   ],
+   "url": "https://support.google.com/youtube/answer/7638112",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/7638112",
+   "moved": false,
+   "title": "Tag your location on videos and live streams - Computer - YouTube Help",
+   "text_sha256_16": "fc8d397426842755",
+   "text_length": 1047,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "286"
+   ],
+   "url": "https://developers.google.com/youtube/v3/docs/videos",
+   "status": 200,
+   "final_url": "https://developers.google.com/youtube/data/reference/rest/v3/videos",
+   "moved": true,
+   "title": "REST Resource: videos | YouTube Data API | Google for Developers",
+   "text_sha256_16": "d01f47b54b11fca4",
+   "text_length": 49897,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "287"
+   ],
+   "url": "https://support.google.com/youtube/answer/6388789",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/6388789",
+   "moved": false,
+   "title": "Add end screens to videos - YouTube Help",
+   "text_sha256_16": "d0ac72d9d7b83a5a",
+   "text_length": 7806,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "288"
+   ],
+   "url": "https://support.google.com/youtube/answer/6140493",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/6140493",
+   "moved": false,
+   "title": "Add info cards to videos - Computer - YouTube Help",
+   "text_sha256_16": "2b8b865f4b69ef8d",
+   "text_length": 2812,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "289"
+   ],
+   "url": "https://support.google.com/youtube/answer/57792",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/57792",
+   "moved": false,
+   "title": "Create & manage playlists - Computer - YouTube Help",
+   "text_sha256_16": "910debf4b7a6734d",
+   "text_length": 3109,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "290"
+   ],
+   "url": "https://support.google.com/youtube/answer/16391400",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/16391400",
+   "moved": false,
+   "title": "A/B test titles & thumbnails - YouTube Help",
+   "text_sha256_16": "61183c49ef5a1a45",
+   "text_length": 8459,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "291"
+   ],
+   "url": "https://support.google.com/youtube/answer/15424877",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/15424877",
+   "moved": false,
+   "title": "Understand three-minute YouTube Shorts - YouTube Help",
+   "text_sha256_16": "e4c29815ae6dc306",
+   "text_length": 4875,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "292"
+   ],
+   "url": "https://support.google.com/youtube/answer/9314355",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/9314355",
+   "moved": false,
+   "title": "Understand your YouTube video reach - Computer - YouTube Help",
+   "text_sha256_16": "bd54c3d4e66f2221",
+   "text_length": 5710,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "293"
+   ],
+   "url": "https://support.google.com/youtube/answer/11585688",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/11585688",
+   "moved": false,
+   "title": "Learn about YouTube handles - YouTube Help",
+   "text_sha256_16": "9a7ede3292aa44ba",
+   "text_length": 5138,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "294"
+   ],
+   "url": "https://support.google.com/youtube/answer/2657964",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/2657964",
+   "moved": false,
+   "title": "Manage your YouTube channel’s profile - Computer - YouTube Help",
+   "text_sha256_16": "28c35a6ea278989c",
+   "text_length": 4083,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "295"
+   ],
+   "url": "https://support.google.com/youtube/answer/3219384",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/3219384",
+   "moved": false,
+   "title": "Customize your YouTube channel layout - YouTube Help",
+   "text_sha256_16": "6b5d57a617e80786",
+   "text_length": 4680,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "296"
+   ],
+   "url": "https://developers.google.com/youtube/v3/docs/channels",
+   "status": 200,
+   "final_url": "https://developers.google.com/youtube/data/reference/rest/v3/channels",
+   "moved": true,
+   "title": "REST Resource: channels | YouTube Data API | Google for Developers",
+   "text_sha256_16": "cb9b98290f2b30fd",
+   "text_length": 12208,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "297"
+   ],
+   "url": "https://support.google.com/youtube/answer/7124474",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/7124474",
+   "moved": false,
+   "title": "Create a post - Computer - YouTube Help",
+   "text_sha256_16": "c7c881310cdc9239",
+   "text_length": 5755,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "298"
+   ],
+   "url": "https://support.google.com/youtube/answer/9080341",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/9080341",
+   "moved": false,
+   "title": "Premiere a new video - YouTube Help",
+   "text_sha256_16": "cf5e3453ab28a65b",
+   "text_length": 3633,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "299"
+   ],
+   "url": "https://support.google.com/youtube/answer/9528076",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/9528076",
+   "moved": false,
+   "title": "Determining if your content is \"made for kids\" - YouTube Help",
+   "text_sha256_16": "abb40c24388b3665",
+   "text_length": 6342,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "300"
+   ],
+   "url": "https://support.google.com/youtube/answer/14328491",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/14328491",
+   "moved": false,
+   "title": "Disclosing use of GenAI content - Android phone & tablet - YouTube Help",
+   "text_sha256_16": "149e0d9e14743527",
+   "text_length": 6114,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "301"
+   ],
+   "url": "https://support.google.com/youtube/answer/2801973",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/2801973",
+   "moved": false,
+   "title": "Spam Policy - YouTube Help",
+   "text_sha256_16": "bd4ac5562284f06b",
+   "text_length": 5311,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "302"
+   ],
+   "url": "https://support.google.com/youtube/answer/3399767",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/3399767",
+   "moved": false,
+   "title": "Fake engagement policy - YouTube Help",
+   "text_sha256_16": "0a2b1d0d6e4380bd",
+   "text_length": 5707,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "303"
+   ],
+   "url": "https://support.google.com/youtube/answer/2801947",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/2801947",
+   "moved": false,
+   "title": "Impersonation policy - YouTube Help",
+   "text_sha256_16": "09d483b2cec082b5",
+   "text_length": 3418,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "304"
+   ],
+   "url": "https://support.google.com/youtube/answer/9054257",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/9054257",
+   "moved": false,
+   "title": "External links policy - YouTube Help",
+   "text_sha256_16": "e48aeb32bd17034e",
+   "text_length": 5218,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "305"
+   ],
+   "url": "https://support.google.com/youtube/answer/1311392",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/1311392",
+   "moved": false,
+   "title": "YouTube channel monetization policies - YouTube Help",
+   "text_sha256_16": "8500d58274f5c416",
+   "text_length": 24158,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "306"
+   ],
+   "url": "https://support.google.com/youtube/answer/16943763",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/16943763",
+   "moved": false,
+   "title": "Search with Ask YouTube - Computer - YouTube Help",
+   "text_sha256_16": "03369b053cccb933",
+   "text_length": 7226,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "307"
+   ],
+   "url": "https://support.google.com/youtube/answer/141805",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/141805",
+   "moved": false,
+   "title": "YouTube performance FAQ & Troubleshooting - YouTube Help",
+   "text_sha256_16": "fc38469dfb4796d7",
+   "text_length": 10419,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "308"
+   ],
+   "url": "https://developers.google.com/youtube/v3/revision_history",
+   "status": 200,
+   "final_url": "https://developers.google.com/youtube/data/revision_history",
+   "moved": true,
+   "title": "Revision History | YouTube Data API | Google for Developers",
+   "text_sha256_16": "dd42938b6bb7800f",
+   "text_length": 164796,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "309"
+   ],
+   "url": "https://support.google.com/youtube/answer/16559651",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/16559651",
+   "moved": false,
+   "title": "Good to know about recommendations for YouTube’s recommendation system - YouTube Help",
+   "text_sha256_16": "4731444cab3299e0",
+   "text_length": 8162,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "310"
+   ],
+   "url": "https://support.google.com/youtube/answer/16089387",
+   "status": 200,
+   "final_url": "https://support.google.com/youtube/answer/16089387",
+   "moved": false,
+   "title": "How YouTube recommendations work - YouTube Help",
+   "text_sha256_16": "0bcfb75673b8c468",
+   "text_length": 3410,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "311"
+   ],
+   "url": "https://www.w3.org/TR/WCAG22/",
+   "status": 200,
+   "final_url": "https://www.w3.org/TR/WCAG22/",
+   "moved": false,
+   "title": "Web Content Accessibility Guidelines (WCAG) 2.2",
+   "text_sha256_16": "e379d4cd0d6987f9",
+   "text_length": 141384,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "312"
+   ],
+   "url": "https://schema.org/docs/gs.html",
+   "status": 200,
+   "final_url": "https://schema.org/docs/gs.html",
+   "moved": false,
+   "title": "Getting Started - schema.org",
+   "text_sha256_16": "1d544679511c6e79",
+   "text_length": 15795,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "313"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data",
+   "moved": false,
+   "title": "Intro to How Structured Data Markup Works | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "a704c02a235b4703",
+   "text_length": 10921,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "314"
+   ],
+   "url": "https://developer.chrome.com/docs/lighthouse/agentic-browsing/llms-txt",
+   "status": 200,
+   "final_url": "https://developer.chrome.com/docs/lighthouse/agentic-browsing/llms-txt",
+   "moved": false,
+   "title": "llms.txt | Lighthouse | Chrome for Developers",
+   "text_sha256_16": "4c6aa84fee25c7ee",
+   "text_length": 1254,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "315"
+   ],
+   "url": "https://www.google.com/search/howsearchworks/how-search-works/ranking-results/",
+   "status": 200,
+   "final_url": "https://www.google.com/search/howsearchworks/how-search-works/ranking-results/",
+   "moved": false,
+   "title": "How Does Google Determine Ranking Results - Google Search",
+   "text_sha256_16": "10d973daffd2a0b1",
+   "text_length": 14894,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "316"
+   ],
+   "url": "https://support.google.com/trends/answer/4365533?hl=en",
+   "status": 200,
+   "final_url": "https://support.google.com/trends/answer/4365533?hl=en",
+   "moved": false,
+   "title": "FAQ about Google Trends data - Trends Help",
+   "text_sha256_16": "d90b75c21ff26fd5",
+   "text_length": 6594,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "317"
+   ],
+   "url": "https://developers.google.com/search/docs/specialty/ecommerce/help-google-understand-your-ecommerce-site-structure",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/specialty/ecommerce/help-google-understand-your-ecommerce-site-structure",
+   "moved": false,
+   "title": "Ecommerce Website Navigation Structure | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "906a2e6d2724150b",
+   "text_length": 3337,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "318"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/sitelinks",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/sitelinks",
+   "moved": false,
+   "title": "Learn About What Sitelinks Are | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "aeb692488a136db7",
+   "text_length": 1639,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "319"
+   ],
+   "url": "https://www.w3.org/WAI/tutorials/page-structure/headings/",
+   "status": 200,
+   "final_url": "https://www.w3.org/WAI/tutorials/page-structure/headings/",
+   "moved": false,
+   "title": "Headings | Web Accessibility Initiative (WAI) | W3C",
+   "text_sha256_16": "9340f010c6743e99",
+   "text_length": 3289,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "320"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/special-tags",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/special-tags",
+   "moved": false,
+   "title": "Meta Tags and Attributes that Google Supports | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "e6755d5e1de5f290",
+   "text_length": 7875,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "321"
+   ],
+   "url": "https://www.w3.org/WAI/WCAG22/Techniques/html/H49",
+   "status": 200,
+   "final_url": "https://www.w3.org/WAI/WCAG22/Techniques/html/H49",
+   "moved": false,
+   "title": "H49: Using semantic markup to mark emphasized or special text | WAI | W3C",
+   "text_sha256_16": "0a891012ac788d1a",
+   "text_length": 3823,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "322"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/featured-snippets",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/featured-snippets",
+   "moved": false,
+   "title": "Featured Snippets and Your Website | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "13591c3acf7e2229",
+   "text_length": 2926,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "323"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/publication-dates",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/publication-dates",
+   "moved": false,
+   "title": "Add a Byline Date to Google Search Results | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "24f50f61d5cdfd46",
+   "text_length": 3692,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "324"
+   ],
+   "url": "https://support.google.com/news/publisher-center/answer/6204050?hl=en",
+   "status": 200,
+   "final_url": "https://support.google.com/news/publisher-center/answer/6204050?hl=en",
+   "moved": false,
+   "title": "Google News policies - Publisher Center Help",
+   "text_sha256_16": "442e47b77b3fbe4a",
+   "text_length": 2614,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "325"
+   ],
+   "url": "https://developers.google.com/search/blog/2021/06/google-news-sources",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/blog/2021/06/google-news-sources",
+   "moved": false,
+   "title": "Understanding the sources behind Google News | Google Search Central Blog | Google for Developers",
+   "text_sha256_16": "5aab267207ed91d0",
+   "text_length": 4034,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "326"
+   ],
+   "url": "https://support.google.com/webmasters/answer/9012289?hl=en",
+   "status": 200,
+   "final_url": "https://support.google.com/webmasters/answer/9012289?hl=en",
+   "moved": false,
+   "title": "URL Inspection tool - Search Console Help",
+   "text_sha256_16": "bf2107743f7d96f5",
+   "text_length": 39206,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "327"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/ask-google-to-recrawl",
+   "moved": false,
+   "title": "Ask Google to Recrawl Your Website | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "738b606eb487fb3b",
+   "text_length": 1922,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "328"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/site-move-no-url-changes",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/site-move-no-url-changes",
+   "moved": false,
+   "title": "Changing Your Web Hosting and SEO | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "dbcaaa2d8f91d3d7",
+   "text_length": 6108,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "329"
+   ],
+   "url": "https://www.rfc-editor.org/rfc/rfc3986.html",
+   "status": 200,
+   "final_url": "https://www.rfc-editor.org/rfc/rfc3986.html",
+   "moved": false,
+   "title": "",
+   "text_sha256_16": "8c487c6888a90eb1",
+   "text_length": 120365,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "330"
+   ],
+   "url": "https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading",
+   "moved": false,
+   "title": "Pagination Best Practices for Google | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "ae75d2c143fd5106",
+   "text_length": 6445,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "331"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/javascript/fix-search-javascript",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/javascript/fix-search-javascript",
+   "moved": false,
+   "title": "Fix Search-Related JavaScript Problems | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "0e7898cb3a12bd1b",
+   "text_length": 8460,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "332"
+   ],
+   "url": "https://web.dev/articles/ttfb",
+   "status": 200,
+   "final_url": "https://web.dev/articles/ttfb",
+   "moved": false,
+   "title": "Time to First Byte (TTFB) | Articles | web.dev",
+   "text_sha256_16": "d6a77da272de1e3f",
+   "text_length": 6800,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "333"
+   ],
+   "url": "https://web.dev/articles/optimize-lcp",
+   "status": 200,
+   "final_url": "https://web.dev/articles/optimize-lcp",
+   "moved": false,
+   "title": "Optimize Largest Contentful Paint | Articles | web.dev",
+   "text_sha256_16": "7cd6a80b27fc5bd4",
+   "text_length": 30076,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "334"
+   ],
+   "url": "https://web.dev/articles/optimize-inp",
+   "status": 200,
+   "final_url": "https://web.dev/articles/optimize-inp",
+   "moved": false,
+   "title": "Optimize Interaction to Next Paint | web.dev",
+   "text_sha256_16": "b50c080ce79cdc7c",
+   "text_length": 17067,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "335"
+   ],
+   "url": "https://web.dev/articles/reduce-javascript-payloads-with-code-splitting",
+   "status": 200,
+   "final_url": "https://web.dev/articles/reduce-javascript-payloads-with-code-splitting",
+   "moved": false,
+   "title": "Reduce JavaScript payloads with code splitting | Articles | web.dev",
+   "text_sha256_16": "22df9dc2892d68df",
+   "text_length": 4542,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "336"
+   ],
+   "url": "https://web.dev/articles/font-best-practices",
+   "status": 200,
+   "final_url": "https://web.dev/articles/font-best-practices",
+   "moved": false,
+   "title": "Best practices for fonts | Articles | web.dev",
+   "text_sha256_16": "9cdf45560a3b02b5",
+   "text_length": 18660,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "337"
+   ],
+   "url": "https://web.dev/articles/preconnect-and-dns-prefetch",
+   "status": 200,
+   "final_url": "https://web.dev/articles/preconnect-and-dns-prefetch",
+   "moved": false,
+   "title": "Establish network connections early to improve perceived page speed | Articles | web.dev",
+   "text_sha256_16": "c8ebb816a84990cf",
+   "text_length": 8644,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "338"
+   ],
+   "url": "https://web.dev/articles/optimizing-content-efficiency-loading-third-party-javascript",
+   "status": 200,
+   "final_url": "https://web.dev/articles/optimizing-content-efficiency-loading-third-party-javascript",
+   "moved": false,
+   "title": "Load third-party JavaScript | Articles | web.dev",
+   "text_sha256_16": "c58ec5cee5931753",
+   "text_length": 22531,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "339"
+   ],
+   "url": "https://web.dev/articles/lab-and-field-data-differences",
+   "status": 200,
+   "final_url": "https://web.dev/articles/lab-and-field-data-differences",
+   "moved": false,
+   "title": "Why lab and field data can be different (and what to do about it) | Articles | web.dev",
+   "text_sha256_16": "261665bbabd44ff8",
+   "text_length": 16399,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "340"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/employer-rating",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/employer-rating",
+   "moved": false,
+   "title": "Employer Rating (EmployerAggregateRating) Structured Data | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "e2fa3dff993b0afd",
+   "text_length": 8652,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "341"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/speakable",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/speakable",
+   "moved": false,
+   "title": "Speakable (BETA) Schema Markup | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "9ea0bab110582259",
+   "text_length": 7556,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "342"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data",
+   "moved": false,
+   "title": "Schema Markup Testing Tool | Google Search Central | Google for Developers",
+   "text_sha256_16": "b7d6a8c9034870d1",
+   "text_length": 1091,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "343"
+   ],
+   "url": "https://support.google.com/knowledgepanel/answer/9163198?hl=en",
+   "status": 200,
+   "final_url": "https://support.google.com/knowledgepanel/answer/9163198?hl=en",
+   "moved": false,
+   "title": "About knowledge panels - Knowledge Panel Help",
+   "text_sha256_16": "ac27ae9d44c06917",
+   "text_length": 2519,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "344"
+   ],
+   "url": "https://podcasters.apple.com/support/867-featured-present-your-podcast",
+   "status": 200,
+   "final_url": "https://podcasters.apple.com/support/867-featured-present-your-podcast",
+   "moved": false,
+   "title": "Present your podcast - Apple Podcasts for Creators",
+   "text_sha256_16": "5d187f8fb65c045b",
+   "text_length": 5399,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "345"
+   ],
+   "url": "https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites",
+   "moved": false,
+   "title": "Managing Multi-Regional and Multilingual Sites | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "17b3390e3bc2b5ea",
+   "text_length": 9795,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "346"
+   ],
+   "url": "https://support.google.com/business/answer/3038177?hl=en",
+   "status": 200,
+   "final_url": "https://support.google.com/business/answer/3038177?hl=en",
+   "moved": false,
+   "title": "Guidelines for representing your business on Google - Google Business Profile Help",
+   "text_sha256_16": "a3b22bd8af6a4204",
+   "text_length": 27858,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "347"
+   ],
+   "url": "https://support.google.com/merchants/answer/4752265?hl=en",
+   "status": 200,
+   "final_url": "https://support.google.com/merchants/answer/4752265?hl=en",
+   "moved": false,
+   "title": "About landing page requirements - Google Merchant Center Help",
+   "text_sha256_16": "191e48b1673492b3",
+   "text_length": 15319,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "348"
+   ],
+   "url": "https://developers.google.com/search/docs/specialty/ecommerce/share-your-product-data-with-google",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/specialty/ecommerce/share-your-product-data-with-google",
+   "moved": false,
+   "title": "Share Your Product Data With Google | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "5783e82379fc9588",
+   "text_length": 5614,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "349"
+   ],
+   "url": "https://developers.google.com/search/docs/appearance/structured-data/loyalty-program",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/appearance/structured-data/loyalty-program",
+   "moved": false,
+   "title": "Loyalty Program Structured Data (MemberProgram) | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "2c1240db8b05de79",
+   "text_length": 11465,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "350"
+   ],
+   "url": "https://support.google.com/merchants/answer/13580733?hl=en",
+   "status": 200,
+   "final_url": "https://support.google.com/merchants/answer/13580733?hl=en",
+   "moved": false,
+   "title": "Checkout link template [checkout_link_template] - Google Merchant Center Help",
+   "text_sha256_16": "99b853c12eb86356",
+   "text_length": 2671,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "351"
+   ],
+   "url": "https://developers.google.com/search/docs/crawling-indexing/indexable-file-types",
+   "status": 200,
+   "final_url": "https://developers.google.com/search/docs/crawling-indexing/indexable-file-types",
+   "moved": false,
+   "title": "File Types Indexable by Google | Google Search Central | Documentation | Google for Developers",
+   "text_sha256_16": "3ea58d9184721b56",
+   "text_length": 2421,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "352"
+   ],
+   "url": "https://developer.apple.com/app-store/search/",
+   "status": 200,
+   "final_url": "https://developer.apple.com/app-store/search/",
+   "moved": false,
+   "title": "App Store search - App Store - Apple Developer",
+   "text_sha256_16": "577a6a46d2357f31",
+   "text_length": 7212,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "353"
+   ],
+   "url": "https://support.google.com/webmasters/answer/7440203?hl=en",
+   "status": 200,
+   "final_url": "https://support.google.com/webmasters/answer/7440203?hl=en",
+   "moved": false,
+   "title": "Page indexing report - Search Console Help",
+   "text_sha256_16": "7a9bf1698c7d35a8",
+   "text_length": 45166,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "354"
+   ],
+   "url": "https://support.google.com/webmasters/answer/9679690?hl=en",
+   "status": 200,
+   "final_url": "https://support.google.com/webmasters/answer/9679690?hl=en",
+   "moved": false,
+   "title": "Crawl Stats report - Search Console Help",
+   "text_sha256_16": "26911665c518bed8",
+   "text_length": 22478,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "355"
+   ],
+   "url": "https://www.google.com/search/howsearchworks/how-search-works/rigorous-testing/",
+   "status": 200,
+   "final_url": "https://www.google.com/search/howsearchworks/how-search-works/rigorous-testing/",
+   "moved": false,
+   "title": "Search Engine Testing & Evaluation - Google Search",
+   "text_sha256_16": "d5d059c66da5598e",
+   "text_length": 5116,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "356"
+   ],
+   "url": "https://contentsignals.org/",
+   "status": 200,
+   "final_url": "https://contentsignals.org/",
+   "moved": false,
+   "title": "Content Signals",
+   "text_sha256_16": "e3b0c44298fc1c14",
+   "text_length": 0,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "357"
+   ],
+   "url": "https://llmstxt.org/",
+   "status": 200,
+   "final_url": "https://llmstxt.org/",
+   "moved": false,
+   "title": "The /llms.txt file, v2.1 - llms-txt",
+   "text_sha256_16": "c5e98d7c34684119",
+   "text_length": 12174,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "358"
+   ],
+   "url": "https://url.spec.whatwg.org/",
+   "status": 200,
+   "final_url": "https://url.spec.whatwg.org/",
+   "moved": false,
+   "title": "URL Standard",
+   "text_sha256_16": "e3b0c44298fc1c14",
+   "text_length": 0,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "359"
+   ],
+   "url": "https://html.spec.whatwg.org/multipage/dom.html#the-lang-and-xml:lang-attributes",
+   "status": 200,
+   "final_url": "https://html.spec.whatwg.org/multipage/dom.html#the-lang-and-xml:lang-attributes",
+   "moved": false,
+   "title": "HTML Standard",
+   "text_sha256_16": "ab88635589616464",
+   "text_length": 123442,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "360"
+   ],
+   "url": "https://www.iana.org/assignments/link-relations/link-relations.xhtml",
+   "status": 200,
+   "final_url": "https://www.iana.org/assignments/link-relations",
+   "moved": true,
+   "title": "Link Relations",
+   "text_sha256_16": "5093fb613ac0da6a",
+   "text_length": 21617,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "361"
+   ],
+   "url": "https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry",
+   "status": 200,
+   "final_url": "https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry",
+   "moved": false,
+   "title": "",
+   "text_sha256_16": "1a04a3342bac783a",
+   "text_length": 626502,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "362"
+   ],
+   "url": "https://www.iana.org/assignments/media-types/media-types.xhtml",
+   "status": 200,
+   "final_url": "https://www.iana.org/assignments/media-types",
+   "moved": true,
+   "title": "Media Types",
+   "text_sha256_16": "26620be49a5fdf1c",
+   "text_length": 195456,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "363"
+   ],
+   "url": "https://www.iana.org/assignments/http-status-codes/http-status-codes.xhtml",
+   "status": 200,
+   "final_url": "https://www.iana.org/assignments/http-status-codes",
+   "moved": true,
+   "title": "Hypertext Transfer Protocol (HTTP) Status Code Registry",
+   "text_sha256_16": "98d410724a8f4b8f",
+   "text_length": 3458,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "364"
+   ],
+   "url": "https://www.iana.org/domains/root/db",
+   "status": 200,
+   "final_url": "https://www.iana.org/domains/root/db",
+   "moved": false,
+   "title": "Top-Level Domains",
+   "text_sha256_16": "e7b6dbf94bb2b73e",
+   "text_length": 114534,
+   "fp_method": "main-text",
+   "error": null
+  },
+  {
+   "refs": [
+    "365"
+   ],
+   "url": "https://www.icann.org/resources/pages/idn-2012-02-25-en",
+   "status": 200,
+   "final_url": "https://www.icann.org/resources/pages/idn-2012-02-25-en",
+   "moved": false,
+   "title": "Internationalized Domain Names - ICANN",
+   "text_sha256_16": "6df79b7d0028babb",
+   "text_length": 8613,
+   "fp_method": "main-text",
+   "error": null
+  }
+ ]
+}

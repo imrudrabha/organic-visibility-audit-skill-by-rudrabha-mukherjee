@@ -1,0 +1,42 @@
+<!-- SPDX-FileCopyrightText: 2026 Rudrabha Mukherjee -->
+<!-- SPDX-License-Identifier: CC-BY-4.0 -->
+[Home](../README.md) · [Install](install.md) · [Getting started](getting-started.md) · [How it works](architecture.md) · [FAQ](faq.md) · **Known limitations**
+
+# Known limitations
+
+The audit-time list of blind spots, with how to resolve each one, is in [`shared/references/blind-spots.md`](../shared/references/blind-spots.md).
+
+## What an audit can and cannot show
+
+| Limit | What it means | What the skill does |
+|---|---|---|
+| Scripts check only part of the catalogue | The scanner can give a status to at most 127 website factor IDs. Some give only NOT-VERIFIABLE without the owner's data or `--crawl`. The rest need the AI model's review, a browser, live search or the owner's data. | The coverage check reports factors labelled, auto-checked and cited separately, and lists every open factor. A status alone is not proof that a factor was checked. |
+| No ranking weights | The cited official sources do not give a complete set of ranking weights that an audit could apply. | Severity and confidence, never scores. |
+| Pages that need JavaScript | The scanner does not run page JavaScript. | RENDER factors need a browser tool; without one they are marked NOT-VERIFIABLE, with the resolver. |
+| Editions without scripts | The Gemini app and single-file editions have no scanner. | They work from page source, headers or files you provide, or the app's own browsing where it has it, and report those checks as labelled, not auto-checked. |
+| Official guidance changes | Search engines change their documentation often. | The method asks the assistant to check the live official page and write down the date. |
+| YouTube | The YouTube owner checklist has no script: the channel owner checks each factor in YouTube Studio and on YouTube. The assistant sees only what the owner shares. | Factors the owner could not check are marked NOT-VERIFIABLE, with the resolver. |
+| Other platforms | Other social platforms and app stores are not covered. | Reported as out of scope, never guessed. |
+| PDF reports and non-Latin text | The PDF report uses standard fonts. Characters outside Western European scripts (for example Hindi) show as "?", and the first page says so. | Use the web page, Word or Markdown report for such text. |
+| Saved files | Scripts do not replace an existing output file. | Choose a new file name, or add `--overwrite`. |
+| App testing | Installation and complete audits inside each app are not yet tested end to end. | Check a download before you use it, and read reports critically. |
+
+## Security limits
+
+| Limit | What it means |
+|---|---|
+| **Prompt injection** | An audited page can contain text aimed at the AI model, and the model may still be influenced by it. The scripts enforce the important limits themselves (no internal addresses, read-only requests, masking, time and size limits). Read reports critically. |
+| **Your AI platform** | The skill runs inside your AI app, under that app's own sandbox and data rules. |
+| **A signed build is not a safety proof** | A release's checksums and build record prove which workflow built a file from which tag, not that its content is right for you. |
+| **No update channel** | Installed copies never contact the author, so fixes cannot reach them by themselves. Check for newer releases yourself. |
+
+## Network and data limits
+
+| Limit | What it means |
+|---|---|
+| **`robots.txt` governs only the crawl** | The page itself, `/robots.txt`, `/llms.txt`, the sitemap, 4 host variants, the "page not found" test and the IndexNow key file are requested before or without `robots.txt` rules. Only the optional `--crawl` follows them. |
+| **GET is not always harmless** | Read-only requests can still trigger actions on badly built sites. The scanner never submits forms, but audit only sites you own or may audit. Stop live requests if the site rate-limits the scan, appears disrupted or asks you to stop. The scanner stops by itself when a site answers 429, or 503 with Retry-After. |
+| **Sharing findings** | Share findings privately with an authorised recipient unless you have permission or another lawful basis to publish them. |
+| **Reports as evidence** | A report is not a certified record. If an audit record may be needed as evidence, preserve the original file, timestamps and collection details where lawful. Seek advice on admissibility, certification and retention before submitting it. |
+| **Masking is pattern-based** | It is not anonymisation. Names, titles, descriptions, dates, timestamps and IPv4 addresses stay readable. |
+| **Audited sites see the request** | Live scans show your IP address and the scanner's User-Agent to the audited site. |

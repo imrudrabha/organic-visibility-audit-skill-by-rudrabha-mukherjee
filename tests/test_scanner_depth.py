@@ -1,0 +1,225 @@
+# SPDX-FileCopyrightText: 2026 Rudrabha Mukherjee
+# SPDX-License-Identifier: Apache-2.0
+"""Ten SCRIPT-* catalogue rows checked by the scanner (F090, F112, F119, F124, F141,
+F149, F150, F160, F361, F362). Each check is tested on both sides (problem found and not found) with synthetic
+pages and fake responses only. No network."""
+import csv, sys, unittest
+from pathlib import Path
+from unittest import mock
+
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "shared" / "scripts"))
+import seo_scan as s   # noqa: E402
+
+CHECKED_IDS = ("F090", "F112", "F119", "F124", "F141", "F149", "F150", "F160", "F361", "F362")
+H = {"content-type": "text/html; charset=utf-8"}
+
+
+def page(head="", body="", url="https://e.test/a", headers=None):
+    html = f"<html lang='en'><head><title>T</title>{head}</head><body><h1>H</h1>{body}</body></html>"
+    res, _ = s.analyse_html(html, url, H if headers is None else headers)
+    return {r["id"]: r for r in res}
+
+
+def rows_of(name):
+    with open(REPO / "shared" / "references" / name, encoding="utf-8-sig", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def fake_server(routes):
+    def one(url, method, max_bytes):
+        st, hd, body = routes.get(url, (404, {"content-type": "text/html"}, b"missing"))
+        return st, dict(hd), body, False, None, 1, 1
+    return one
+
+
+def site(routes, origin="https://e.test", path="/"):
+    with mock.patch.object(s, "_one_request", fake_server(routes)), mock.patch.object(s, "DELAY", 0):
+        res, _ = s.analyse_site(origin, path)
+    return {r["id"]: r for r in res}
+
+
+class Catalogue(unittest.TestCase):
+    def test_checked_ids_are_script_rows_with_an_official_source(self):
+        rows = {r["id"]: r for r in rows_of("parameters.csv")}
+        src = {r["ref"]: r for r in rows_of("sources.csv")}
+        for fid in CHECKED_IDS:
+            self.assertTrue(rows[fid]["check_method"].startswith("SCRIPT-"), fid)
+            refs = [x for x in rows[fid]["source_refs"].split(";") if x]
+            self.assertTrue(refs, fid)
+            self.assertTrue(any(src[x]["authority"] in ("official", "standard") for x in refs), fid)
+
+    def test_scanner_emits_127_ids_and_120_of_120_script_factors(self):
+        # includes the SCRIPT-* factors of tests/test_native_checks.py and test_native_checks_more.py
+        import re
+        text = "\n".join(f.read_text(encoding="utf-8") for f in (REPO / "shared" / "scripts").glob("seo_*.py"))
+        ids = set(re.findall(r'"(F\d{3})"', text))
+        rows = rows_of("parameters.csv")
+        script = {r["id"] for r in rows if r["check_method"].startswith("SCRIPT")}
+        script_factors = {r["id"] for r in rows if r["check_method"].startswith("SCRIPT") and r["level"] == "factor"}
+        self.assertEqual(len(ids), 127)
+        self.assertEqual(len(script), 152)          # 120 factors and 32 field checks
+        self.assertEqual(len(script_factors), 120)
+        self.assertEqual(len(ids & script_factors), 120)
+        self.assertTrue(set(CHECKED_IDS) <= ids)
+
+
+class PageChecks(unittest.TestCase):
+    def test_F150_refresh_redirect(self):
+        r = page(head="<meta http-equiv='refresh' content='0; url=https://e.test/new'>")["F150"]
+        self.assertEqual(r["status"], "WARN")
+        self.assertEqual(r["evidence"]["refresh_redirects"][0]["delay_seconds"], 0)
+        self.assertIn("permanent", r["note"])
+        r = page(head="<meta http-equiv='Refresh' content='5;https://e.test/later'>")["F150"]
+        self.assertIn("delayed", r["note"])
+        self.assertEqual(page(headers=dict(H, refresh="0; url=/x"))["F150"]["status"], "WARN")
+
+    def test_F150_script_redirect_is_only_a_hint(self):
+        r = page(body="<script>window.location.replace('https://e.test/b')</script>")["F150"]
+        self.assertEqual((r["status"], r["evidence"]["script_redirect_patterns"]), ("INFO", 1))
+        self.assertEqual(page(body="<script>if (location == x) {}</script>")["F150"]["status"], "PASS")
+        self.assertEqual(page()["F150"]["status"], "PASS")
+
+    def test_refresh_target_parsing(self):
+        self.assertEqual(s.refresh_target("0; URL='https://e.test/x'"), (0, "https://e.test/x"))
+        self.assertEqual(s.refresh_target("30"), (30, None))
+        self.assertEqual(s.refresh_target(""), (None, None))
+
+    def test_F119_internal_nofollow_and_page_level_nofollow(self):
+        self.assertEqual(page(body="<a href='/b' rel='nofollow'>b</a>")["F119"]["status"], "WARN")
+        self.assertEqual(page(head="<meta name='robots' content='index, nofollow'>", body="<a href='/b'>b</a>")["F119"]["status"], "WARN")
+        ok = page(body="<a href='/b'>b</a><a href='https://other.test/' rel='nofollow sponsored'>ad</a>")["F119"]
+        self.assertEqual((ok["status"], ok["evidence"]["internal_links_with_nofollow"]), ("PASS", 0))
+
+    def test_F124_links_to_another_host_form(self):
+        r = page(head="<link rel='canonical' href='https://e.test/a'>",
+                 body="<a href='http://e.test/b'>b</a><a href='https://www.e.test/c'>c</a><a href='/d'>d</a>")["F124"]
+        self.assertEqual((r["status"], r["evidence"]["links_to_another_form"]), ("WARN", 2))
+        self.assertEqual(r["evidence"]["preferred_from"], "the canonical link")
+        self.assertEqual(page(body="<a href='/b'>b</a><a href='https://e.test/c'>c</a>")["F124"]["status"], "PASS")
+        self.assertEqual(page(body="<a href='https://other.test/'>x</a>")["F124"]["status"], "INFO")
+
+    def test_F160_case_slash_encoding_and_query_order(self):
+        r = page(body="<a href='/Shoes/'>a</a><a href='/shoes'>b</a><a href='/x?a=1&b=2'>c</a><a href='/x?b=2&a=1'>d</a>"
+                      "<a href='/caf%C3%A9'>e</a><a href='/café'>f</a>")["F160"]
+        self.assertEqual((r["status"], r["evidence"]["variant_groups"]), ("WARN", 3))
+        self.assertEqual(page(body="<a href='/shoes'>a</a><a href='/shoes#top'>b</a><a href='/boots'>c</a>")["F160"]["status"], "PASS")
+
+    def test_saved_html_without_url_is_not_verifiable(self):
+        res, _ = s.analyse_html("<html><body><a href='/b'>b</a></body></html>", None, {}, headers_available=False)
+        r = {x["id"]: x for x in res}
+        self.assertEqual((r["F124"]["status"], r["F160"]["status"]), ("NOT-VERIFIABLE", "NOT-VERIFIABLE"))
+
+
+class HttpAndSiteChecks(unittest.TestCase):
+    def resp(self, status, headers=None):
+        return {"status": status, "headers": headers or {}, "final_url": "https://e.test/", "chain": [], "body": b"",
+                "ttfb_ms": 10}
+
+    def test_F149_retry_after(self):
+        r = {x["id"]: x for x in s.analyse_http(self.resp(503, {"retry-after": "120"}))}["F149"]
+        self.assertEqual(r["status"], "PASS")
+        self.assertEqual({x["id"]: x for x in s.analyse_http(self.resp(429))}["F149"]["status"], "WARN")
+
+    def test_F149_retry_after_must_be_valid(self):
+        """Only a value clients can read passes, not any non-empty value."""
+        def f149(v):
+            return {x["id"]: x for x in s.analyse_http(self.resp(503, {"retry-after": v}))}["F149"]
+        for good in ("0", "120", "Wed, 21 Oct 2026 07:28:00 GMT"):
+            self.assertEqual(f149(good)["status"], "PASS", good)
+        for bad in ("soon", "-5", "1.5", "2026-10-21", "Wed, 21 Oct 2026 07:28:00"):
+            r = f149(bad)
+            self.assertEqual((r["status"], r["evidence"]["retry_after_valid"]), ("WARN", False), bad)
+        self.assertEqual({x["id"]: x for x in s.analyse_http(self.resp(200))}["F149"]["status"], "NOT-APPLICABLE")
+
+    def test_F149_follows_rfc_9110_date_forms(self):
+        """Impossible dates and non-ASCII digits are refused; long delays and the two obsolete date forms, which
+        recipients must accept (RFC 9110, section 5.6.7), pass."""
+        form = s.retry_after_form
+        self.assertEqual(form("120"), "seconds")
+        self.assertEqual(form("12345678901234"), "seconds")                   # no length limit in the RFC
+        self.assertEqual(form("Wed, 21 Oct 2026 07:28:00 GMT"), "imf-fixdate")
+        self.assertEqual(form("Sun, 31 Dec 2028 23:59:60 GMT"), "imf-fixdate")   # leap second
+        self.assertEqual(form("Thu, 29 Feb 2024 10:00:00 GMT"), "imf-fixdate")   # leap year
+        self.assertEqual(form("Wednesday, 21-Oct-26 07:28:00 GMT"), "rfc850 (obsolete)")
+        self.assertEqual(form("Wed Oct 21 07:28:00 2026"), "asctime (obsolete)")
+        self.assertEqual(form("Thu Oct  1 07:28:00 2026"), "asctime (obsolete)")
+        for bad in ("\u0661\u0662\u0660", "\uff11\uff12\uff10", "Wed, 99 Oct 2026 07:28:00 GMT",
+                    "Wed, 21 Oct 2026 25:00:00 GMT", "Wed, 21 Oct 2026 07:61:00 GMT", "Fri, 29 Feb 2026 10:00:00 GMT",
+                    "Wed, 31 Apr 2026 10:00:00 GMT", "wed, 21 oct 2026 07:28:00 gmt", "Wed, 21 Oct 2026 07:28:00 UTC",
+                    "Wed, 21-Oct-26 07:28:00 GMT", "Wed Oct 21 07:28:00 26", "+120", " "):
+            self.assertIsNone(form(bad), repr(bad))
+        r = {x["id"]: x for x in s.analyse_http(self.resp(503, {"retry-after": "Wed Oct 21 07:28:00 2026"}))}["F149"]
+        self.assertEqual((r["status"], r["evidence"]["retry_after_form"]), ("PASS", "asctime (obsolete)"))
+        self.assertIn("obsolete form", r["note"])
+
+    def test_F149_edge_cases(self):
+        """Only HTTP whitespace is trimmed, a leap second is valid only at
+        23:59:60, the day name must match the date, and the RFC 850 50-year rule compares the whole timestamp."""
+        import time
+        form = s.retry_after_form
+        self.assertEqual(form(" \t120\t "), "seconds")
+        self.assertIsNone(form(" 120 "))                                   # no-break spaces are not HTTP whitespace
+        self.assertIsNone(form("Sun, 06 Nov 1994 08:49:60 GMT"))                    # a leap second only at 23:59:60
+        self.assertEqual(form("Sat, 31 Dec 2016 23:59:60 GMT"), "imf-fixdate")
+        self.assertIsNone(form("Thu, 21 Oct 2026 07:28:00 GMT"))                    # 21 Oct 2026 is a Wednesday
+        self.assertIsNone(form("Thursday, 21-Oct-26 07:28:00 GMT"))
+        self.assertIsNone(form("Thu Oct 21 07:28:00 2026"))
+        now = time.struct_time((2026, 12, 8, 12, 0, 0, 1, 342, 0))
+        self.assertEqual(s._rfc850_year(76, (12, 8, 11, 59, 59), now), 2076)       # just under 50 years ahead
+        self.assertEqual(s._rfc850_year(76, (12, 8, 12, 0, 1), now), 1976)        # just over: the past century
+        self.assertEqual(s._rfc850_year(26, (1, 1, 0, 0, 0), now), 2026)
+        self.assertEqual(s._rfc850_year(99, (1, 1, 0, 0, 0), now), 1999)
+
+    def test_F361_F362_bot_groups_and_crawl_delay(self):
+        robots = (b"User-agent: *\nDisallow: /private\n\nUser-agent: GPTBot\nDisallow: /\n\n"
+                  b"User-agent: ClaudeBot\nCrawl-delay: 2\nDisallow: /private\n")
+        r = site({"https://e.test/robots.txt": (200, {"content-type": "text/plain"}, robots)})
+        oa = r["F361"]["evidence"]["access"]
+        self.assertFalse(oa["GPTBot"]["allowed_this_path"])
+        self.assertEqual(oa["GPTBot"]["rules_from"], "its own group")
+        self.assertTrue(oa["OAI-SearchBot"]["allowed_this_path"])
+        an = r["F362"]["evidence"]["access"]
+        self.assertEqual(an["ClaudeBot"]["crawl_delay"], ["2"])
+        self.assertEqual(an["Claude-User"]["rules_from"], "the * group")
+        self.assertEqual((r["F361"]["status"], r["F362"]["status"]), ("INFO", "INFO"))
+
+    def test_crawl_delay_does_not_change_grouping_or_rules(self):
+        g, _ = s.parse_robots("User-agent: a\nCrawl-delay: 5\nUser-agent: b\nDisallow: /x\n")
+        self.assertEqual(len(g), 1)
+        self.assertEqual(g[0]["agents"], ["a", "b"])
+        self.assertFalse(s.robots_allows(g, "a", "/x"))
+
+    def test_F361_F362_not_verifiable_when_robots_is_unreachable(self):
+        r = site({"https://e.test/robots.txt": (503, {"content-type": "text/plain"}, b"")})
+        self.assertEqual((r["F361"]["status"], r["F362"]["status"]), ("NOT-VERIFIABLE", "NOT-VERIFIABLE"))
+
+    def test_F090_scope_and_redirects(self):
+        r = site({})["F090"]
+        self.assertEqual((r["status"], r["evidence"]["applies_only_to"]), ("INFO", "https://e.test"))
+        hops = {"https://e.test/robots.txt": (301, {"location": "https://e.test/r1"}, b"")}
+        for i in range(1, 6):
+            hops[f"https://e.test/r{i}"] = (301, {"location": f"https://e.test/r{i + 1}"}, b"")
+        r = site(hops)["F090"]
+        self.assertEqual((r["status"], r["evidence"]["redirect_hops"]), ("WARN", 6))
+
+    def test_F112_sitemap_formats(self):
+        xml = b'<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://e.test/</loc></url></urlset>'
+        self.assertEqual(site({"https://e.test/sitemap.xml": (200, {}, xml)})["F112"]["evidence"]["format"], "xml")
+        r = site({"https://e.test/sitemap.xml": (200, {}, b"https://e.test/\nhttps://e.test/b\n")})["F112"]
+        self.assertEqual((r["status"], r["evidence"]["format"]), ("PASS", "text"))
+        self.assertNotIn("F112", site({}))
+
+    def test_F141_permanent_or_temporary_host_moves(self):
+        perm = {"http://e.test/": (301, {"location": "https://e.test/"}, b""), "https://e.test/": (200, H, b"ok"),
+                "http://www.e.test/": (308, {"location": "https://e.test/"}, b""),
+                "https://www.e.test/": (301, {"location": "https://e.test/"}, b"")}
+        self.assertEqual(site(perm)["F141"]["status"], "PASS")
+        temp = dict(perm, **{"http://e.test/": (302, {"location": "https://e.test/"}, b"")})
+        r = site(temp)["F141"]
+        self.assertEqual((r["status"], r["evidence"]["variants_with_temporary_redirects"]), ("WARN", ["http://e.test/"]))
+        self.assertEqual(site({"https://e.test/": (200, H, b"ok")})["F141"]["status"], "INFO")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,103 @@
+<!-- SPDX-FileCopyrightText: 2026 Rudrabha Mukherjee -->
+<!-- SPDX-License-Identifier: CC-BY-4.0 -->
+# Organic Visibility Audit Skill by Rudrabha Mukherjee
+
+**SEO, AEO and GEO for websites and videos.** An evidence-based audit skill for AI assistants that read Agent Skills, the open skill format. It covers web search, AI answers, local, image and video SEO, plus a YouTube owner checklist for channels and videos.
+
+Version 1.0.0 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How it works](docs/architecture.md) · [FAQ](docs/faq.md) · [Known limitations](docs/known-limitations.md)
+
+## Quick start
+
+1. **Install.** Paste this line into your AI coding tool:
+
+   ```text
+   Install the Organic Visibility Audit Skill by Rudrabha Mukherjee from this repository: https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee. Follow its INSTALL-WITH-AI.md exactly, verify the files, and tell me where it was installed.
+   ```
+
+   In a chat app, download your app's zip from the [latest release](https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/releases/latest) and upload it in the app's skill settings ([steps for each app](docs/install.md)).
+2. **Ask:**
+
+   ```text
+   Audit the organic visibility of https://example.org.
+   ```
+
+3. **Read the report.** It starts in plain words: what is wrong, why it matters, what to do first and who should do it. The full report (PDF, Word, Markdown or web page) is made only if you ask for it.
+
+Audit only sites you own or are allowed to audit. Search engines decide rankings; the skill gives evidence-based advice.
+
+## What it checks
+
+| Area | What is checked | Factors |
+|---|---|---|
+| Web search (SEO) | Crawling, indexing, canonicals, redirects, sitemaps, robots.txt, structured data, content, speed signals, international search, commerce, news | 411 website factors and 41 field checks in one catalogue (all areas below are part of it) |
+| AI answers (AEO, GEO) | AI crawler access, AI search controls, citations, content signals, llms.txt | included above |
+| Local SEO | Business listing, name, address and phone, categories and hours, reviews, local ranking | 7, included above |
+| Image SEO | File names, alt text, captions, formats, image sitemaps, image metadata | 12, included above |
+| Video SEO | Watch pages, thumbnails, video sitemaps, captions, key moments | 18, included above |
+| YouTube owner checklist | Search, recommendations, Shorts, metadata, chapters, captions, channel setup, policies | 66, checked by the channel owner in YouTube Studio and on YouTube, each with a link to YouTube's official help page ([checklist guide](shared/references/platforms/youtube.md)) |
+
+The factors come only from official documentation of search engines, AI platforms, standards bodies and the owners of web formats: 339 source records, 311 official pages and 28 standards ([`sources.csv`](shared/references/sources.csv)). Other social platforms and app stores are not yet covered.
+
+## How an audit runs
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/pipeline-dark.svg">
+  <img alt="The audit pipeline: scope, plan, collect with scripts, currency check on official pages, model review, optional checks, coverage proof, then the report" src="assets/pipeline-light.svg" width="100%">
+</picture>
+
+1. Plain Python scripts collect the evidence: read-only requests with hard limits. The scripts call no AI model.
+2. Your AI assistant reviews only what the scripts cannot check, one category at a time.
+3. A coverage check counts every factor's status and reports separately how many are cited with dated evidence.
+4. The report groups findings by root cause, with evidence, severity and fixes.
+
+Details: [how it works](docs/architecture.md) and [running an audit](docs/getting-started.md).
+
+## Editions
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/packages-dark.svg">
+  <img alt="One core, five skills: the shared folder goes through the builder into five skill folders, then into seven release files" src="assets/packages-light.svg" width="100%">
+</picture>
+
+| Edition | For | Folder |
+|---|---|---|
+| `claude` (also a `.skill` file) | Claude Code and the Claude apps | [skills/claude](skills/claude/organic-visibility-audit-skill-by-rudrabha-mukherjee/SKILL.md) |
+| `chatgpt` | Codex and ChatGPT | [skills/chatgpt](skills/chatgpt/organic-visibility-audit-skill-by-rudrabha-mukherjee/SKILL.md) |
+| `gemini` | Gemini CLI and Antigravity | [skills/gemini](skills/gemini/organic-visibility-audit-skill-by-rudrabha-mukherjee/SKILL.md) |
+| `gemini-app` | The Gemini app (no scripts) | [skills/gemini-app](skills/gemini-app/organic-visibility-audit-skill-by-rudrabha-mukherjee/SKILL.md) |
+| `universal` (also a `single-file` `.md`) | Any other tool that reads Agent Skills | [skills/universal](skills/universal/organic-visibility-audit-skill-by-rudrabha-mukherjee/SKILL.md) |
+
+**Status:** the automated tests run on every push to a branch, and a release runs them again. Installation and live audits in each app are not yet tested end to end.
+
+## Run the scripts yourself
+
+Python 3.8 or newer, standard library only, nothing to install:
+
+```bash
+python shared/scripts/seo_scan.py --url https://example.org --crawl 10 --out scan.json
+python shared/scripts/coverage_check.py verify --scan scan.json --out coverage.json
+```
+
+## Check a download
+
+Each release is built from its version tag by the [release workflow](.github/workflows/release.yml) on a GitHub-hosted runner. Before you unpack or upload a release file:
+
+1. **Checksum.** Compare the zip's SHA-256 with its line in `SHA256SUMS.txt` from the same release.
+   - Windows (PowerShell): `Get-FileHash "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.0.0.zip" -Algorithm SHA256`
+   - macOS: `shasum -a 256 "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.0.0.zip"`; Linux: `sha256sum "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.0.0.zip"`
+   - Use the name of the file you downloaded.
+2. **Build record** (needs the [GitHub CLI](https://cli.github.com/), signed in). Use the name of the file you downloaded, and the release tag if it is not `v1.0.0`:
+
+   ```text
+   gh attestation verify "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.0.0.zip" --repo imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee --signer-workflow imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/.github/workflows/release.yml --source-ref refs/tags/v1.0.0 --deny-self-hosted-runners
+   ```
+
+This proves the zip was built by this repository's release workflow from that tag. It does not prove the content is right for you.
+
+## Licence and citation
+
+Copyright 2026 Rudrabha Mukherjee. Code: [Apache-2.0](LICENSE). Documents and catalogues: [CC BY 4.0](LICENSES/CC-BY-4.0.txt). Details: [NOTICE](NOTICE). Third-party names and marks belong to their respective owners. References identify services and compatible software. This independent project is not affiliated with, endorsed by, or sponsored by those third parties. To the extent permitted by applicable law, the project is provided as is, without warranties, as stated in the applicable licences. To cite, use GitHub's **Cite this repository** button ([CITATION.cff](CITATION.cff)).
+
+Security: [SECURITY.md](SECURITY.md). Privacy: [PRIVACY.md](shared/policies/PRIVACY.md).
+
+Conceived, designed and owned by Rudrabha Mukherjee.

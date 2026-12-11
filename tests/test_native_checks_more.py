@@ -1,0 +1,398 @@
+# SPDX-FileCopyrightText: 2026 Rudrabha Mukherjee
+# SPDX-License-Identifier: Apache-2.0
+"""Ten SCRIPT-* catalogue factors checked by the scanner (F021, F024, F027, F104, F105, F139,
+F140, F161, F196, F250). Each is tested with a problem found, no problem found, not enough data
+(NOT-VERIFIABLE or NOT-APPLICABLE) and an edge case. Synthetic pages and fake responses only; no network."""
+import csv, json, os, re, sys, tempfile, unittest
+from pathlib import Path
+from unittest import mock
+
+REPO = Path(__file__).resolve().parent.parent
+SCRIPTS = REPO / "shared" / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+import seo_scan as s   # noqa: E402
+
+O = "https://example.test"
+HTML = {"content-type": "text/html; charset=utf-8"}
+CHECKED_IDS = ("F021", "F024", "F027", "F104", "F105", "F139", "F140", "F161", "F196", "F250")
+KEY = "a1b2c3d4e5f6a7b8"
+
+
+def by_id(results):
+    return {r["id"]: r for r in results}
+
+
+def server(routes, calls=None):
+    """_one_request stand-in. routes: address -> (status, headers, body) or a function(method, extra) -> tuple."""
+    def one(url, method, max_bytes, extra=None):
+        if calls is not None:
+            calls.append((url, method, dict(extra or {})))
+        v = routes.get(url, (404, {"content-type": "text/html"}, b"missing"))
+        if callable(v):
+            v = v(method, extra or {})
+        st, hd, body = v
+        return st, dict(hd), (body if method == "GET" else b""), False, None, 1, 1
+    return one
+
+
+def page_checks(body, head="", url=O + "/p"):
+    html = f"<html lang='en'><head><title>T</title>{head}</head><body>{body}</body></html>"
+    res, facts = s.page_link_checks(html, url)
+    return by_id(res), facts
+
+
+def doc(title, nav=(), content=(), extra=""):
+    n = "".join(f"<a href='{u}'>Menu {u}</a>" for u in nav)
+    c = "".join(f"<p>See <a href='{u}'>the page on {u}</a> for details.</p>" for u in content)
+    return (f"<html lang='en'><head><title>{title}</title></head><body><nav>{n}</nav><main><h1>{title}</h1>"
+            f"<p>{' '.join('w%d' % i for i in range(60))}</p>{c}{extra}</main><footer>Footer</footer></body></html>").encode()
+
+
+def run_crawl(routes, start_links, limit=20, site=None, start_html=None):
+    g, _ = s.parse_robots("User-agent: *\nAllow: /\n")
+    stats = None
+    if start_html is not None:
+        _, facts = s.page_link_checks(start_html.decode(), O + "/")
+        stats = {"link_facts": facts}
+    with mock.patch.object(s, "_one_request", server(routes)), mock.patch.object(s, "DELAY", 0):
+        return by_id(s.crawl(O + "/", list(start_links), limit, g, "ok", start_links=list(start_links), site=site,
+                             start_stats=stats))
+
+
+def resp(status=200, headers=None, body=b"<html>x</html>", url=O + "/p"):
+    return {"status": status, "headers": headers if headers is not None else dict(HTML), "final_url": url, "chain": [],
+            "body": body, "ttfb_ms": 5, "truncated": False}
+
+
+# ---------------------------------------------------------------- catalogue
+class Catalogue(unittest.TestCase):
+    def test_checked_ids_are_script_factors_and_emitted(self):
+        with open(REPO / "shared" / "references" / "parameters.csv", encoding="utf-8-sig", newline="") as f:
+            rows = {r["id"]: r for r in csv.DictReader(f)}
+        src = "\n".join(p.read_text(encoding="utf-8") for p in SCRIPTS.glob("seo_*.py"))
+        for fid in CHECKED_IDS:
+            self.assertEqual(rows[fid]["level"], "factor", fid)
+            self.assertTrue(rows[fid]["check_method"].startswith("SCRIPT-"), fid)
+            self.assertIn(f'"{fid}"', src, fid)
+        script = {r["id"] for r in rows.values() if r["level"] == "factor" and r["check_method"].startswith("SCRIPT")}
+        self.assertEqual(script - set(re.findall(r'"(F\d{3})"', src)), set())
+
+    def test_link_and_http_modules_stay_small_and_have_headers(self):
+        for name in ("seo_links.py", "seo_http.py"):
+            text = (SCRIPTS / name).read_text(encoding="utf-8")
+            self.assertLess(len(text.splitlines()), 1000, name)
+            self.assertIn("SPDX-License-" + "Identifier: Apache-2.0", text)
+            self.assertNotIn(chr(0x2014), text)
+
+
+# ---------------------------------------------------------------- F161
+class UnicodeAndFragments(unittest.TestCase):
+    def test_problems(self):
+        r, _ = page_checks("<a href='#/products'>Products</a><a href='https://example.test/#!/a'>A</a>",
+                           head="<link rel='canonical' href='https://example.test/p#top'>")
+        f = r["F161"]
+        self.assertEqual(f["status"], "WARN")
+        self.assertEqual((f["evidence"]["fragment_route_links"], f["evidence"]["canonical_or_hreflang_with_fragment"]), (2, 1))
+        self.assertIn("History API", f["note"])
+        bad = "https://" + "é" * 70 + ".test/x"   # a label longer than 63 characters once converted
+        self.assertEqual(page_checks(f"<a href='{bad}'>x</a>")[0]["F161"]["evidence"]["invalid_idn_hosts"], 1)
+
+    def test_clean_page_and_idn_forms(self):
+        r, _ = page_checks("<h2 id='s1'>S</h2><a href='#s1'>Jump</a><a href='#top'>Top</a>"
+                           "<a href='https://bücher.test/a'>U</a><a href='https://xn--bcher-kva.test/b'>P</a>")
+        f = r["F161"]
+        self.assertEqual(f["status"], "PASS")
+        self.assertEqual((f["evidence"]["idn_hosts_linked"], f["evidence"]["idn_hosts_in_both_forms"]), (1, 1))
+        self.assertEqual(f["evidence"]["in_page_links_without_matching_id"], 0)
+        r, _ = page_checks("<a href='#missing'>Jump</a>")
+        self.assertEqual((r["F161"]["status"], r["F161"]["evidence"]["in_page_links_without_matching_id"]), ("PASS", 1))
+
+    def test_not_verifiable_without_address(self):
+        res, _ = s.page_link_checks("<html><a href='#/x'>x</a></html>", None)
+        self.assertEqual(by_id(res)["F161"]["status"], "NOT-VERIFIABLE")
+
+    def test_unicode_page_host(self):
+        res, _ = s.page_link_checks("<html><body>x</body></html>", "https://bücher.test/")
+        ev = by_id(res)["F161"]["evidence"]["page_host"]
+        self.assertEqual((ev["unicode_form"], ev["converts_to_ascii"]), (True, True))
+
+
+# ---------------------------------------------------------------- F196
+def ld(obj):
+    return "<script type='application/ld+json'>" + json.dumps(obj) + "</script>"
+
+
+class Vocabulary(unittest.TestCase):
+    def test_problems(self):
+        r, _ = page_checks(ld({"@type": "organization", "name": "x"}))
+        f = r["F196"]
+        self.assertEqual(f["status"], "WARN")
+        self.assertEqual((f["evidence"]["top_level_without_context"], f["evidence"]["type_names_not_in_schema_org_form"]), (1, 1))
+        r, _ = page_checks(ld({"@context": "https://schema.org", "@graph": [
+            {"@type": "Organization", "@id": "#me"}, {"@type": "Product", "@id": "#me"}]}))
+        self.assertEqual(r["F196"]["evidence"]["ids_used_for_unrelated_types"], 1)
+        r, _ = page_checks("<div itemscope itemtype='Person'><span itemprop='name'>A</span></div>")
+        self.assertEqual((r["F196"]["status"], r["F196"]["evidence"]["microdata_itemtypes_not_absolute_url"]), ("WARN", 1))
+
+    def test_clean(self):
+        r, _ = page_checks(ld({"@context": "https://schema.org", "@graph": [
+            {"@type": "Organization", "@id": "https://example.test/#org", "name": "x"},
+            {"@type": "WebSite", "@id": "https://example.test/#site", "publisher": {"@id": "https://example.test/#org"}}]})
+            + "<div itemscope itemtype='https://schema.org/Person' itemid='https://example.test/#me'></div>")
+        f = r["F196"]
+        self.assertEqual(f["status"], "PASS")
+        self.assertEqual((f["evidence"]["ids"], f["evidence"]["microdata_itemids"]), (2, 1))
+        self.assertIn("form only", f["note"])
+
+    def test_not_applicable_and_not_verifiable(self):
+        self.assertEqual(page_checks("<p>No markup</p>")[0]["F196"]["status"], "NOT-APPLICABLE")
+        with mock.patch.object(s.seo_links, "parse_facts", lambda html: None):
+            res, _ = s.page_link_checks("<html></html>", O + "/")
+        self.assertEqual(by_id(res)["F196"]["status"], "NOT-VERIFIABLE")
+
+    def test_subtypes_and_blank_nodes_are_not_problems(self):
+        r, _ = page_checks(ld({"@context": {"@vocab": "https://schema.org/"}, "@type": ["Organization", "NGO"],
+                               "@id": "_:b0", "name": "x"}))
+        self.assertEqual((r["F196"]["status"], r["F196"]["evidence"]["blank_node_ids"]), ("PASS", 1))
+        r, _ = page_checks("<script type='application/ld+json'>{bad json</script>")
+        self.assertEqual(r["F196"]["evidence"]["jsonld_parse_errors_see_F194"], 1)
+
+
+# ---------------------------------------------------------------- F250
+class PaidLinks(unittest.TestCase):
+    def test_unqualified(self):
+        r, _ = page_checks("<p><a href='https://shop.test/item?aff_id=42'>Buy</a></p>"
+                           "<div><span>Sponsored</span> <a href='https://brand.test/'>Brand</a></div>")
+        f = r["F250"]
+        self.assertEqual((f["status"], f["evidence"]["unqualified"]), ("WARN", 2))
+        self.assertIn("heuristic", f["note"])
+
+    def test_qualified(self):
+        r, _ = page_checks("<a rel='sponsored' href='https://shop.test/item?aff_id=42'>Buy</a>"
+                           "<div class='sponsored-box'><a rel='nofollow,noopener' href='https://brand.test/'>Brand</a></div>")
+        self.assertEqual(r["F250"]["status"], "PASS")
+
+    def test_nothing_suspect_and_not_verifiable(self):
+        r, _ = page_checks("<a href='https://other.test/ref?page=2'>Reference</a><a href='/about'>About</a>")
+        self.assertEqual(r["F250"]["status"], "NOT-APPLICABLE")
+        res, _ = s.page_link_checks("<a href='https://shop.test/?aff=1'>x</a>", None)
+        self.assertEqual(by_id(res)["F250"]["status"], "NOT-VERIFIABLE")
+
+    def test_own_redirect_path_is_only_info(self):
+        r, _ = page_checks("<a href='/go/offer-1'>Offer</a>")
+        self.assertEqual(r["F250"]["status"], "INFO")
+        r, _ = page_checks("<p>Sponsored</p><p><a href='/about'>About us</a></p>")   # own page, label elsewhere
+        self.assertEqual(r["F250"]["status"], "NOT-APPLICABLE")
+
+
+# ---------------------------------------------------------------- F139 and F140
+class Status204(unittest.TestCase):
+    def test_seen_and_not_seen(self):
+        f = s.status_204_check([{"where": O + "/p", "status": 204, "headers": {"content-length": "0"}}])
+        self.assertEqual((f["status"], f["evidence"]["with_content_length_header"]), ("WARN", 1))
+        self.assertEqual(s.status_204_check([{"where": O, "status": 200, "headers": {}}])["status"], "NOT-APPLICABLE")
+        self.assertEqual(s.status_204_check([{"where": O, "status": None}])["status"], "NOT-VERIFIABLE")
+
+    def test_crawl_204_merges_into_the_page_result(self):
+        routes = {O + "/a": (204, {}, b""), O + "/b": (200, HTML, doc("B"))}
+        g, _ = s.parse_robots("User-agent: *\nAllow: /\n")
+        with mock.patch.object(s, "_one_request", server(routes)), mock.patch.object(s, "DELAY", 0):
+            out = s.crawl(O + "/", [O + "/a", O + "/b"], 5, g, "ok")
+        base = [s.status_204_check([{"where": O + "/", "status": 200, "headers": {}}])]
+        merged_list = s.merge_crawl_results(base, list(out.values()) if isinstance(out, dict) else out)
+        merged = by_id(merged_list)
+        self.assertEqual(merged["F139"]["status"], "WARN")
+        self.assertNotIn("No 204 answer was seen", merged["F139"]["note"])
+        self.assertEqual(sum(1 for r in merged_list if r["id"] == "F139"), 1)
+
+
+class RangeRequests(unittest.TestCase):
+    def run_range(self, answer, headers=None, calls=None):
+        routes = {O + "/p": lambda m, e: answer}
+        with mock.patch.object(s, "_one_request", server(routes, calls)), mock.patch.object(s, "DELAY", 0):
+            return s.range_check(resp(headers=headers))
+
+    def test_206(self):
+        calls = []
+        r = self.run_range((206, {"content-range": "bytes 0-0/5120"}, b"<"), calls=calls)
+        self.assertEqual(r["status"], "PASS")
+        self.assertEqual(calls, [(O + "/p", "GET", {"Range": "bytes=0-0"})])
+        self.assertEqual(self.run_range((206, {}, b"<"))["status"], "FAIL")
+        self.assertEqual(self.run_range((206, {"content-range": "bytes 0-0/*"}, b"<html>"))["status"], "WARN")
+
+    def test_ignored_or_refused(self):
+        self.assertEqual(self.run_range((200, HTML, b"<html>"))["status"], "INFO")
+        self.assertEqual(self.run_range((200, HTML, b"<html>"), headers=dict(HTML, **{"accept-ranges": "bytes"}))["status"], "WARN")
+        self.assertEqual(self.run_range((416, {}, b""))["status"], "WARN")
+
+    def test_not_applicable_and_no_answer(self):
+        self.assertEqual(s.range_check(resp(status=404))["status"], "NOT-APPLICABLE")
+        with mock.patch.object(s, "fetch", lambda *a, **k: {"status": None, "headers": {}, "error": "timeout"}):
+            self.assertEqual(s.range_check(resp())["status"], "NOT-VERIFIABLE")
+
+    def test_header_allow_list(self):
+        ok = s.extra_headers_ok
+        self.assertTrue(ok({"Range": "bytes=0-0"}))
+        self.assertTrue(ok({"If-None-Match": '"v1"'}))
+        for bad in ({"Range": "bytes=0-0\r\nX: 1"}, {"Range": "bytes=0-0,5-9"}, {"Range": "items=0-1"},
+                    {"Cookie": "a=b"}, {"Accept-Encoding": "identity"}):
+            self.assertFalse(ok(bad), bad)
+        calls = []
+        with mock.patch.object(s, "_one_request", server({}, calls)), mock.patch.object(s, "DELAY", 0):
+            self.assertTrue(s.fetch(O + "/p", headers={"Range": "bytes=0-0; x"})["refused"])
+        self.assertEqual(calls, [])
+        self.assertTrue(s.conditional_headers_ok({"If-None-Match": '"v1"'}))
+        self.assertFalse(s.conditional_headers_ok({"Range": "bytes=0-0"}))   # Range is not a conditional header
+
+    def test_range_request_never_follows_a_redirect(self):
+        calls = []
+        r = self.run_range((302, {"location": O + "/q"}, b""), calls=calls)
+        self.assertEqual((r["status"], len(calls)), ("WARN", 1))
+
+
+# ---------------------------------------------------------------- F104 and F105
+class IndexNow(unittest.TestCase):
+    def run_checks(self, routes, key=KEY, location=None, url=O + "/blog/post", calls=None):
+        with mock.patch.object(s, "_one_request", server(routes, calls)), mock.patch.object(s, "DELAY", 0):
+            return by_id(s.indexnow_checks(O, url, key, location))
+
+    def test_valid_key_file(self):
+        calls = []
+        r = self.run_checks({O + f"/{KEY}.txt": (200, {"content-type": "text/plain"}, KEY.encode() + b"\n")}, calls=calls)
+        self.assertEqual((r["F104"]["status"], r["F105"]["status"]), ("PASS", "NOT-VERIFIABLE"))
+        self.assertEqual(len(calls), 1)
+        self.assertNotIn(KEY, json.dumps(r))                      # the key is never written to the output
+
+    def test_problems(self):
+        self.assertEqual(self.run_checks({})["F104"]["status"], "FAIL")   # 404
+        r = self.run_checks({O + f"/{KEY}.txt": (200, {}, b"other-key-value")})
+        self.assertEqual((r["F104"]["status"], r["F104"]["evidence"]["key_file_matches_key"]), ("FAIL", False))
+        loc = f"/shop/{KEY}.txt"
+        r = self.run_checks({O + loc: (200, {}, KEY.encode())}, location=loc)
+        self.assertEqual((r["F104"]["status"], r["F104"]["evidence"]["covers_audited_page"]), ("WARN", False))
+        calls = []
+        r = self.run_checks({}, location=f"https://other.test/{KEY}.txt", calls=calls)
+        self.assertEqual((r["F104"]["status"], calls), ("WARN", []))
+        r = self.run_checks({}, key="short", calls=calls)
+        self.assertEqual((r["F104"]["status"], calls), ("WARN", []))
+
+    def test_no_key_means_no_request(self):
+        calls = []
+        r = self.run_checks({}, key=None, calls=calls)
+        self.assertEqual((r["F104"]["status"], r["F105"]["status"], calls), ("NOT-VERIFIABLE", "NOT-VERIFIABLE", []))
+        self.assertIn("--indexnow-key", r["F104"]["note"])
+
+    def test_redirect_off_host_not_followed(self):
+        calls = []
+        routes = {O + f"/{KEY}.txt": (301, {"location": f"https://other.test/{KEY}.txt"}, b"")}
+        r = self.run_checks(routes, calls=calls)
+        self.assertEqual(r["F104"]["status"], "NOT-VERIFIABLE")
+        self.assertEqual([c[0] for c in calls], [O + f"/{KEY}.txt"])
+        self.assertNotIn(KEY, json.dumps(r))
+
+
+# ---------------------------------------------------------------- F021, F024, F027 (crawl)
+def section_site(hub_links=("/guides/a", "/guides/b", "/guides/c")):
+    return {O + "/guides": (200, HTML, doc("Guides", nav=["/", "/guides"], content=hub_links)),
+            O + "/guides/a": (200, HTML, doc("A", nav=["/", "/guides"], content=["/guides/b"])),
+            O + "/guides/b": (200, HTML, doc("B", nav=["/", "/guides"], content=["/guides/c"])),
+            O + "/guides/c": (200, HTML, doc("C", nav=["/", "/guides"], content=["/guides/a"]))}
+
+
+class SiteStructure(unittest.TestCase):
+    def test_hub_and_contextual_links_pass(self):
+        out = run_crawl(section_site(), [O + "/guides"])
+        self.assertEqual(out["F021"]["status"], "PASS")
+        sec = out["F021"]["evidence"]["sections"][0]
+        self.assertEqual((sec["detail_urls_known"], sec["hub_links_to_share"], sec["detail_pages_linking_to_hub"]), (3, 1.0, 3))
+        self.assertEqual(out["F024"]["status"], "PASS")
+        self.assertEqual(out["F027"]["status"], "NOT-APPLICABLE")
+
+    def test_problems(self):
+        routes = section_site(hub_links=("/guides/a",))
+        routes[O + "/guides/a"] = (200, HTML, doc("A", nav=["/", "/guides", "/guides/b", "/guides/c"]))
+        routes[O + "/guides/b"] = (200, HTML, doc("B", nav=["/", "/guides", "/guides/a", "/guides/c"]))
+        routes[O + "/guides/c"] = (200, HTML, doc("C", nav=["/", "/guides", "/guides/a", "/guides/b"]))
+        out = run_crawl(routes, [O + "/guides", O + "/guides/b", O + "/guides/c"])
+        self.assertEqual(out["F021"]["status"], "WARN")          # the hub links to one of three pages
+        self.assertEqual(out["F024"]["status"], "WARN")          # detail pages link only from the menu
+        routes = {O + "/guides/a": (200, HTML, doc("A")), O + "/guides/b": (200, HTML, doc("B")),
+                  O + "/guides/c": (200, HTML, doc("C"))}          # /guides answers 404
+        out = run_crawl(routes, [O + "/guides", O + "/guides/a", O + "/guides/b", O + "/guides/c"])
+        self.assertEqual(out["F021"]["status"], "WARN")
+        self.assertEqual(out["F021"]["evidence"]["sections"][0]["root_status"], 404)
+
+    def test_taxonomy(self):
+        start = doc("Home", content=["/tag/seo-tips", "/tag/SEO_Tips", "/category/news"])
+        routes = {O + "/tag/seo-tips": (200, HTML, doc("Tag", content=["/posts/one"])),
+                  O + "/category/news": (200, HTML, doc("News", content=["/posts/one", "/posts/two"]))}
+        out = run_crawl(routes, [O + "/tag/seo-tips", O + "/category/news"], start_html=start)
+        f = out["F027"]
+        self.assertEqual(f["status"], "WARN")
+        self.assertEqual((f["evidence"]["terms_with_spelling_variants"],
+                          f["evidence"]["fetched_taxonomy_pages_listing_at_most_one_page"]), (1, 1))
+        routes[O + "/tag/seo-tips"] = (200, HTML, doc("Tag", content=["/posts/one", "/posts/two"]))
+        start = doc("Home", content=["/tag/seo-tips", "/category/news"])
+        self.assertEqual(run_crawl(routes, [O + "/tag/seo-tips", O + "/category/news"], start_html=start)["F027"]["status"],
+                         "PASS")
+
+    def test_not_verifiable_and_sample_label(self):
+        out = run_crawl({}, [O + "/missing"])
+        for fid in ("F021", "F024", "F027"):
+            self.assertEqual(out[fid]["status"], "NOT-VERIFIABLE", fid)
+        out = run_crawl(section_site(), [O + "/guides"], limit=1)
+        self.assertIn("SAMPLE", out["F024"]["note"])
+        self.assertFalse(out["F021"]["evidence"]["link_graph_complete"])
+        self.assertEqual(out["F021"]["status"], "PASS")       # the one hub fetched links to every known page
+        self.assertIn("SAMPLE", out["F021"]["note"])
+        start = doc("Home", content=["/guides/a", "/guides/b", "/guides/c"])
+        out = run_crawl(section_site(), [O + "/guides/a"], limit=1, start_html=start)
+        self.assertEqual(out["F021"]["status"], "INFO")        # no hub page fetched: unknown, not a fault
+        flat = {O + "/a": (200, HTML, doc("A", content=["/b"])), O + "/b": (200, HTML, doc("B", content=["/a"]))}
+        self.assertEqual(run_crawl(flat, [O + "/a", O + "/b"])["F021"]["status"], "NOT-APPLICABLE")
+
+    def test_crawl_order_and_last_entry(self):
+        g, _ = s.parse_robots("User-agent: *\nAllow: /\n")
+        with mock.patch.object(s, "_one_request", server(section_site())), mock.patch.object(s, "DELAY", 0):
+            res = s.crawl(O + "/", [O + "/guides"], 3, g, "ok")
+        self.assertEqual([r["id"] for r in res][:2], ["F032", "F029"])
+        self.assertEqual(res[-1]["id"], "F162")
+
+
+# ---------------------------------------------------------------- whole scan: each of these IDs once
+class WholeScan(unittest.TestCase):
+    def test_main_with_crawl_and_key(self):
+        routes = dict(section_site())
+        routes[O + "/robots.txt"] = (200, {"content-type": "text/plain"}, b"User-agent: *\nAllow: /\n")
+        routes[O + "/"] = (200, HTML, doc("Home", nav=["/guides"], content=["/guides"]))
+        routes[O + f"/{KEY}.txt"] = (200, {"content-type": "text/plain"}, KEY.encode())
+        calls = []
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(s, "_one_request", server(routes, calls)), mock.patch.object(s, "DELAY", 0), \
+                mock.patch.object(sys, "argv", ["seo_scan.py", "--url", O + "/", "--crawl", "10", "--indexnow-key", KEY,
+                                                "--out", os.path.join(d, "o.json")]):
+            s.main()
+            text = Path(d, "o.json").read_text(encoding="utf-8")
+        rep = json.loads(text)
+        ids = [r["id"] for r in rep["results"]]
+        for fid in CHECKED_IDS:
+            self.assertEqual(ids.count(fid), 1, fid)
+        self.assertNotIn("ERROR", {r["status"] for r in rep["results"]})
+        self.assertNotIn(KEY, text)
+        self.assertEqual(sum(1 for c in calls if c[2].get("Range")), 1)       # one range request, nothing more
+
+    def test_html_mode_gives_the_page_checks(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d, "p.html")
+            p.write_bytes(doc("Home", content=["/a"]))
+            with mock.patch.object(sys, "argv", ["seo_scan.py", "--html", str(p), "--base-url", O + "/",
+                                                 "--out", os.path.join(d, "o.json")]):
+                s.main()
+            ids = [r["id"] for r in json.loads(Path(d, "o.json").read_text(encoding="utf-8"))["results"]]
+        for fid in ("F161", "F196", "F250"):
+            self.assertEqual(ids.count(fid), 1, fid)
+        self.assertNotIn("F140", ids)
+
+
+if __name__ == "__main__":
+    unittest.main()

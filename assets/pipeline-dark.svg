@@ -1,0 +1,58 @@
+<!-- SPDX-FileCopyrightText: 2026 Rudrabha Mukherjee -->
+<!-- SPDX-License-Identifier: CC-BY-4.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 248" width="1000" height="248" role="img" aria-labelledby="t">
+  <title id="t">The audit pipeline: scope, plan, collect with scripts, currency check on official pages, model review, optional checks, coverage proof (the audit aims to give each factor a status and lists any factor still without one), then the report</title>
+  <rect x="16" y="20" width="222" height="92" rx="14" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <circle cx="42" cy="50" r="14" fill="#2dd4bf"/>
+  <text x="42" y="55.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0d1117" text-anchor="middle">0</text>
+  <text x="64" y="56" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#e6edf3" text-anchor="start">Scope</text>
+  <text x="32" y="88" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#9aa7b4" text-anchor="start">page, site or full</text>
+  <path d="M242 66 L256 66" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M249 60 L256 66 L249 72" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="262" y="20" width="222" height="92" rx="14" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <circle cx="288" cy="50" r="14" fill="#2dd4bf"/>
+  <text x="288" y="55.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0d1117" text-anchor="middle">1</text>
+  <text x="310" y="56" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#e6edf3" text-anchor="start">Plan</text>
+  <text x="278" y="88" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#9aa7b4" text-anchor="start">cheapest first</text>
+  <path d="M488 66 L502 66" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M495 60 L502 66 L495 72" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="508" y="20" width="222" height="92" rx="14" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <circle cx="534" cy="50" r="14" fill="#2dd4bf"/>
+  <text x="534" y="55.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0d1117" text-anchor="middle">2</text>
+  <text x="556" y="56" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#e6edf3" text-anchor="start">Collect</text>
+  <text x="524" y="88" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#9aa7b4" text-anchor="start">scripts, no AI model</text>
+  <path d="M734 66 L748 66" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M741 60 L748 66 L741 72" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="754" y="20" width="222" height="92" rx="14" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <circle cx="780" cy="50" r="14" fill="#2dd4bf"/>
+  <text x="780" y="55.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0d1117" text-anchor="middle">3</text>
+  <text x="802" y="56" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#e6edf3" text-anchor="start">Currency</text>
+  <text x="770" y="88" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#9aa7b4" text-anchor="start">official pages, dated</text>
+  <rect x="16" y="136" width="222" height="92" rx="14" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <circle cx="42" cy="166" r="14" fill="#2dd4bf"/>
+  <text x="42" y="171.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0d1117" text-anchor="middle">4</text>
+  <text x="64" y="172" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#e6edf3" text-anchor="start">Model review</text>
+  <text x="32" y="204" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#9aa7b4" text-anchor="start">one category at a time</text>
+  <path d="M242 182 L256 182" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M249 176 L256 182 L249 188" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="262" y="136" width="222" height="92" rx="14" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <circle cx="288" cy="166" r="14" fill="#2dd4bf"/>
+  <text x="288" y="171.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0d1117" text-anchor="middle">5</text>
+  <text x="310" y="172" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#e6edf3" text-anchor="start">Optional</text>
+  <text x="278" y="204" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#9aa7b4" text-anchor="start">browser, search, owner data</text>
+  <path d="M488 182 L502 182" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M495 176 L502 182 L495 188" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="508" y="136" width="222" height="92" rx="14" fill="#161b22" stroke="#30363d" stroke-width="1.5"/>
+  <circle cx="534" cy="166" r="14" fill="#2dd4bf"/>
+  <text x="534" y="171.5" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="700" fill="#0d1117" text-anchor="middle">6</text>
+  <text x="556" y="172" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#e6edf3" text-anchor="start">Coverage proof</text>
+  <text x="524" y="197" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#9aa7b4" text-anchor="start">aims for a status per factor;</text>
+  <text x="524" y="215" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#9aa7b4" text-anchor="start">lists any still without one</text>
+  <path d="M734 182 L748 182" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M741 176 L748 182 L741 188" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="754" y="136" width="222" height="92" rx="14" fill="#134e4a" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="770" y="172" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15.5" font-weight="700" fill="#ccfbf1" text-anchor="start">Report</text>
+  <text x="770" y="204" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#ccfbf1" text-anchor="start">evidence, severity, fixes</text>
+  <path d="M865 112 V124 H127 V132" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M121 127 L127 134 L133 127" fill="none" stroke="#2dd4bf" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

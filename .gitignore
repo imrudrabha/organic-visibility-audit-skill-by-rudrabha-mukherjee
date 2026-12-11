@@ -1,0 +1,28 @@
+# Python caches
+__pycache__/
+*.pyc
+# Local audit outputs: never commit scan results, findings or reports of other people's sites
+scan*.json
+findings*.json
+coverage*.json
+plan*.json
+watch*.json
+*-output/
+.build-stage/
+local/
+*.html
+# Exception: our own synthetic test pages (no real site content)
+!tests/*.html
+# Test coverage data (made by coverage.py)
+.coverage
+.coverage.*
+# Secrets and local settings
+.env
+*.key
+*.pem
+# OS files
+.DS_Store
+Thumbs.db
+# Release zips are built by the release workflow and attached to the GitHub release
+dist/
+release-files/

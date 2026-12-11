@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Rudrabha Mukherjee
+# SPDX-License-Identifier: Apache-2.0
+# Test tools for the GitHub test workflow only (the skill itself needs nothing outside the Python standard library).
+# Install with:  python -m pip install --only-binary :all: --require-hashes -r tools/requirements-ci.txt
+# Exact versions and SHA-256 hashes from PyPI, for the workflow's Linux x86-64 runner and Python 3.15.
+ruff==0.17.6 \
+    --hash=sha256:aa3b08254a732acba246891089a152c47c5733dc36b8ecb76ce8602f8326e5e4
+coverage==7.18.0 \
+    --hash=sha256:b4f867fe47373534b6caed43cbe3882a0f14766aa272e448a1cfc78595538185
+pyyaml==6.0.4 \
+    --hash=sha256:c57e40928738c4a202852759f9e1ee2c7063429a9469ee1ac15651bbf7d69963

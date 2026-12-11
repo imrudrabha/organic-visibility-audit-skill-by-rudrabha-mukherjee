@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 Rudrabha Mukherjee
+# SPDX-License-Identifier: CC-BY-4.0
+# Ruff settings: look for real bugs, not style. The scripts are plain standard-library Python 3.8+.
+target-version = "py38"
+extend-exclude = ["skills", "dist"]
+
+[lint]
+select = ["F", "B", "E9"]
+# B904: re-raised errors in these scripts are already clear messages.
+# B905: zip() over a list and its own tail is intentional (pairs of neighbours), so strict= would break it.
+ignore = ["B904", "B905"]

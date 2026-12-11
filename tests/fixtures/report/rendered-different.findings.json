@@ -1,0 +1,20 @@
+[
+ {
+  "id": "F048",
+  "status": "PASS",
+  "evidence_class": "observed",
+  "confidence": "medium",
+  "render_state": "rendered",
+  "evidence": "file:rendered-snapshot.html saved 2026-12-11: the rendered page shows 2140 characters of visible text.",
+  "note": "Rendered snapshot differs from the raw HTML."
+ },
+ {
+  "id": "F039",
+  "status": "PASS",
+  "evidence_class": "observed",
+  "confidence": "medium",
+  "render_state": "rendered",
+  "evidence": "file:rendered-snapshot.html saved 2026-12-11: one H1 'Start here' appears after rendering.",
+  "note": "H1 present only after JavaScript runs."
+ }
+]

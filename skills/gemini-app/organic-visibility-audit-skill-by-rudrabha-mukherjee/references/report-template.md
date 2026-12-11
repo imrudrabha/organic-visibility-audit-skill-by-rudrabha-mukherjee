@@ -1,0 +1,72 @@
+<!-- SPDX-FileCopyrightText: 2026 Rudrabha Mukherjee -->
+<!-- SPDX-License-Identifier: CC-BY-4.0 -->
+# Report template
+
+Most readers are site owners, interns and managers with no technical background. Write for them first, and put the technical details last. Keep sentences short. Write in the user's language.
+
+Two forms, to save the user's tokens:
+- **The chat reply** (always): sections 1 and 2, then the short credit line (section 10), then one question: would the user like the full report as a file (PDF, Word, Markdown or web page) to share? Nothing else. No factor IDs in the chat. Give the other sections in the chat only if the user asks for them. Give the credit line once per audit, not in every later reply.
+- **The report file** (only when the user asks for one): every section below, in this order, with the credit line and its links at the end or in the page footer.
+
+Plain-language rules for sections 1 and 2:
+- No factor IDs (such as F041), no status codes (PASS, WARN, FAIL) and no jargon. If a technical word is unavoidable, explain it in a few words the first time (for example "meta description, the short text Google may show under your page title").
+- Say what is wrong, why it matters to the business, what to do first and who should do it.
+- Never promise rankings, traffic or citations in AI answers.
+
+## 1. Start here (plain words)
+In the report file, put this line under the title: "This report records what was observed at the time shown. It is a good-faith technical opinion on search visibility, not a security test, a legal opinion or a certificate. Websites change; check a finding again before you act on it or share it."
+
+Three to six short sentences: how the site is doing overall, the most important problem, what to do first and who should do it, and how much was checked. Take the numbers from your count of all factors, website factors: "N of 411 points got a clear answer; M could not be checked this time, so they are not known to be fine", where M counts the NOT-VERIFIABLE and unassessed factors and N is 411 minus M.
+
+## 2. What to do first
+A table of at most five jobs, most important first: Job, Why it matters (plain words), Who (content writer, web developer, site owner), Effort (low, medium, high), How to check it is done. Leave out factor IDs in the chat; the report files add them for experts.
+
+## 3. Findings in detail (for the person doing the work)
+
+### Critical and High findings
+For each finding:
+- **ID and title** (e.g. F116 Noindex on a page meant to rank)
+- Layer: page / site / off-site
+- What we saw (evidence, with class: Verified, Observed, Derived, Estimated, Inferred. *Verified* is the auditor's own evidence class; it counts as *cited* only when its evidence names a dated source in the required form (an https address plus the read date, or a named file plus the date). Cited means the source is named, not that it was checked against the finding)
+- Why it matters (with the official source and its retrieval date)
+- What to do (specific steps), effort (low/medium/high), who (content, developer, owner)
+- Confidence and severity
+
+### Medium, Low and Opportunity findings
+A table: ID, finding, fix, severity, confidence.
+
+## 4. Root causes
+Group findings by shared cause (template, CMS setting, server, content process).
+
+## 5. Myths checked
+List any myth-guard factors raised by the site owner or found in the site's own SEO notes, and why no action is needed.
+
+## 6. Blind spots and limitations
+Every Not verifiable factor and every applicable row of `blind-spots.md`, with its resolver.
+
+## 7. YouTube owner checklist (if asked)
+A separate section, apart from the website audit, following `platforms/youtube.md`: the channel or videos the owner checked, the status of each Y factor with its official link, and any YouTube statistics the owner quoted, exactly as the owner gave them (no scores or ratios). Say that the statuses, notes and fixes come from this skill and from what the owner shared, not from YouTube. Give it in the chat; when you write the report file yourself, add it as its own section.
+
+## 8. Audit record (for experts)
+| Field | Value |
+|---|---|
+| Site and page audited | URL(s) |
+| Scope | page / site / full |
+| Audit date and time | e.g. Friday, 11 December 2026, 14:05 (UTC+01:00) |
+| Market and language tested | e.g. United Kingdom, English |
+| Tools used | browser, web search, owner data, files provided (list) |
+| Method | Organic Visibility Audit Skill by Rudrabha Mukherjee v1.0.0, catalogue RM-SEO-001 v1.0.0 |
+| Coverage | C of 411 factors cited with dated evidence (O citing an official host, S observed on the site or elsewhere; the form of the citation is checked, not whether the source supports the finding); R checked by reading the provided files; L labelled in total; Y not verifiable; 0 unassessed |
+
+## 9. Sources
+Numbered list of the official pages used, each with title, URL and retrieval date. Then list the files the user provided (page source, headers, owner exports), each with its name and the date it was saved or read.
+
+## 10. Credit line
+End the chat reply with the short credit line and every report file with the full one, with their two links (the author's site and the project's repository). Both are given here word for word:
+
+- Short form (chat reply, once per audit):
+  > Made with Organic Visibility Audit Skill by Rudrabha Mukherjee (https://rudrabha.com). Free and open source: https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee.
+- Full form (end of every report file):
+  > Made with Organic Visibility Audit Skill by Rudrabha Mukherjee v1.0.0 (https://rudrabha.com). Free and open source: https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee. Parameter catalogue: RM-SEO-001 v1.0.0.
+
+This edition makes no files by itself: add the full line, word for word, at the end of every report file you write, with the version and the two links. It is the author's request, not a licence condition; the operator may remove it.

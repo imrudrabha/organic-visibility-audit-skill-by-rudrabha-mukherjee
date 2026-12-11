@@ -1,0 +1,25 @@
+[
+ {
+  "id": "F001",
+  "status": "PASS",
+  "evidence_class": "observed",
+  "confidence": "high",
+  "evidence": "file:catalogue-text.txt read 2026-12-11: the page lists products with prices and a basket button.",
+  "note": "Primary task is clear from the extracted text."
+ },
+ {
+  "id": "F061",
+  "status": "WARN",
+  "evidence_class": "observed",
+  "confidence": "medium",
+  "severity": "low",
+  "evidence": "https://shop.example.test/catalogue read 2026-12-11: product copy repeats the same paragraph on 4 items.",
+  "note": "Thin repeated copy.",
+  "fix": "-Rewrite the repeated paragraph for each product."
+ },
+ {
+  "id": "F002",
+  "status": "PASS",
+  "note": "rejected on purpose: no evidence class, so verify refuses it"
+ }
+]

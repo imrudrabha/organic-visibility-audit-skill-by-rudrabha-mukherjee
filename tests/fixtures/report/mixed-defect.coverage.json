@@ -1,0 +1,2410 @@
+{
+ "factors_total": 411,
+ "factors_labelled": 16,
+ "factors_cited": 2,
+ "factors_cited_official": 0,
+ "factors_cited_observed": 2,
+ "labelled_percent": 3.9,
+ "cited_percent": 0.5,
+ "factors_auto_checked": 12,
+ "auto_checked_percent": 2.9,
+ "plan_used": false,
+ "status_counts": {
+  "PASS": 6,
+  "WARN": 5,
+  "FAIL": 3,
+  "INFO": 1,
+  "NOT-VERIFIABLE": 1
+ },
+ "blind_spots_unassessed": [
+  {
+   "id": "F002",
+   "parameter": "Secondary questions and supporting tasks",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F003",
+   "parameter": "Informational, navigational, commercial, transactional and local intent",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F004",
+   "parameter": "Mixed intent and ambiguity",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F005",
+   "parameter": "Audience and stage of decision",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F006",
+   "parameter": "Expected content format and task urgency",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F007",
+   "parameter": "Geography, search language, device and audience context",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F008",
+   "parameter": "Time-sensitive intent and freshness needs",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F009",
+   "parameter": "Branded and non-branded queries",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F010",
+   "parameter": "Query modifiers such as price, near me, comparison, download and official",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F012",
+   "parameter": "Seasonality, trends and changing demand",
+   "method": "LIVE-SEARCH",
+   "resolver": "Use web search with dated queries; if unavailable, mark NOT-VERIFIABLE and give the exact query to run."
+  },
+  {
+   "id": "F013",
+   "parameter": "Synonyms, spelling variants, transliteration and related questions",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F014",
+   "parameter": "Result mix across web, images, video, maps, shopping, news and AI",
+   "method": "LIVE-SEARCH",
+   "resolver": "Use web search with dated queries; if unavailable, mark NOT-VERIFIABLE and give the exact query to run."
+  },
+  {
+   "id": "F016",
+   "parameter": "Core answer, clear next action and task completion",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F017",
+   "parameter": "Term matching and matching by meaning",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F018",
+   "parameter": "Context, reliability and suitability of format",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F019",
+   "parameter": "Documented retrieval systems such as BERT, neural matching, RankBrain and passage ranking",
+   "method": "REFERENCE",
+   "resolver": "Knowledge item: used to explain findings and block myths; no pass or fail score."
+  },
+  {
+   "id": "F021",
+   "parameter": "Topic hubs and links to their detailed pages",
+   "method": "SCRIPT-CRAWL",
+   "resolver": "Reduce to the homepage, sitemap sample and 3-5 linked pages; label as SAMPLE; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F022",
+   "parameter": "Site and page hierarchy",
+   "method": "SCRIPT-CRAWL",
+   "resolver": "Reduce to the homepage, sitemap sample and 3-5 linked pages; label as SAMPLE; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F023",
+   "parameter": "Navigation menus and crawlable HTML links",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F024",
+   "parameter": "Contextual links to related resources",
+   "method": "SCRIPT-CRAWL",
+   "resolver": "Reduce to the homepage, sitemap sample and 3-5 linked pages; label as SAMPLE; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F025",
+   "parameter": "Descriptive anchor text",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F026",
+   "parameter": "Breadcrumb trails",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F027",
+   "parameter": "Categories, tags, archives and controlled vocabulary",
+   "method": "SCRIPT-CRAWL",
+   "resolver": "Reduce to the homepage, sitemap sample and 3-5 linked pages; label as SAMPLE; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F028",
+   "parameter": "Relevant cross-listing of a single preferred record",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F029",
+   "parameter": "Click depth measured by link paths",
+   "method": "SCRIPT-CRAWL",
+   "resolver": "Reduce to the homepage, sitemap sample and 3-5 linked pages; label as SAMPLE; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F030",
+   "parameter": "Orphan pages without discoverable internal links",
+   "method": "SCRIPT-CRAWL",
+   "resolver": "Reduce to the homepage, sitemap sample and 3-5 linked pages; label as SAMPLE; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F031",
+   "parameter": "Sitemap discovery versus navigation from relevant pages",
+   "method": "SCRIPT-CRAWL",
+   "resolver": "Reduce to the homepage, sitemap sample and 3-5 linked pages; label as SAMPLE; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F032",
+   "parameter": "Competing pages that serve the same need",
+   "method": "SCRIPT-CRAWL",
+   "resolver": "Reduce to the homepage, sitemap sample and 3-5 linked pages; label as SAMPLE; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F033",
+   "parameter": "Consolidation based on equivalence and real query evidence",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F035",
+   "parameter": "Filter and internal-search pages used for navigation",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F037",
+   "parameter": "Sitelinks selected by the engine",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F040",
+   "parameter": "Logical H1 to H6 hierarchy (accessibility best practice; heuristic)",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F042",
+   "parameter": "Clear, readable URL slug (decoded path only)",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F044",
+   "parameter": "Definitions, lists, tables, captions, quotations and footnotes",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F045",
+   "parameter": "Semantic HTML landmarks and elements",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F046",
+   "parameter": "Viewport declaration and character encoding (language is reported under F297)",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F047",
+   "parameter": "Useful emphasis through bold and italic as editorial formatting",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F048",
+   "parameter": "Indexable text in the rendered page rather than only CSS decoration",
+   "method": "RENDER",
+   "resolver": "If no browser tool exists, compare raw HTML with a screenshot or the user's description; else label LIMITED."
+  },
+  {
+   "id": "F049",
+   "parameter": "Open Graph and social-card tags for sharing previews",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F050",
+   "parameter": "Site name and alternate site name (home page only)",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F051",
+   "parameter": "Favicon and icon link (home page only)",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F052",
+   "parameter": "Displayed URL and breadcrumb",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F053",
+   "parameter": "Search title links, rewritten titles and snippets",
+   "method": "LIVE-SEARCH",
+   "resolver": "Use web search with dated queries; if unavailable, mark NOT-VERIFIABLE and give the exact query to run."
+  },
+  {
+   "id": "F054",
+   "parameter": "Featured snippet and related-question displays",
+   "method": "LIVE-SEARCH",
+   "resolver": "Use web search with dated queries; if unavailable, mark NOT-VERIFIABLE and give the exact query to run."
+  },
+  {
+   "id": "F055",
+   "parameter": "Byline and date shown in search",
+   "method": "LIVE-SEARCH",
+   "resolver": "Use web search with dated queries; if unavailable, mark NOT-VERIFIABLE and give the exact query to run."
+  },
+  {
+   "id": "F056",
+   "parameter": "Rich results, carousels and enriched search experiences",
+   "method": "LIVE-SEARCH",
+   "resolver": "Use web search with dated queries; if unavailable, mark NOT-VERIFIABLE and give the exact query to run."
+  },
+  {
+   "id": "F057",
+   "parameter": "Engine-selected search features by market, device and language",
+   "method": "LIVE-SEARCH",
+   "resolver": "Use web search with dated queries; if unavailable, mark NOT-VERIFIABLE and give the exact query to run."
+  },
+  {
+   "id": "F058",
+   "parameter": "Google favorites (formerly Preferred Sources): only domain-level and subdomain-level sites are eligible",
+   "method": "LIVE-SEARCH",
+   "resolver": "Use web search with dated queries; if unavailable, mark NOT-VERIFIABLE and give the exact query to run."
+  },
+  {
+   "id": "F059",
+   "parameter": "Search profile badge and claimed profile link",
+   "method": "LIVE-SEARCH",
+   "resolver": "Use web search with dated queries; if unavailable, mark NOT-VERIFIABLE and give the exact query to run."
+  },
+  {
+   "id": "F060",
+   "parameter": "Retired FAQ and HowTo rich-result features, with vocabulary and feature support treated separately",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F062",
+   "parameter": "First-hand experience and demonstrable work",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F063",
+   "parameter": "Accurate and verifiable facts",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F064",
+   "parameter": "Primary sources and properly attributed quotations",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F065",
+   "parameter": "Clear method, limitations and uncertainty",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F066",
+   "parameter": "Coverage of important questions, evidence and exceptions",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F067",
+   "parameter": "Readable, audience-appropriate language",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F068",
+   "parameter": "Genuine identifiable author and reviewer",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F069",
+   "parameter": "Relevant expertise and qualifications",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F070",
+   "parameter": "Author and publisher information, accountability and contact details",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F071",
+   "parameter": "Declared conflicts of interest where relevant",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F072",
+   "parameter": "Visible corrections and editorial policy",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F073",
+   "parameter": "Genuine publication date and meaningful modification date",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F074",
+   "parameter": "Consistency of visible dates, article markup and update signals",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F075",
+   "parameter": "Useful updates to stale advice, broken references, prices and expired events",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F077",
+   "parameter": "Experience, expertise, authoritativeness and trustworthiness as a quality framework",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F078",
+   "parameter": "Stronger checks for health, financial, safety and society topics (YMYL)",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F079",
+   "parameter": "Search rater Page Quality and Needs Met as evaluation concepts",
+   "method": "REFERENCE",
+   "resolver": "Knowledge item: used to explain findings and block myths; no pass or fail score."
+  },
+  {
+   "id": "F080",
+   "parameter": "Open acknowledgement of AI assistance where useful",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F081",
+   "parameter": "Human accuracy and trust review of generated content",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F082",
+   "parameter": "Clear distinction between facts, allegations, opinions and predictions",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F083",
+   "parameter": "Keyboard access, focus order and semantic controls",
+   "method": "RENDER",
+   "resolver": "If no browser tool exists, compare raw HTML with a screenshot or the user's description; else label LIMITED."
+  },
+  {
+   "id": "F084",
+   "parameter": "Text contrast, readable type and accessible tables",
+   "method": "RENDER",
+   "resolver": "If no browser tool exists, compare raw HTML with a screenshot or the user's description; else label LIMITED."
+  },
+  {
+   "id": "F085",
+   "parameter": "Responsive layout and clear touch targets",
+   "method": "RENDER",
+   "resolver": "If no browser tool exists, compare raw HTML with a screenshot or the user's description; else label LIMITED."
+  },
+  {
+   "id": "F086",
+   "parameter": "Access to main content without obstructive overlays",
+   "method": "RENDER",
+   "resolver": "If no browser tool exists, compare raw HTML with a screenshot or the user's description; else label LIMITED."
+  },
+  {
+   "id": "F087",
+   "parameter": "Consent and age gates that meet a genuine need",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F088",
+   "parameter": "Readability scores and word counts as editorial measures with no universal ranking target",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F090",
+   "parameter": "Correct host, protocol and port scope for robots.txt",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F091",
+   "parameter": "User-agent groups",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F093",
+   "parameter": "Path matching, wildcard rules and rule precedence",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F094",
+   "parameter": "Percent-encoded paths and case-sensitive matching",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F095",
+   "parameter": "Sitemap declaration in robots.txt",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F096",
+   "parameter": "Robots.txt status and error handling",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F097",
+   "parameter": "Crawler verification using reverse and forward DNS or published IP ranges",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F098",
+   "parameter": "Web Bot Auth or other crawler authentication where supported",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F099",
+   "parameter": "Separate access for search crawlers, training crawlers and user-requested fetchers",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F100",
+   "parameter": "Crawl budget and crawl demand on large sites",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F101",
+   "parameter": "Crawler access to JavaScript, CSS, images and video",
+   "method": "RENDER",
+   "resolver": "If no browser tool exists, compare raw HTML with a screenshot or the user's description; else label LIMITED."
+  },
+  {
+   "id": "F102",
+   "parameter": "Rate limits, crawler-specific firewall challenges and bot blocks",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F103",
+   "parameter": "URL submission through engine tools",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F104",
+   "parameter": "IndexNow host, key, keyLocation and URL list",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F105",
+   "parameter": "IndexNow notifications for additions, changes and removals",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F106",
+   "parameter": "Sitemap eligibility and absolute canonical URLs",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F107",
+   "parameter": "Sitemap structure: XML, sitemap index, RSS, Atom or text",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F108",
+   "parameter": "Sitemap sharding and file limits",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F109",
+   "parameter": "Sitemap lastmod for meaningful changes",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F110",
+   "parameter": "Distinction between sitemap file change date and listed page change date",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F111",
+   "parameter": "Change frequency and priority as optional protocol fields that Google ignores",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F112",
+   "parameter": "Plain-text, RSS and Atom sitemap options where supported",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F113",
+   "parameter": "Image, video and news sitemap extensions",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F114",
+   "parameter": "Indexability of intended public pages",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F115",
+   "parameter": "Live page state versus indexed state and timing",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F117",
+   "parameter": "X-Robots-Tag for non-HTML resources such as PDFs",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F118",
+   "parameter": "Crawler access needed for noindex to be read",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F119",
+   "parameter": "Nofollow directive and link qualification with engine-specific effects",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F120",
+   "parameter": "Indexing exclusions by reason",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F122",
+   "parameter": "Canonical link in HTML or HTTP header",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F123",
+   "parameter": "Canonical consistency between initial HTML and rendered page",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F124",
+   "parameter": "Preferred address used consistently in internal links and sitemaps",
+   "method": "SCRIPT-CRAWL",
+   "resolver": "Reduce to the homepage, sitemap sample and 3-5 linked pages; label as SAMPLE; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F125",
+   "parameter": "Engine-selected versus publisher-declared canonical",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F126",
+   "parameter": "Duplicate, near-duplicate, syndicated and translated pages",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F127",
+   "parameter": "Host variants, tracking parameters and alternate URL forms",
+   "method": "SCRIPT-CRAWL",
+   "resolver": "Reduce to the homepage, sitemap sample and 3-5 linked pages; label as SAMPLE; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F128",
+   "parameter": "Sorting, display parameters and non-indexable facets",
+   "method": "SCRIPT-CRAWL",
+   "resolver": "Reduce to the homepage, sitemap sample and 3-5 linked pages; label as SAMPLE; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F129",
+   "parameter": "Independent demand and useful content for indexable facets",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F130",
+   "parameter": "Consolidation or retirement of obsolete pages",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F131",
+   "parameter": "Temporary removal from search results",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F132",
+   "parameter": "Durable deindexing or removal of the original resource",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F133",
+   "parameter": "Authentication for private and preview content",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F134",
+   "parameter": "Restricted Google Indexing API eligibility for jobs and supported livestreams",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F135",
+   "parameter": "Indexing API update, delete, quota and metadata checks",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F136",
+   "parameter": "URL Inspection indexed report versus live check",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F137",
+   "parameter": "Successful submission or fetch as a diagnostic rather than an indexing promise",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F139",
+   "parameter": "HTTP 204 for a response without content",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F140",
+   "parameter": "HTTP 206 for partial content",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F141",
+   "parameter": "HTTP 301 or 308 for permanent moves",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F142",
+   "parameter": "HTTP 302 or 307 for temporary moves",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F143",
+   "parameter": "HTTP 304 for unchanged cached content",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F144",
+   "parameter": "HTTP 401 for authentication and 403 for denied access",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F145",
+   "parameter": "HTTP 404 or 410 for absent pages",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F146",
+   "parameter": "HTTP 429 for rate limits and 5xx for server errors",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F148",
+   "parameter": "GET and HEAD request behaviour",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F149",
+   "parameter": "Retry-After for temporary conditions",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F150",
+   "parameter": "Server redirects, HTML refresh and browser-script redirects",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F152",
+   "parameter": "Redirects matched to genuinely equivalent destinations",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F153",
+   "parameter": "One-to-one old and new URL mapping for migrations",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F154",
+   "parameter": "New canonicals, internal links and sitemaps after a move",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F155",
+   "parameter": "Search Console Change of Address where applicable",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F156",
+   "parameter": "Temporary maintenance, business closures and recovery checks",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F157",
+   "parameter": "HTTPS and consistent www and non-www handling",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F158",
+   "parameter": "DNS changes, hosting moves and content delivery networks",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F159",
+   "parameter": "Relative URLs and the base URL",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F160",
+   "parameter": "Case, slashes, trailing slash, query order and encoding",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F161",
+   "parameter": "Unicode domain names and fragments",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F162",
+   "parameter": "Pagination and distinct discoverable page URLs",
+   "method": "SCRIPT-CRAWL",
+   "resolver": "Reduce to the homepage, sitemap sample and 3-5 linked pages; label as SAMPLE; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F164",
+   "parameter": "ETag, Last-Modified, If-None-Match and If-Modified-Since",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F165",
+   "parameter": "Cache keys, stale responses and incorrect 304 responses",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F166",
+   "parameter": "Googlebot fetch limits for supported page files and PDFs",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F167",
+   "parameter": "Primary content present in server-rendered or statically built HTML",
+   "method": "RENDER",
+   "resolver": "If no browser tool exists, compare raw HTML with a screenshot or the user's description; else label LIMITED."
+  },
+  {
+   "id": "F168",
+   "parameter": "Browser-rendered content and delayed hydration",
+   "method": "RENDER",
+   "resolver": "If no browser tool exists, compare raw HTML with a screenshot or the user's description; else label LIMITED."
+  },
+  {
+   "id": "F169",
+   "parameter": "Rendered page compared with raw HTML",
+   "method": "RENDER",
+   "resolver": "If no browser tool exists, compare raw HTML with a screenshot or the user's description; else label LIMITED."
+  },
+  {
+   "id": "F170",
+   "parameter": "Mobile and desktop content and metadata parity",
+   "method": "RENDER",
+   "resolver": "If no browser tool exists, compare raw HTML with a screenshot or the user's description; else label LIMITED."
+  },
+  {
+   "id": "F171",
+   "parameter": "Mobile-first indexing and responsive behaviour",
+   "method": "RENDER",
+   "resolver": "If no browser tool exists, compare raw HTML with a screenshot or the user's description; else label LIMITED."
+  },
+  {
+   "id": "F172",
+   "parameter": "Navigation and resource links available without user interaction",
+   "method": "RENDER",
+   "resolver": "If no browser tool exists, compare raw HTML with a screenshot or the user's description; else label LIMITED."
+  },
+  {
+   "id": "F173",
+   "parameter": "Broken scripts and failed data requests",
+   "method": "RENDER",
+   "resolver": "If no browser tool exists, compare raw HTML with a screenshot or the user's description; else label LIMITED."
+  },
+  {
+   "id": "F174",
+   "parameter": "Consent, login and scroll-dependent content",
+   "method": "RENDER",
+   "resolver": "If no browser tool exists, compare raw HTML with a screenshot or the user's description; else label LIMITED."
+  },
+  {
+   "id": "F175",
+   "parameter": "Lazy loading of offscreen media",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F176",
+   "parameter": "Above-the-fold media loading priority (heuristic)",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F177",
+   "parameter": "Shadow DOM and browser-generated content visibility",
+   "method": "RENDER",
+   "resolver": "If no browser tool exists, compare raw HTML with a screenshot or the user's description; else label LIMITED."
+  },
+  {
+   "id": "F178",
+   "parameter": "Largest Contentful Paint, or main content loading time",
+   "method": "FIELD-DATA",
+   "resolver": "Use a public field-data source if reachable; else lab estimate labelled ESTIMATED; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F179",
+   "parameter": "Interaction to Next Paint, or response to user input",
+   "method": "FIELD-DATA",
+   "resolver": "Use a public field-data source if reachable; else lab estimate labelled ESTIMATED; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F180",
+   "parameter": "Cumulative Layout Shift, or unexpected visual movement",
+   "method": "FIELD-DATA",
+   "resolver": "Use a public field-data source if reachable; else lab estimate labelled ESTIMATED; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F181",
+   "parameter": "Real-user metrics at the 75th percentile",
+   "method": "FIELD-DATA",
+   "resolver": "Use a public field-data source if reachable; else lab estimate labelled ESTIMATED; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F182",
+   "parameter": "Lab testing compared with real-user data",
+   "method": "FIELD-DATA",
+   "resolver": "Use a public field-data source if reachable; else lab estimate labelled ESTIMATED; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F183",
+   "parameter": "Server response time and time to first byte",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F184",
+   "parameter": "Resource discovery, load duration and render delay",
+   "method": "RENDER",
+   "resolver": "If no browser tool exists, compare raw HTML with a screenshot or the user's description; else label LIMITED."
+  },
+  {
+   "id": "F185",
+   "parameter": "Input delay, processing time and visual update",
+   "method": "RENDER",
+   "resolver": "If no browser tool exists, compare raw HTML with a screenshot or the user's description; else label LIMITED."
+  },
+  {
+   "id": "F186",
+   "parameter": "Responsive image files and reserved width and height (heuristic)",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F187",
+   "parameter": "Efficient JavaScript, CSS and code splitting",
+   "method": "RENDER",
+   "resolver": "If no browser tool exists, compare raw HTML with a screenshot or the user's description; else label LIMITED."
+  },
+  {
+   "id": "F188",
+   "parameter": "Font loading",
+   "method": "RENDER",
+   "resolver": "If no browser tool exists, compare raw HTML with a screenshot or the user's description; else label LIMITED."
+  },
+  {
+   "id": "F189",
+   "parameter": "Preload, preconnect and other resource hints",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F190",
+   "parameter": "Caching and delivery efficiency",
+   "method": "RENDER",
+   "resolver": "If no browser tool exists, compare raw HTML with a screenshot or the user's description; else label LIMITED."
+  },
+  {
+   "id": "F191",
+   "parameter": "Third-party scripts (heuristic)",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F192",
+   "parameter": "Cold and warm load testing on real devices and networks",
+   "method": "RENDER",
+   "resolver": "If no browser tool exists, compare raw HTML with a screenshot or the user's description; else label LIMITED."
+  },
+  {
+   "id": "F193",
+   "parameter": "Matching machine-readable markup to visible content",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F194",
+   "parameter": "Valid Schema.org syntax and eligible feature requirements",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F195",
+   "parameter": "JSON-LD, Microdata and RDFa",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F196",
+   "parameter": "Vocabulary, object type and stable identifiers",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F197",
+   "parameter": "Nested objects, arrays and true relationships",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F198",
+   "parameter": "Person, Organization, WebSite and WebPage",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F199",
+   "parameter": "ProfilePage and verified main entity",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F200",
+   "parameter": "Article, NewsArticle and BlogPosting",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F201",
+   "parameter": "Article headline, images, authors and publication or modification dates",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F202",
+   "parameter": "BreadcrumbList, position and linked item",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F203",
+   "parameter": "LocalBusiness name, address, telephone, location and hours",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F204",
+   "parameter": "Product, Offer and ProductGroup",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F205",
+   "parameter": "Product variant relationships, variesBy, hasVariant and productGroupID",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F206",
+   "parameter": "Review, reviewer and aggregate ratings",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F207",
+   "parameter": "Dataset name, description, creator, licence, distribution and coverage",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F208",
+   "parameter": "JobPosting details and expiry",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F209",
+   "parameter": "Event dates, location, attendance mode and status",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F210",
+   "parameter": "VideoObject, Clip and BroadcastEvent",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F211",
+   "parameter": "ImageObject and image licensing fields",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F212",
+   "parameter": "Recipe ingredients, instructions and nutrition",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F213",
+   "parameter": "DiscussionForumPosting and authentic Q&A markup",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F214",
+   "parameter": "Education Q&A and educational alignment",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F215",
+   "parameter": "Course lists and item lists",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F216",
+   "parameter": "Movie and carousel markup",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F217",
+   "parameter": "Employer aggregate rating",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F218",
+   "parameter": "Software application fields and ratings",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F219",
+   "parameter": "Speakable markup",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F220",
+   "parameter": "Paywall markup including isAccessibleForFree, hasPart and cssSelector",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F221",
+   "parameter": "Math solver and vacation rental features in the retrieved gallery inventory",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F222",
+   "parameter": "Schema validator versus the search engine’s rich-results test",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F223",
+   "parameter": "Current feature requirements, limited availability and discontinued displays",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F224",
+   "parameter": "Distinct value and independent purpose for every generated page",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F226",
+   "parameter": "Unique title, intent-specific heading and substantive data",
+   "method": "SCRIPT-CRAWL",
+   "resolver": "Reduce to the homepage, sitemap sample and 3-5 linked pages; label as SAMPLE; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F227",
+   "parameter": "Canonical record identifiers and stable routes",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F228",
+   "parameter": "Many-to-many relationships without duplicate detail pages",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F229",
+   "parameter": "Complete, accurate, current and consistent source records",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F231",
+   "parameter": "Source identity, provenance, rights and licence",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F232",
+   "parameter": "Approval before a record can appear publicly",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F233",
+   "parameter": "Access control for unapproved or confidential records",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F235",
+   "parameter": "Clear state for active, unavailable, expired, archived or removed items",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F236",
+   "parameter": "Substantive data and context compared with boilerplate",
+   "method": "SCRIPT-CRAWL",
+   "resolver": "Reduce to the homepage, sitemap sample and 3-5 linked pages; label as SAMPLE; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F237",
+   "parameter": "Empty filters and impossible combinations",
+   "method": "SCRIPT-CRAWL",
+   "resolver": "Reduce to the homepage, sitemap sample and 3-5 linked pages; label as SAMPLE; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F238",
+   "parameter": "Category, region and translation pages with genuine value",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F239",
+   "parameter": "Handling temporary versus permanent removal",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F240",
+   "parameter": "Monitoring page families and checking outliers",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F242",
+   "parameter": "Human review of consequential generated facts",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F243",
+   "parameter": "External backlinks and links out",
+   "method": "LIVE-SEARCH",
+   "resolver": "Use web search with dated queries; if unavailable, mark NOT-VERIFIABLE and give the exact query to run."
+  },
+  {
+   "id": "F245",
+   "parameter": "Link relevance, anchor distribution, destination and placement",
+   "method": "LIVE-SEARCH",
+   "resolver": "Use web search with dated queries; if unavailable, mark NOT-VERIFIABLE and give the exact query to run."
+  },
+  {
+   "id": "F246",
+   "parameter": "Editorial context, source credibility and crawlability",
+   "method": "LIVE-SEARCH",
+   "resolver": "Use web search with dated queries; if unavailable, mark NOT-VERIFIABLE and give the exact query to run."
+  },
+  {
+   "id": "F247",
+   "parameter": "Sitewide links, redirects, reciprocal links and broken links",
+   "method": "LIVE-SEARCH",
+   "resolver": "Use web search with dated queries; if unavailable, mark NOT-VERIFIABLE and give the exact query to run."
+  },
+  {
+   "id": "F248",
+   "parameter": "PageRank as a documented link analysis concept",
+   "method": "REFERENCE",
+   "resolver": "Knowledge item: used to explain findings and block myths; no pass or fail score."
+  },
+  {
+   "id": "F249",
+   "parameter": "Natural followed, nofollow, sponsored and ugc links",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F250",
+   "parameter": "Qualification of affiliate, advertorial and sponsored links",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F252",
+   "parameter": "Relevant and honest outreach",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F253",
+   "parameter": "Genuine citations, attributed quotations and institutional profiles",
+   "method": "LIVE-SEARCH",
+   "resolver": "Use web search with dated queries; if unavailable, mark NOT-VERIFIABLE and give the exact query to run."
+  },
+  {
+   "id": "F255",
+   "parameter": "Real social referral traffic and audience reputation",
+   "method": "LIVE-SEARCH",
+   "resolver": "Use web search with dated queries; if unavailable, mark NOT-VERIFIABLE and give the exact query to run."
+  },
+  {
+   "id": "F256",
+   "parameter": "Canonical identity page, accurate biography and original publications",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F257",
+   "parameter": "Consistent names, spellings, aliases and verified official profiles",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F258",
+   "parameter": "True sameAs links and stable entity IDs",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F259",
+   "parameter": "Clear distinctions between people or organisations with similar names",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F260",
+   "parameter": "Accurate author, publisher and subject relationships",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F261",
+   "parameter": "Knowledge graph inclusion and knowledge panel presentation",
+   "method": "LIVE-SEARCH",
+   "resolver": "Use web search with dated queries; if unavailable, mark NOT-VERIFIABLE and give the exact query to run."
+  },
+  {
+   "id": "F262",
+   "parameter": "Topic coverage, definitions and meaningful relationships",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F266",
+   "parameter": "Disavowal only for limited serious unnatural-link cases",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F267",
+   "parameter": "Descriptive image filenames",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F269",
+   "parameter": "Caption and surrounding image context",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F270",
+   "parameter": "Complex image description and accessible alternative",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F271",
+   "parameter": "Stable image URLs and fetchable HTML image references",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F272",
+   "parameter": "Image format, responsive srcset and sizes",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F273",
+   "parameter": "Thumbnails, originals, CSS background images, SVG and externally hosted images",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F274",
+   "parameter": "Image sitemap discovery",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F275",
+   "parameter": "Licence, licence acquisition page, creator, credit and copyright notice",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F276",
+   "parameter": "IPTC, EXIF and structured image metadata",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F277",
+   "parameter": "Valid rights, attribution and privacy-sensitive metadata",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F278",
+   "parameter": "Dedicated watch page and prominence of the video",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F279",
+   "parameter": "Visible or playable video and stable video URL",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F280",
+   "parameter": "Accessible thumbnail and meaningful video title and description",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F281",
+   "parameter": "Actual duration, upload date and video content location",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F282",
+   "parameter": "Video sitemap, video media or player URL",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F283",
+   "parameter": "Captions and transcripts",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F284",
+   "parameter": "Livestream details, start and end times",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F285",
+   "parameter": "Clips, timestamps and key moments",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F286",
+   "parameter": "Video creator and genuine interaction counts",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F287",
+   "parameter": "Bing full, incremental and expired video feeds",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F288",
+   "parameter": "Bing feed site, contact, type, build date and update frequency",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F289",
+   "parameter": "Bing video item title, watch-page link, publication date and description",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F290",
+   "parameter": "Bing thumbnail address and dimensions",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F291",
+   "parameter": "Bing content URL, type, height, width and duration",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F292",
+   "parameter": "Bing optional media type, language, file size and bitrate",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F293",
+   "parameter": "Bing category, keywords, embed code, embed permission and view count",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F294",
+   "parameter": "Bing restrictions, adult rating, expiry and payment fields",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F295",
+   "parameter": "Podcast or audio episode title, metadata, transcripts and platform directories",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F296",
+   "parameter": "Separate reachable URLs for substantially translated pages",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F297",
+   "parameter": "Language attributes and visible language signals (accessibility requirement, WCAG 3.1.1; not a Google ranking signal)",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F298",
+   "parameter": "Hreflang language and region codes",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F299",
+   "parameter": "Reciprocal hreflang and self-reference",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F300",
+   "parameter": "X-default fallback",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F301",
+   "parameter": "Language-specific canonicals",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F302",
+   "parameter": "Same-language regional near-duplicate pages",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F303",
+   "parameter": "Country domains, subdomains and subdirectories",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F304",
+   "parameter": "Local spelling, transliteration and established search vocabulary",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F305",
+   "parameter": "Local currency, address, availability and legal context",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F307",
+   "parameter": "Avoiding forced location redirects that block access to variants",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F308",
+   "parameter": "Yandex region affiliation versus Google hreflang",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F309",
+   "parameter": "Translated search results versus translated pages on the site",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F310",
+   "parameter": "Regional aggregator blocks, supplier blocks and carousels",
+   "method": "LIVE-SEARCH",
+   "resolver": "Use web search with dated queries; if unavailable, mark NOT-VERIFIABLE and give the exact query to run."
+  },
+  {
+   "id": "F311",
+   "parameter": "Eligible local listing and genuine business identity",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F312",
+   "parameter": "Business name, address and phone",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F313",
+   "parameter": "Business categories, hours and services",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F314",
+   "parameter": "Service area, physical eligibility and map coordinates",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F315",
+   "parameter": "Business photos, reviews and local citations",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F316",
+   "parameter": "Google local relevance, distance and prominence",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F318",
+   "parameter": "Accurate product landing pages",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F319",
+   "parameter": "Actual price, currency, availability and condition",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F320",
+   "parameter": "Brand, GTIN and MPN product identifiers",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F321",
+   "parameter": "Variant URLs and category pages",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F322",
+   "parameter": "Out-of-stock and discontinued product handling",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F323",
+   "parameter": "Merchant listing versus product snippets and Shopping",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F324",
+   "parameter": "Consistency of feed, page and structured data",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F325",
+   "parameter": "Shipping costs, destination and delivery details",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F326",
+   "parameter": "Return policies and return windows",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F327",
+   "parameter": "Product category text or category code",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F328",
+   "parameter": "Sale prices and genuine sale dates",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F329",
+   "parameter": "Membership, loyalty pricing and shipping benefits",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F330",
+   "parameter": "Adult-product consideration where applicable",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F331",
+   "parameter": "Merchant product images and product video",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F332",
+   "parameter": "Regional checkout links and merchant verification",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F333",
+   "parameter": "Independent product review with first-hand evidence",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F334",
+   "parameter": "Measurements, comparisons, pros and cons, trade-offs and rationale",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F335",
+   "parameter": "Original news reporting, publisher identity and dates",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F336",
+   "parameter": "News sitemap and publication metadata",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F337",
+   "parameter": "Current Google News and Discover eligibility",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F338",
+   "parameter": "Discover image and preview presentation",
+   "method": "RENDER",
+   "resolver": "If no browser tool exists, compare raw HTML with a screenshot or the user's description; else label LIMITED."
+  },
+  {
+   "id": "F339",
+   "parameter": "Accurate news headlines and avoidance of clickbait",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F340",
+   "parameter": "Searchable PDF text, accessible structure, rights and HTML context",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F341",
+   "parameter": "Dataset and scholarly discovery, identifiers and provenance",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F342",
+   "parameter": "Authentic forum discussions, thread structure, authors and dates",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F343",
+   "parameter": "Real job listings and events with updated availability or status",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F344",
+   "parameter": "Publisher paywall declarations versus preview controls",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F346",
+   "parameter": "App stores, marketplaces, social platforms and enterprise discovery as separate systems",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F347",
+   "parameter": "Normal crawl, index and snippet eligibility, and inclusion in Search generative AI features in Search Console",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F348",
+   "parameter": "Search citations and source links",
+   "method": "LIVE-SEARCH",
+   "resolver": "Use web search with dated queries; if unavailable, mark NOT-VERIFIABLE and give the exact query to run."
+  },
+  {
+   "id": "F349",
+   "parameter": "Query fan-out into related searches",
+   "method": "LIVE-SEARCH",
+   "resolver": "Use web search with dated queries; if unavailable, mark NOT-VERIFIABLE and give the exact query to run."
+  },
+  {
+   "id": "F350",
+   "parameter": "AI Overviews and AI Mode inclusion and references",
+   "method": "LIVE-SEARCH",
+   "resolver": "Use web search with dated queries; if unavailable, mark NOT-VERIFIABLE and give the exact query to run."
+  },
+  {
+   "id": "F351",
+   "parameter": "Google Search AI feature controls at property level",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F352",
+   "parameter": "Google-Extended, Googlebot and Google-Agent roles",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F353",
+   "parameter": "Bing and Copilot grounding eligibility and citation reporting",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F354",
+   "parameter": "Microsoft AI-training preference",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F355",
+   "parameter": "Microsoft AI-grounding preference and extended distribution option",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F356",
+   "parameter": "Legacy Bing NoCache and NoArchive transition",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F357",
+   "parameter": "Page-level robots instructions and response headers where supported",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F358",
+   "parameter": "Google and Bing data-nosnippet controls and Bing data-snippet wording",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F359",
+   "parameter": "No-snippet, text snippet length, image preview and video preview limits",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F360",
+   "parameter": "Search grounding, training and real-time fetching as distinct uses",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F361",
+   "parameter": "OpenAI OAI-SearchBot, GPTBot and ChatGPT-User",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F362",
+   "parameter": "Anthropic ClaudeBot, Claude-SearchBot, Claude-User and supported crawl delay",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F363",
+   "parameter": "PerplexityBot, Perplexity-User and provider IP lists",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F364",
+   "parameter": "Meta WebIndexer, ExternalAgent and ExternalFetcher",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F365",
+   "parameter": "Applebot and Applebot-Extended",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F366",
+   "parameter": "DuckAssistBot and Brave Search crawler",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F367",
+   "parameter": "YandexAdditional or YandexAdditionalBot controls for Alice",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F368",
+   "parameter": "Gemini Notebook fetcher and APIs-Google behaviour",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F369",
+   "parameter": "Shared training preference, IETF AIPREF, Content Signals, licensing and TDMRep",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F370",
+   "parameter": "llms.txt file and documented support by search and AI providers",
+   "method": "SCRIPT-HTTP",
+   "resolver": "If HTTP tools are unavailable, use a web-fetch tool or a public header checker; else ask for headers; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F371",
+   "parameter": "Clear headings and standalone statements",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F372",
+   "parameter": "Early facts, original data, accurate citations and relevant media",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F373",
+   "parameter": "Consistent entity names, author credentials and genuine freshness",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F374",
+   "parameter": "Ordinary structured data and no special AI markup requirement in Google’s guidance",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F375",
+   "parameter": "Content length, FAQ format and arbitrary chunking claims",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F376",
+   "parameter": "Third-party brand mentions and avoidance of artificial promotion",
+   "method": "LIVE-SEARCH",
+   "resolver": "Use web search with dated queries; if unavailable, mark NOT-VERIFIABLE and give the exact query to run."
+  },
+  {
+   "id": "F377",
+   "parameter": "Citation share, grounding queries, themes and sampled visibility",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F378",
+   "parameter": "AI impressions versus clicks, visits and referrals",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F380",
+   "parameter": "AEO, GEO, AIO, LLMO, SXO and related terminology as research or industry vocabulary",
+   "method": "REFERENCE",
+   "resolver": "Knowledge item: used to explain findings and block myths; no pass or fail score."
+  },
+  {
+   "id": "F381",
+   "parameter": "AI agents, access authentication and commerce protocols such as MCP, ACP and AP2",
+   "method": "REFERENCE",
+   "resolver": "Knowledge item: used to explain findings and block myths; no pass or fail score."
+  },
+  {
+   "id": "F382",
+   "parameter": "User-side AI controls such as Bing’s -ai option",
+   "method": "REFERENCE",
+   "resolver": "Knowledge item: used to explain findings and block myths; no pass or fail score."
+  },
+  {
+   "id": "F383",
+   "parameter": "Publisher licensing, programmes and data rights",
+   "method": "REFERENCE",
+   "resolver": "Knowledge item: used to explain findings and block myths; no pass or fail score."
+  },
+  {
+   "id": "F384",
+   "parameter": "Hidden text and hidden links used to manipulate results (scanner hint is heuristic and information only)",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F385",
+   "parameter": "Keyword stuffing and unnatural repetition",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F386",
+   "parameter": "Cloaking and deceptive redirects",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F387",
+   "parameter": "Back-button hijacking",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F388",
+   "parameter": "Doorway pages and near-identical intermediary sites",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F389",
+   "parameter": "Scaled content abuse and mass republishing without added value",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F390",
+   "parameter": "Site reputation abuse and expired-domain abuse",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F391",
+   "parameter": "Copied content, scraping and plagiarism",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F392",
+   "parameter": "Paid or rented ranking links",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F393",
+   "parameter": "Excessive exchanges and private link networks",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F394",
+   "parameter": "Automated placement, comment spam and low-quality directories",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F395",
+   "parameter": "Fake reviews, profiles, credentials, claims and endorsements",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F396",
+   "parameter": "Synthetic authors presented as real experts",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F397",
+   "parameter": "False or irrelevant structured data",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F399",
+   "parameter": "Unmoderated abuse in user-generated content",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F400",
+   "parameter": "Access protection, sensitive data and lawful source removal",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F402",
+   "parameter": "Manual actions and reconsideration",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F403",
+   "parameter": "Quality, spam or security reporting",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F404",
+   "parameter": "Ineligible local addresses, fake locations and keyword-stuffed listing names",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F405",
+   "parameter": "Meta keywords and exact-match repetition as unproven ranking tactics",
+   "method": "SCRIPT-HTML",
+   "resolver": "If the page cannot be fetched, ask for saved HTML or view-source text; else MODEL-REVIEW of visible text; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F406",
+   "parameter": "Fixed title lengths, ranking weights or keyword density rules as unsupported shortcuts",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F407",
+   "parameter": "No universal ranking formula, guaranteed indexation or immediate recovery timetable",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  },
+  {
+   "id": "F408",
+   "parameter": "Intended pages and actual indexed pages",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F409",
+   "parameter": "Sitemap and internal-link coverage",
+   "method": "SCRIPT-CRAWL",
+   "resolver": "Reduce to the homepage, sitemap sample and 3-5 linked pages; label as SAMPLE; else NOT-VERIFIABLE."
+  },
+  {
+   "id": "F410",
+   "parameter": "Crawl errors and excluded page reasons",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F411",
+   "parameter": "Selected canonical and indexed version",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F412",
+   "parameter": "Search impressions, clicks and click-through rate",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F413",
+   "parameter": "Average position and result-type differences",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F414",
+   "parameter": "Clicks versus analytics sessions and events",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F415",
+   "parameter": "Conversions, subscriptions, leads, sales, reading and repeat visits",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F416",
+   "parameter": "Branded and non-branded reporting",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F417",
+   "parameter": "Query, page, country, device and date filters",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F418",
+   "parameter": "Search type, result appearance and multi-format reporting",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F419",
+   "parameter": "Search Console performance and search analytics APIs",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F420",
+   "parameter": "Search Console, Bing Webmaster Tools and Yandex Webmaster diagnostics",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F421",
+   "parameter": "Google generative AI visibility and Bing AI Performance reports",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F422",
+   "parameter": "Referrer headers, channel grouping and consent limits",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F423",
+   "parameter": "Crawler logs, response status, fetch frequency and response sizes",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F424",
+   "parameter": "Search operators and their limits",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F425",
+   "parameter": "Comparisons across locale, language, device and time",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F426",
+   "parameter": "Search updates, seasonality, competition and site changes",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F427",
+   "parameter": "Hypotheses, baseline, comparable groups and split tests",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F428",
+   "parameter": "Sample bias, crawl delays and other confounders",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F429",
+   "parameter": "Indexing ratios and page-family performance",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F430",
+   "parameter": "Test rollback and real business outcomes",
+   "method": "OWNER-DATA",
+   "resolver": "Ask the owner for an export (Search Console, Bing Webmaster Tools, analytics, logs); otherwise NOT-VERIFIABLE with the resolver steps."
+  },
+  {
+   "id": "F431",
+   "parameter": "Third-party search volume, keyword difficulty and rank samples as estimates",
+   "method": "LIVE-SEARCH",
+   "resolver": "Use web search with dated queries; if unavailable, mark NOT-VERIFIABLE and give the exact query to run."
+  },
+  {
+   "id": "F433",
+   "parameter": "Search quality reviews and documented evidence grades",
+   "method": "REFERENCE",
+   "resolver": "Knowledge item: used to explain findings and block myths; no pass or fail score."
+  }
+ ],
+ "blind_spots_not_verifiable": [
+  {
+   "id": "F401",
+   "parameter": "Hacked pages, malicious code, malware and impersonation",
+   "method": "MODEL-REVIEW",
+   "resolver": "Review extracted text only (never the full raw page); if text is missing, NOT-VERIFIABLE."
+  }
+ ],
+ "quality_problems": [
+  {
+   "id": "F114",
+   "problem": "scanner status 'ERROR' is not a valid final status"
+  },
+  {
+   "id": "F002",
+   "problem": "model finding rejected: no evidence_class, no confidence level, no evidence"
+  }
+ ],
+ "rule": "'Labelled' only counts the factors that have a recorded status. 'Auto-checked' factors come from the scanner's heuristics and must be reported separately. Only 'cited' factors name a dated source. 'Cited' does not mean checked: never call these findings 'verified' or 'proven' in the report. Report 'cited' in two parts: 'official' cites a page on references/official-hosts.txt; 'observed' cites any other address (usually the audited site itself or a named file), not an official guideline. This script checks only the form of the evidence (address, host and date): it does not open the page or check that the page supports the finding. The report may not say 'complete' while blind_spots_unassessed is non-empty, and must show both numbers. Every NOT-VERIFIABLE item must appear in the report's limitations with its resolver."
+}

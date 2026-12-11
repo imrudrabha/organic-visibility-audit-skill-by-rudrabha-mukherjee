@@ -1,0 +1,79 @@
+# Official hosts
+#
+# Cited evidence on these hosts counts as "official"; all other cited evidence counts as "observed".
+# A host is listed only when it is first-party documentation or an official announcement of the search
+# engine, AI platform or standards body itself.
+#
+# Format: one host name per line, lower case, exact match (a leading "www." is ignored on both sides).
+# Lines starting with # are comments. To change this list, publish a new version of the skill.
+
+# Google
+developers.google.com
+support.google.com
+blog.google
+status.search.google.com
+static.googleusercontent.com
+cloud.google.com
+web.dev
+developer.chrome.com
+# YouTube (Google)
+youtube.com
+# Microsoft and Bing
+bing.com
+blogs.bing.com
+support.microsoft.com
+learn.microsoft.com
+# Yahoo and AOL
+help.yahoo.com
+in.help.yahoo.com
+yahooinc.com
+search.aol.com
+search.yahoo.com
+# DuckDuckGo
+duckduckgo.com
+spreadprivacy.com
+# Brave
+brave.com
+search.brave.com
+api-dashboard.search.brave.com
+# Yandex
+yandex.com
+yandex.ru
+# Ecosia
+support.ecosia.org
+# OpenAI
+openai.com
+help.openai.com
+developers.openai.com
+# Anthropic
+support.claude.com
+# Perplexity
+perplexity.ai
+docs.perplexity.ai
+# Apple
+apple.com
+support.apple.com
+# Meta
+developers.facebook.com
+about.fb.com
+# Cloudflare
+developers.cloudflare.com
+# Standards and protocol owners
+rfc-editor.org
+datatracker.ietf.org
+w3.org
+sitemaps.org
+indexnow.org
+ogp.me
+schema.org
+rslstandard.org
+modelcontextprotocol.io
+google.com
+developer.apple.com
+podcasters.apple.com
+contentsignals.org
+llmstxt.org
+url.spec.whatwg.org
+html.spec.whatwg.org
+iana.org
+icann.org

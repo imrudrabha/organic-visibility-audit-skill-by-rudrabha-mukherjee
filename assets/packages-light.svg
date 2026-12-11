@@ -1,0 +1,68 @@
+<!-- SPDX-FileCopyrightText: 2026 Rudrabha Mukherjee -->
+<!-- SPDX-License-Identifier: CC-BY-4.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 360" width="1000" height="360" role="img" aria-labelledby="t">
+  <title id="t">One core, five skills: the shared folder goes through the builder into five skill folders (claude, chatgpt, gemini, gemini-app, universal), then into seven files in dist/: five zips, a .skill copy and a single-file .md. Checksum lists are added at release, not kept in dist/</title>
+  <rect x="20" y="105" width="196" height="150" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="36" y="138" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="16" font-weight="700" fill="#0f172a" text-anchor="start">shared/</text>
+  <text x="36" y="168" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#475569" text-anchor="start">scripts, references,</text>
+  <text x="36" y="190" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#475569" text-anchor="start">policies, records</text>
+  <text x="36" y="216" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#475569" text-anchor="start">the single source</text>
+
+  <path d="M222 180 L256 180" fill="none" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M249 174 L256 180 L249 186" fill="none" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="262" y="105" width="224" height="150" rx="14" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="278" y="138" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700" fill="#0f172a" text-anchor="start">The builder</text>
+  <text x="278" y="168" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">tools/build_packages.py</text>
+  <text x="278" y="190" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#475569" text-anchor="start">+ SKILL.template.md</text>
+  <text x="278" y="220" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="#475569" text-anchor="start">copies, checks, packages</text>
+
+  <!-- 5 branches from builder (486, 180) to cards at x=532 -->
+  <path d="M492 180 L526 44" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M519 40 L526 44 L521 50" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M492 180 L526 112" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M519 107 L526 112 L520 118" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M492 180 L526 180" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M519 174 L526 180 L519 186" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M492 180 L526 248" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M520 242 L526 248 L519 253" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M492 180 L526 316" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M521 310 L526 316 L519 320" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- 5 skill boxes -->
+  <rect x="532" y="16" width="214" height="56" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="546" y="40" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="13.5" font-weight="700" fill="#0f172a">skills/claude/</text>
+  <text x="546" y="60" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#475569">SKILL.md + full core</text>
+
+  <rect x="532" y="84" width="214" height="56" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="546" y="108" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="13.5" font-weight="700" fill="#0f172a">skills/chatgpt/</text>
+  <text x="546" y="128" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#475569">+ agents/openai.yaml</text>
+
+  <rect x="532" y="152" width="214" height="56" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="546" y="176" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="13.5" font-weight="700" fill="#0f172a">skills/gemini/</text>
+  <text x="546" y="196" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#475569">SKILL.md + full core</text>
+
+  <rect x="532" y="220" width="214" height="56" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="546" y="244" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="13.5" font-weight="700" fill="#0f172a">skills/gemini-app/</text>
+  <text x="546" y="264" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#475569">reduced core (no scripts)</text>
+
+  <rect x="532" y="288" width="214" height="56" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="546" y="312" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="13.5" font-weight="700" fill="#0f172a">skills/universal/</text>
+  <text x="546" y="332" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" fill="#475569">SKILL.md + full core</text>
+
+  <!-- 5 arrows into dist/ box -->
+  <path d="M752 44 L786 180" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M752 112 L786 180" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M752 180 L786 180" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M752 248 L786 180" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M752 316 L786 180" fill="none" stroke="#0d9488" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M779 174 L786 180 L779 186" fill="none" stroke="#0d9488" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="792" y="102" width="188" height="156" rx="14" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.5"/>
+  <text x="808" y="136" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="15" font-weight="700" fill="#134e4a">dist/ (7 files)</text>
+  <text x="808" y="164" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#134e4a">5 platform zips</text>
+  <text x="808" y="186" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#134e4a">+ Claude .skill copy</text>
+  <text x="808" y="208" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13" fill="#134e4a">+ single-file .md</text>
+  <text x="808" y="228" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#134e4a">checksum lists added</text>
+  <text x="808" y="245" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#134e4a">at release</text>
+</svg>
