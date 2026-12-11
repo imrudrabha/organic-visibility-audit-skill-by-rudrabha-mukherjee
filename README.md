@@ -63,7 +63,7 @@ Details: [how it works](docs/architecture.md) and [running an audit](docs/gettin
 |---|---|---|
 | `claude` (also a `.skill` file) | Claude Code and the Claude apps | [skills/claude](skills/claude/organic-visibility-audit-skill-by-rudrabha-mukherjee/SKILL.md) |
 | `chatgpt` | Codex and ChatGPT | [skills/chatgpt](skills/chatgpt/organic-visibility-audit-skill-by-rudrabha-mukherjee/SKILL.md) |
-| `gemini` | Gemini CLI and Antigravity | [skills/gemini](skills/gemini/organic-visibility-audit-skill-by-rudrabha-mukherjee/SKILL.md) |
+| `gemini` | Antigravity and Gemini CLI | [skills/gemini](skills/gemini/organic-visibility-audit-skill-by-rudrabha-mukherjee/SKILL.md) |
 | `gemini-app` | The Gemini app (no scripts) | [skills/gemini-app](skills/gemini-app/organic-visibility-audit-skill-by-rudrabha-mukherjee/SKILL.md) |
 | `universal` (also a `single-file` `.md`) | Any other tool that reads Agent Skills | [skills/universal](skills/universal/organic-visibility-audit-skill-by-rudrabha-mukherjee/SKILL.md) |
 

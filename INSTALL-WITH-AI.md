@@ -32,9 +32,11 @@ A person asked you to install the skill from this repository. Follow these steps
 |---|---|---|---|
 | Claude Code | `claude` | `~/.claude/skills/` | `.claude/skills/` |
 | Codex | `chatgpt` | `~/.agents/skills/` | `.agents/skills/` |
-| Gemini CLI | `gemini` | `~/.gemini/skills/` | `.gemini/skills/` |
 | Antigravity | `gemini` | `~/.gemini/config/skills/` | `.agents/skills/` |
+| Gemini CLI | `gemini` | `~/.gemini/skills/` | `.gemini/skills/` |
 | Another tool that reads Agent Skills (`SKILL.md`) | `universal` | the personal skills folder your tool's help page names | the project skills folder your tool's help page names |
+
+Gemini CLI stopped working for Google AI Pro, Ultra and free users on 18 June 2026, when Google replaced it with Antigravity CLI. Use the Gemini CLI row only if the person already uses Gemini CLI with a work licence or paid API key; otherwise use the Antigravity row.
 
 `~` is the person's home folder. Use the last column only if the person wants the skill for one project.
 
@@ -42,7 +44,7 @@ A person asked you to install the skill from this repository. Follow these steps
 
 From the [latest release](https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/releases/latest), download:
 
-- the zip whose name ends in `-<package>-v<version>.zip` (for Gemini CLI and Antigravity: `-gemini-v<version>.zip`, never the `-gemini-app-` zip, which has no scripts);
+- the zip whose name ends in `-<package>-v<version>.zip` (for Antigravity and Gemini CLI: `-gemini-v<version>.zip`, never the `-gemini-app-` zip, which has no scripts);
 - `SHA256SUMS.txt` from the same release.
 
 If you cannot reach this repository or its releases, stop and say so. Do not look for the skill anywhere else.
