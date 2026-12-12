@@ -13,7 +13,8 @@ Rules (any breach fails, exit code 1):
       allowed only because Python 3.8, the oldest supported version, has no build for ubuntu-latest (26.04)
   H2  no job calls a reusable workflow (job-level "uses:"), because the called workflow could pick another runner
   H3  no other "runs-on" line, and the word "self-hosted" appears nowhere outside comments
-  H4  only push and workflow_dispatch triggers: no pull_request_target, workflow_run, pull_request or schedule
+  H4  only push and workflow_dispatch triggers: no pull_request_target, workflow_run, pull_request or schedule;
+      the one exception is H10
   H5  every action is pinned to a full 40-character commit SHA (owner/name@<sha>); no local or Docker actions;
       'uses:' only as a plain step line (not inside {...} or [...], and not as a quoted key)
   H6  the workflow-level permissions block is exactly "contents: read"; wider rights only inside a job
@@ -21,6 +22,9 @@ Rules (any breach fails, exit code 1):
       or duplicate keys; 2-space indentation), so this line reader cannot be fooled by another way of writing
   H8  no Dependabot configuration file (.github/dependabot.yml): no version-update pull requests
   H9  no job 'container:' or 'services:' (their Docker images would not be pinned or checked)
+  H10 only the file pr-guard.yml may use pull_request_target, as its only trigger, and it must never name the pull
+      request's code (no "ref:" or "repository:" line, no head ref or SHA, no refs/pull): it runs main's code
+      and reads the pull request through the API only
 Standard-library Python 3.8+ only.
 """
 import argparse, re, sys
@@ -29,6 +33,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 REQUIRED = ("runs-on: ubuntu-latest", "runs-on: ubuntu-24.04")
 ALLOWED_TRIGGERS = ("push", "workflow_dispatch")
+GUARD_FILE, GUARD_TRIGGER = "pr-guard.yml", "pull_request_target"
+PR_CODE_RE = re.compile(r"^\s*(?:-\s+)?(?:ref|repository)\s*:|head[._](?:ref|sha)|head\.repo|refs/pull|merge_commit_sha")
 JOB_RE = re.compile(r"^  ([A-Za-z0-9_-]+):\s*(#.*)?$")
 TOP_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_-]*):(.*)$")
 TRIGGER_RE = re.compile(r"^  ([A-Za-z_]+):\s*(#.*)?$")
@@ -106,9 +112,16 @@ def check_workflow(path):
                 triggers.append(m.group(1))
         if not triggers:
             problems.append("H7 no triggers found under 'on:'")
+        guard = path.name == GUARD_FILE and GUARD_TRIGGER in triggers
+        if guard and triggers != [GUARD_TRIGGER]:
+            problems.append(f"H10 {GUARD_FILE} must have {GUARD_TRIGGER} as its only trigger")
         for t in triggers:
-            if t not in ALLOWED_TRIGGERS:
+            if t not in ALLOWED_TRIGGERS and not (guard and t == GUARD_TRIGGER):
                 problems.append(f"H4 trigger '{t}' is not allowed (only {', '.join(ALLOWED_TRIGGERS)})")
+        if guard:
+            for i, l in enumerate(lines):
+                if _content(l) and PR_CODE_RE.search(l.split("#")[0]):
+                    problems.append(f"H10 line {i + 1}: {GUARD_FILE} must not name the pull request's code")
     # jobs
     if "jobs" not in top:
         return problems + ["no 'jobs:' section found"]
