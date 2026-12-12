@@ -1,0 +1,39 @@
+# SPDX-FileCopyrightText: 2026 Rudrabha Mukherjee
+# SPDX-License-Identifier: Apache-2.0
+# Pull request guard (job "pr-guard"): checks a pull request's title, description, branch name, opener, commits
+# and added lines before it can be merged. Trigger pull_request_target, so this file and tools/pr_guard.py always
+# run as they are on main. The pull request's own code is never checked out or run: only main is checked out, and
+# the pull request is read through the API with a read-only token. One secret: CONTENT_RULES.
+name: pr-guard
+on:
+  pull_request_target:
+    types:
+      - opened
+      - edited
+      - reopened
+      - synchronize
+      - ready_for_review
+permissions:
+  contents: read
+concurrency:
+  group: pr-guard-${{ github.event.number }}
+  cancel-in-progress: true
+jobs:
+  pr-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+      - name: PR guard (reads the pull request through the API; runs none of its code)
+        env:
+          CONTENT_RULES: ${{ secrets.CONTENT_RULES }}
+          GH_TOKEN: ${{ github.token }}
+        run: python -I tools/pr_guard.py

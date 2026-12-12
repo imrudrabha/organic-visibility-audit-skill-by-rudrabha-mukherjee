@@ -43,6 +43,15 @@ def codes(text, extra_files=()):
     return {p[:2] for p in breaches(text, extra_files)}
 
 
+def guard_codes(text):
+    with tempfile.TemporaryDirectory() as d:
+        wf = Path(d) / ".github" / "workflows"
+        wf.mkdir(parents=True)
+        (wf / "pr-guard.yml").write_text(text, encoding="utf-8")
+        _, found = h.static_check(Path(d))
+        return {p[:3].strip() for ps in found.values() for p in ps}
+
+
 class HostedOnly(unittest.TestCase):
     def test_this_repository_workflows_obey_the_rule(self):
         files, found = h.static_check(REPO)
@@ -83,6 +92,21 @@ class HostedOnly(unittest.TestCase):
     def test_dangerous_triggers_are_caught(self):
         for trig in ("pull_request_target", "workflow_run", "pull_request", "schedule", "issue_comment"):
             self.assertIn("H4", codes(GOOD.replace("  workflow_dispatch:\n", f"  {trig}:\n")), trig)
+
+    def test_pr_guard_exception_is_narrow(self):
+        guard = GOOD.replace("  push:\n    branches:\n      - \"**\"\n  workflow_dispatch:\n",
+                             "  pull_request_target:\n    types:\n      - opened\n")
+        self.assertIn("pull_request_target", guard)
+        self.assertEqual(guard_codes(guard), set())
+        self.assertIn("H4", codes(guard))                       # any other file name: refused
+        self.assertIn("H10", guard_codes(guard.replace("  pull_request_target:\n", "  workflow_dispatch:\n  pull_request_target:\n")))
+        for bad in ("        with:\n          ref: ${{ github.event.pull_request.head.sha }}\n",
+                    "        with:\n          repository: someone/fork\n",
+                    "      - run: git fetch origin refs/pull/1/head\n",
+                    "      - run: echo ${{ github.head_ref }}\n"):
+            text = guard.replace("      - run: echo hi\n", "      - run: echo hi\n" + bad) if "run:" in bad else \
+                guard.replace("# v7.0.1\n", "# v7.0.1\n" + bad)
+            self.assertIn("H10", guard_codes(text), bad)
 
     def test_unpinned_or_local_action_is_caught(self):
         for ref in ("actions/checkout@v7", "actions/checkout@main", "./local-action", "docker://alpine:3",
