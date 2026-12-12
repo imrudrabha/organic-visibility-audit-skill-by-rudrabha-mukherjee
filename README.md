@@ -2,6 +2,8 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Organic Visibility Audit Skill by Rudrabha Mukherjee
 
+<img src="assets/organic-visibility-audit-skill-rudrabha-mukherjee.png" alt="Organic Visibility Audit Skill by Rudrabha Mukherjee: SEO, AEO, GEO, local, image and video" width="100%">
+
 **SEO, AEO and GEO for websites and videos.** An evidence-based audit skill for AI assistants that read Agent Skills, the open skill format. It covers web search, AI answers, local, image and video SEO, plus a YouTube owner checklist for channels and videos.
 
 Version 1.0.1 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How it works](docs/architecture.md) · [FAQ](docs/faq.md) · [Known limitations](docs/known-limitations.md)
