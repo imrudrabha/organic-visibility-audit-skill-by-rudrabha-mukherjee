@@ -16,10 +16,15 @@ Plain-language rules for sections 1 and 2:
 ## 1. Start here (plain words)
 In the report file, put this line under the title: "This report records what was observed at the time shown. It is a good-faith technical opinion on search visibility, not a security test, a legal opinion or a certificate. Websites change; check a finding again before you act on it or share it."
 
-Three to six short sentences: how the site is doing overall, the most important problem, what to do first and who should do it, and how much was checked. Take the numbers from your count of all factors, website factors: "N of 411 points got a clear answer; M could not be checked this time, so they are not known to be fine", where M counts the NOT-VERIFIABLE and unassessed factors and N is 411 minus M.
+Title the chat reply "Organic Visibility Audit: <site>". Then give, as a short numbered list:
+1. The headline: "N of 411 checks done. T things to fix." Take the numbers from your count of all factors, website factors: N is 411 minus the open checks; the open checks are the NOT-VERIFIABLE and unassessed factors; T counts the WARN and FAIL results.
+2. All five counts in one line: passed, need work, notes, do not apply, still open. They add up to 411. No score and no grade.
+3. Why the open checks are open, in plain words (for example "64 need your own Search Console data"), and the sentence "Open checks are not known to be fine."
+
+The report files show the same numbers under "At a glance", then "Your top 3 jobs", the 17 areas (each marked Problem found, Needs work, Nothing flagged or Not checked yet) and "Your checklist" (things to fix, still open, notes, passed).
 
 ## 2. What to do first
-A table of at most five jobs, most important first: Job, Why it matters (plain words), Who (content writer, web developer, site owner), Effort (low, medium, high), How to check it is done. Leave out factor IDs in the chat; the report files add them for experts.
+The top three jobs, most important first (problems before things to improve). For each: the job in plain words, why it matters (one sentence), who should do it (writer, web developer or owner), the effort when known (low, medium, high), and "Done when:" with the result that shows it is done. Leave out factor IDs in the chat; the report files list every job as a checklist and add the IDs for the web developer.
 
 ## 3. Findings in detail (for the person doing the work)
 

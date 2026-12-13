@@ -143,6 +143,9 @@ def validate_model(model, catalogue=None, label="model"):
         for k in ("title", "fix", "retest"):
             if not isinstance(f.get(k), str) or not f.get(k):
                 p.append(f"{where}: '{k}' must be non-empty text")
+        plain = f.get("plain")                           # schema 1.1; a 1.0 model has none
+        if plain is not None and (not isinstance(plain, dict) or not all(isinstance(v, str) for v in plain.values())):
+            p.append(f"{where}: 'plain' must be an object of texts")
 
     gap_ids = set()
     for i, g in enumerate(model["gaps"]):

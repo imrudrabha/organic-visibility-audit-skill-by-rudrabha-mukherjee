@@ -166,7 +166,7 @@ class CitedCounts(unittest.TestCase):
         for text in (md_of(model), rr.render_html(model).decode("utf-8")):
             flat = " ".join(re.sub(r"<[^>]+>", " ", text).split())
             i = flat.index("Cited evidence: 2 of 411 website factors cite a dated source (0 an official page, 2 observed")
-            self.assertLess(i, flat.rindex("Start here: the short version"))   # after the HTML menu
+            self.assertLess(i, flat.index("Your checklist"))   # in "At a glance", before the checklist
             self.assertIn("12 were auto-checked", flat)
         cells = dict(r for r in (row[:2] for row in next(b for b in rr.outline(model)
                                                        if b[0] == "table" and b[1] == "Results in numbers")[3]))

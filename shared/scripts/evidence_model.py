@@ -53,7 +53,7 @@ except ImportError:                           # pragma: no cover - the module sh
 from coverage_check import STATUS_WEIGHT, model_takes_over, worst_status  # noqa: E402,F401
 
 SCHEMA = "organic-visibility-audit-skill-by-rudrabha-mukherjee/report-model"
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"
 SUPPORTED_MAJOR = 1
 TOOL_NAME = "organic-visibility-audit-skill-by-rudrabha-mukherjee"
 
@@ -70,6 +70,13 @@ BUCKET_TITLES = {"fix-first": "Fix first", "fix-next": "Fix next", "check-before
 GAP_KINDS = ("access-denied", "partial-run", "audit-defect", "contradiction", "not-verifiable", "quality-problem",
              "limitation", "unassessed")
 MAX_ACTIONS = 5
+# Plain words for readers (schema 1.1). The catalogue gives every website factor a plain question (plain_check), a
+# plain fix (plain_fix) and who usually does it (who). findings.json may add, per finding, plain_why (what was found,
+# in plain words), done_when (how the reader can tell the job is done), effort and job (findings with the same job
+# text become one job in the report).
+EFFORTS = ("low", "medium", "high")
+WHO = ("Writer", "Web developer", "Owner")
+PLAIN_LIMITS = {"plain_why": 300, "done_when": 200, "job": 80}
 EXPECTED_TOTALS = {"website": 411, "field_checks": 41}
 CATALOGUE_KEYS = ("website", "field_checks")
 MAX_INPUT_BYTES = 50 * 1024 * 1024
@@ -162,6 +169,16 @@ def catalogue_of(fid, cat):
         if fid in cat[key]:
             return key
     return None
+
+
+def plain_words(fid, cat):
+    """The catalogue's plain words for a factor: {'check', 'fix', 'who'}. A field check (F104.01) uses its parent
+    factor's words. Background items have no 'who'. Empty values are left out."""
+    row = cat["website"].get(fid) or cat["field_checks"].get(fid) or {}
+    if not row.get("plain_check") and row.get("parent") in cat["website"]:
+        row = cat["website"][row["parent"]]
+    words = {"check": row.get("plain_check") or "", "fix": row.get("plain_fix") or "", "who": row.get("who") or ""}
+    return {k: v for k, v in words.items() if v}
 
 
 def tool_version():
@@ -333,6 +350,14 @@ def validate_findings_input(findings, cat, label="findings.json"):
         sev = r.get("severity")
         if sev is not None and (not isinstance(sev, str) or sev.strip().lower() not in SEVERITIES):
             p.append(f"{where}: severity {sev!r} is not one of {', '.join(SEVERITIES)}")
+        for key, limit in PLAIN_LIMITS.items():
+            v = r.get(key)
+            if v is not None and (not isinstance(v, str) or not v.strip() or len(v) > limit):
+                p.append(f"{where}: '{key}' must be text of 1 to {limit} characters")
+        if r.get("effort") is not None and r.get("effort") not in EFFORTS:
+            p.append(f"{where}: effort {r.get('effort')!r} is not one of {', '.join(EFFORTS)}")
+        if r.get("who") is not None and r.get("who") not in WHO:
+            p.append(f"{where}: who {r.get('who')!r} is not one of {', '.join(WHO)}")
         if r.get("render_state") is not None and r.get("render_state") not in RENDER_STATES:
             p.append(f"{where}: render_state {r.get('render_state')!r} is not one of {', '.join(RENDER_STATES)}")
     if p:
@@ -406,7 +431,9 @@ def _finding_observations(findings, target, observed_at):
                     "source_date": m.group(1) if m else None,
                     "locator": {"artefact": "findings.json", "pointer": f"/{i}"},
                     "_severity": (r["severity"].strip().lower() if isinstance(r.get("severity"), str) else r.get("severity")),
-                    "_fix": r.get("fix")})
+                    "_fix": r.get("fix"),
+                    "_plain": {k: " ".join(r[k].split()) for k in ("plain_why", "done_when", "effort", "who", "job")
+                               if isinstance(r.get(k), str) and r[k].strip()}})
     return obs
 
 
@@ -537,6 +564,10 @@ def build_model(scan=None, coverage=None, findings=None, catalogue=None, run_id=
         contradictions = [o["obs_id"] for o in group
                           if o["raw_status"] in VERDICTS and status in VERDICTS and o["raw_status"] != status]
         sources = sorted({"scanner" if o["kind"] == "scanner-result" else "model" for o in group})
+        plain = plain_words(fid, cat)
+        for o in group:                                # the first model finding that gives plain words wins
+            for k, v in (o.get("_plain") or {}).items():
+                plain.setdefault({"plain_why": "why"}.get(k, k), v)
         out_findings.append({
             "finding_id": f"FD-{fid}-{target_hash}", "factor_id": fid, "catalogue": key, "title": title,
             "layer": row.get("layer") or "", "method": method,
@@ -549,11 +580,12 @@ def build_model(scan=None, coverage=None, findings=None, catalogue=None, run_id=
             "owner_role": OWNER_ROLE.get(method, "Site owner"),
             "exception_reason": (deciding["note"] or deciding["values"].get("evidence") or resolver
                                  or "No reason recorded.") if status in ("NOT-APPLICABLE", "NOT-VERIFIABLE") else None,
-            "resolver": resolver,
+            "resolver": resolver, "plain": plain,
         })
     for o in observations:
         o.pop("_severity", None)
         o.pop("_fix", None)
+        o.pop("_plain", None)
 
     # ---- run state
     limitations = list((scan or {}).get("limitations") or [])
