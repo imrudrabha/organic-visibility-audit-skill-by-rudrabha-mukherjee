@@ -1,0 +1,26 @@
+version = 1
+
+# Copyright and licence for the files that do not carry this information inside them.
+# Code is Apache-2.0. Documents, catalogues and all other files are CC BY 4.0. See NOTICE.
+
+[[annotations]]
+path = [
+    ".gitignore",
+    "NOTICE",
+    "assets/organic-visibility-audit-skill-rudrabha-mukherjee.png",
+    "shared/references/official-hosts.txt",
+    "shared/references/parameters.csv",
+    "shared/references/platforms/youtube-factors.csv",
+    "shared/references/sources.csv",
+    "skills/*/organic-visibility-audit-skill-by-rudrabha-mukherjee/SKILL.md",
+    "skills/*/organic-visibility-audit-skill-by-rudrabha-mukherjee/agents/openai.yaml",
+    "skills/*/organic-visibility-audit-skill-by-rudrabha-mukherjee/references/official-hosts.txt",
+    "skills/*/organic-visibility-audit-skill-by-rudrabha-mukherjee/references/parameters.csv",
+    "skills/*/organic-visibility-audit-skill-by-rudrabha-mukherjee/references/platforms/youtube-factors.csv",
+    "skills/*/organic-visibility-audit-skill-by-rudrabha-mukherjee/references/sources.csv",
+    "tests/fixtures/report/*.json",
+    "tools/SKILL.template.md",
+    "tools/sources-baseline.json",
+]
+SPDX-FileCopyrightText = "2026 Rudrabha Mukherjee"
+SPDX-License-Identifier = "CC-BY-4.0"
