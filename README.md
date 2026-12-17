@@ -1,12 +1,28 @@
 <!-- SPDX-FileCopyrightText: 2026 Rudrabha Mukherjee -->
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
-# Organic Visibility Audit Skill by Rudrabha Mukherjee
+# Organic Visibility Audit Skill by Rudrabha Mukherjee: free, open-source SEO, AEO and GEO audit tool
 
-<img src="assets/organic-visibility-audit-skill-rudrabha-mukherjee.png" alt="Organic Visibility Audit Skill by Rudrabha Mukherjee: SEO, AEO, GEO, local, image and video" width="100%">
+<img src="assets/organic-visibility-audit-skill-rudrabha-mukherjee.png" alt="Organic Visibility Audit Skill by Rudrabha Mukherjee: free, open-source audit for SEO, AEO, GEO, local, image and video" width="100%">
 
-**SEO (Search Engine Optimisation), AEO (Answer Engine Optimisation) and GEO (Generative Engine Optimisation) for websites and videos.** A free, open-source, evidence-based audit tool and skill for AI assistants that read Agent Skills, the open skill format. It covers web search, AI answers, local, image and video SEO, plus a YouTube owner checklist for channels and videos.
+**Organic Visibility Audit Skill is a free, open-source audit tool for SEO (Search Engine Optimisation), AEO (Answer Engine Optimisation) and GEO (Generative Engine Optimisation).** It works inside AI assistants that read Agent Skills, the open skill format. It checks how well search engines and AI answer tools can find, read and cite a website, and explains in plain words what to fix first. It also covers local, image and video SEO, and has a YouTube owner checklist.
 
 Version 1.1.0 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How it works](docs/architecture.md) · [FAQ](docs/faq.md) · [Known limitations](docs/known-limitations.md)
+
+## At a glance
+
+| | |
+|---|---|
+| **Price** | Free and open source |
+| **What it covers** | 411 website factors, 41 field checks and a YouTube owner checklist of 66 factors |
+| **How it checks** | Python scripts collect evidence first and can give a status to up to 127 of the 411 factors. Your AI assistant, live search and your own data help with the rest |
+| **Sources** | 339 source records: official pages and standards |
+| **What you need** | An AI assistant that reads Agent Skills. The scripts need Python 3.8 or newer, with no API key and nothing else to install |
+| **What you get** | A plain report: real counts, the top three jobs and a checklist. No score and no ranking promise |
+| **Licence** | Apache-2.0 for code, CC BY 4.0 for documents |
+
+**Use it for:** a careful check of a website you own, a list of what to fix first, and a check of whether AI crawlers can reach your pages.
+
+**It is not for:** daily rank tracking, very large site crawls or security testing.
 
 ## Quick start
 
@@ -41,7 +57,7 @@ Version 1.1.0 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How
 
 Audit only sites you own or are allowed to audit. Search engines decide rankings; the skill gives evidence-based advice.
 
-## What it checks
+## What the SEO, AEO and GEO audit checks
 
 | Area | What is checked | Factors |
 |---|---|---|
@@ -85,7 +101,7 @@ Details: [how it works](docs/architecture.md) and [running an audit](docs/gettin
 
 **Status:** the automated tests run on every push to a branch, and a release runs them again. Installation and live audits in each app are not yet tested end to end.
 
-## Run the scripts yourself
+## Run the Python audit scripts yourself
 
 Python 3.8 or newer, standard library only, nothing to install:
 
@@ -109,6 +125,22 @@ Each release is built from its version tag by the [release workflow](.github/wor
    ```
 
 This proves the zip was built by this repository's release workflow from that tag. It does not prove the content is right for you.
+
+## Frequently asked questions
+
+**What is the difference between SEO, AEO and GEO?**
+SEO is about web search results. AEO is about direct answers. GEO is about AI-generated answers. These are industry terms, not official search engine terms.
+
+**Does it guarantee better rankings?**
+No. Search engines and AI platforms decide rankings themselves. The skill finds problems and opportunities, and shows the evidence.
+
+**Why is there no score?**
+The official sources do not give a complete set of ranking weights, so a percentage would look more exact than it is.
+
+**Can I use it commercially?**
+Yes, under its licences: Apache-2.0 for code and CC BY 4.0 for documents and catalogues.
+
+More answers: [full FAQ](docs/faq.md).
 
 ## Licence and citation
 
