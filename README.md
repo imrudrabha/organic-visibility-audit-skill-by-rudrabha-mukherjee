@@ -4,7 +4,7 @@
 
 <img src="assets/organic-visibility-audit-skill-rudrabha-mukherjee.png" alt="Organic Visibility Audit Skill by Rudrabha Mukherjee: SEO, AEO, GEO, local, image and video" width="100%">
 
-**SEO (Search Engine Optimisation), AEO (Answer Engine Optimisation) and GEO (Generative Engine Optimisation) for websites and videos.** An evidence-based audit skill for AI assistants that read Agent Skills, the open skill format. It covers web search, AI answers, local, image and video SEO, plus a YouTube owner checklist for channels and videos.
+**SEO (Search Engine Optimisation), AEO (Answer Engine Optimisation) and GEO (Generative Engine Optimisation) for websites and videos.** A free, open-source, evidence-based audit tool and skill for AI assistants that read Agent Skills, the open skill format. It covers web search, AI answers, local, image and video SEO, plus a YouTube owner checklist for channels and videos.
 
 Version 1.1.0 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How it works](docs/architecture.md) · [FAQ](docs/faq.md) · [Known limitations](docs/known-limitations.md)
 
@@ -46,7 +46,7 @@ Audit only sites you own or are allowed to audit. Search engines decide rankings
 | Area | What is checked | Factors |
 |---|---|---|
 | Web search (SEO) | Crawling, indexing, canonicals, redirects, sitemaps, robots.txt, structured data, content, speed signals, international search, commerce, news | 411 website factors and 41 field checks in one catalogue (all areas below are part of it) |
-| AI answers (AEO, GEO) | AI crawler access, AI search controls, citations, content signals, llms.txt | included above |
+| AI answers (AEO, GEO) | AI crawler access, AI search controls, citations, content signals, llms.txt | 36, included above |
 | Local SEO | Business listing, name, address and phone, categories and hours, reviews, local ranking | 7, included above |
 | Image SEO | File names, alt text, captions, formats, image sitemaps, image metadata | 12, included above |
 | Video SEO | Watch pages, thumbnails, video sitemaps, captions, key moments | 18, included above |
