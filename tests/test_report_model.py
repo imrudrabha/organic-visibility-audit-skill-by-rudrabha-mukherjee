@@ -123,7 +123,7 @@ class Validation(unittest.TestCase):
     def test_valid_model_and_manifest_shape(self):
         em.validate_model(self.model, self.cat)
         man = self.model["manifest"]
-        self.assertEqual(self.model["schema_version"], "1.0")
+        self.assertEqual(self.model["schema_version"], "1.1")
         self.assertEqual(man["run_id"], RUN_ID)
         self.assertRegex(em.build_model(scan=load("clean.scan.json"))["manifest"]["run_id"], r"^[0-9a-f]{32}$")
         for k in ("started_at", "finished_at", "generated_at"):
@@ -316,6 +316,66 @@ class PlainWords(unittest.TestCase):
         except em.ModelError as e:
             self.assertFalse([x for x in e.args[0] if "severity" in str(x)])
 
+    def test_every_factor_has_plain_words(self):
+        cat = em.load_catalogue()
+        self.assertEqual(len(cat["website"]), 411)
+        for fid, row in cat["website"].items():
+            self.assertTrue(row["plain_check"].strip(), fid)
+            self.assertTrue(row["plain_fix"].strip(), fid)
+            self.assertIn(row["who"], ("", "Owner", "Web developer", "Writer"), fid)
+            self.assertIsNone(re.search(r"\bF\d{3}\b", row["plain_check"] + row["plain_fix"]), fid)
+        for fid in cat["field_checks"]:                       # a field check uses its parent's words
+            self.assertTrue(em.plain_words(fid, cat).get("check"), fid)
+
+    def test_optional_plain_fields_in_findings(self):
+        cat = em.load_catalogue()
+        good = [{"id": "F001", "status": "WARN", "evidence": "scan:F001=WARN", "plain_why": "Visitors cannot tell.",
+                 "done_when": "The first screen says what the site offers.", "effort": "low", "who": "Writer",
+                 "job": "Say what the site offers"}]
+        em.validate_findings_input(good, cat)
+        for key, value in (("effort", "tiny"), ("who", "Robot"), ("plain_why", ""), ("job", "x" * 81)):
+            bad = [dict(good[0], **{key: value})]
+            with self.assertRaises(em.ModelError, msg=key):
+                em.validate_findings_input(bad, cat)
+
+    def test_reader_part_counts_add_up(self):
+        for name in FIXTURES:
+            with self.subTest(fixture=name):
+                m = model_for(name)
+                r = rr.reader(m)
+                web = m["coverage"]["website"]
+                self.assertEqual(sum(n for n, _need, _how in r["open_groups"]), r["open"])
+                self.assertEqual(r["open"], web["unassessed"] + web["by_status"]["NOT-VERIFIABLE"])
+                self.assertEqual(sum(n for _k, _l, n in r["hero"]["segments"]), web["total"])
+                self.assertEqual(len(r["areas"]), 17)
+                self.assertEqual(sum(int(re.search(r"of (\d+) still open", a["line"]).group(1)) for a in r["areas"]),
+                                 web["total"])
+                self.assertEqual(sum(j["count"] for j in r["jobs"]), r["findings_to_fix"])
+
+    def test_auditor_plain_words_reach_the_report(self):
+        cat = em.load_catalogue()
+        rows = [{"id": "F001", "status": "WARN", "evidence": "scan:F001=WARN", "plain_why": "Visitors cannot tell.",
+                 "done_when": "The first screen says what the site offers.", "effort": "low", "who": "Writer"}]
+        scan = load("clean.scan.json")
+        m = em.build_model(scan=scan, findings=rows, run_id=RUN_ID, now=NOW)
+        job = rr.reader(m)["jobs"][0]
+        self.assertEqual((job["why"], job["done_when"], job["effort"], job["who"]),
+                         ("Visitors cannot tell.", "The first screen says what the site offers.", "Low", "Writer"))
+        self.assertEqual(job["title"], cat["website"]["F001"]["plain_fix"])
+
+    def test_qr_code_holds_the_repository_link(self):
+        m = rr.qr_matrix()
+        self.assertEqual(rr.QR_TEXT, rr.REPO_URL)
+        self.assertEqual(len(m), 4 * 8 + 17)                 # QR version 8
+        self.assertTrue(all(len(row) == 49 for row in m))
+        finder = [[1] * 7, [1, 0, 0, 0, 0, 0, 1], [1, 0, 1, 1, 1, 0, 1], [1, 0, 1, 1, 1, 0, 1],
+                  [1, 0, 1, 1, 1, 0, 1], [1, 0, 0, 0, 0, 0, 1], [1] * 7]
+        for r0, c0 in ((0, 0), (0, 42), (42, 0)):
+            self.assertEqual([row[c0:c0 + 7] for row in m[r0:r0 + 7]], finder, (r0, c0))
+        png = rr.qr_png()
+        self.assertTrue(png.startswith(b"\x89PNG\r\n\x1a\n"))
+        self.assertIn('aria-label="QR code for ' + rr.REPO_URL, rr.qr_svg())
+
 
 class Formats(unittest.TestCase):
     @classmethod
@@ -369,12 +429,12 @@ class Formats(unittest.TestCase):
                     self.assertIn("does not predict or promise rankings", " ".join(text.split()), fmt)
                     # plain words first, technical details last
                     flat = " ".join(text.split())
-                    start = flat.index("Start here: the short version in plain words")
-                    self.assertLess(start, flat.index("What to do first"), fmt)
-                    self.assertLess(flat.index("What to do first"), flat.index("For experts:"), fmt)
-                    self.assertLess(flat.index("For experts:"), flat.index("About this audit"), fmt)
-                    plain = flat[start:flat.index("What to do first")]
-                    for word in ("FAIL", "WARN", "NOT-VERIFIABLE", "Run ID"):
+                    start = flat.index("At a glance")
+                    self.assertLess(start, flat.index("Your checklist"), fmt)
+                    self.assertLess(flat.index("Your checklist"), flat.index("For your web developer"), fmt)
+                    self.assertLess(flat.index("For your web developer"), flat.index("About this audit"), fmt)
+                    plain = flat[start:flat.index("For your web developer")]
+                    for word in ("FAIL", "WARN", "NOT-VERIFIABLE", "NOT-APPLICABLE", "Run ID", "FD-"):
                         self.assertNotIn(word, plain, (fmt, word))
                     self.assertIsNone(re.search(r"\bF\d{3}\b", plain), (fmt, "factor ID in plain section"))
                 cov = csv_rows(self.read(name, "coverage.csv"))
@@ -412,7 +472,7 @@ class Formats(unittest.TestCase):
                 # Markdown: clickable links at the end, and the plain section first
                 for u in rr.BRAND_LINKS:
                     self.assertIn(f"]({u})", md)
-                self.assertLess(md.index("Start here"), md.index("For experts"))
+                self.assertLess(md.index("At a glance"), md.index("For your web developer"))
 
     def test_markdown_escapes_page_text(self):
         self.assertEqual(rr._md_text("<script>x</script> [a](b) *c* _d_ `e`"),
@@ -428,7 +488,7 @@ class Formats(unittest.TestCase):
                 # footer, which the reader may click (plain <a href>, no referrer).
                 self.assertIsNone(re.search(r"""(?:src|action|poster|data)\s*=\s*["']?\s*(?:https?:)?//""", page, re.I))
                 hrefs = re.findall(r"""href\s*=\s*["']?\s*((?:https?:)?//[^"'\s>]*)""", page, re.I)
-                self.assertEqual(sorted(hrefs), sorted(rr.BRAND_LINKS))
+                self.assertEqual(set(hrefs), set(rr.BRAND_LINKS))
                 self.assertNotIn("<script", page.lower())
                 self.assertNotIn("<link", page.lower())
                 self.assertNotIn("@import", page)
@@ -454,7 +514,8 @@ class Formats(unittest.TestCase):
         self.assertIn(b"/Count %d" % pages, data)
         self.assertIn(b"/BaseFont /Helvetica", data)
         text = pdf_text(data)
-        self.assertIn("Organic Visibility Audit Skill by Rudrabha Mukherjee: report", text)
+        self.assertIn(rr.REPORT_TITLE, text)
+        self.assertIn("Made with Organic Visibility Audit Skill by Rudrabha Mukherjee", text)
         self.assertIn(f"Page {pages} of {pages}", text)
         self.assertIn("<script>alert(", text)                    # page text kept as plain data
 
@@ -477,7 +538,9 @@ class Formats(unittest.TestCase):
                     names = set(z.namelist())
                     self.assertTrue({"[Content_Types].xml", "_rels/.rels", "word/document.xml"} <= names)
                     for n in names:
-                        ET.fromstring(z.read(n))
+                        if n.endswith((".xml", ".rels")):
+                            ET.fromstring(z.read(n))
+                    self.assertTrue(z.read("word/media/qr.png").startswith(b"\x89PNG\r\n\x1a\n"))
                     root = ET.fromstring(z.read("word/document.xml"))
                 styles = {e.get(W + "val") for e in root.iter(W + "pStyle")}
                 self.assertTrue({"Title", "Heading1", "Heading2"} <= styles)

@@ -12,10 +12,11 @@ from the same model and the same outline, so the run ID, finding IDs, counts and
 
 Files written in DIR (each one atomically: temporary file in DIR, then os.replace):
   report.html   one offline file: inline CSS, no scripts, no remote fonts or images (a Content Security Policy
-                blocks any network request); the only outside links are the two branding links in the footer
+                blocks any network request); the only outside links are the two branding links (footer and
+                closing card); the QR code is drawn inline
   report.pdf    real text objects (selectable, searchable), standard Helvetica, page numbers, page breaks;
                 characters outside Latin-1 are replaced safely
-  report.docx   a minimal WordprocessingML package with real headings and tables
+  report.docx   a minimal WordprocessingML package with real headings, tables and the QR code as a small PNG
   report.md     plain Markdown (UTF-8): headings, numbered lists, notes as quotes and tables as pipe tables;
                 page text is escaped so it cannot start Markdown structure, links or HTML; the branding line
                 at the end holds the two branding links
@@ -40,8 +41,10 @@ import json
 import os
 import re
 import sys
+import struct
 import unicodedata
 import zipfile
+import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import evidence_model as em   # noqa: E402
@@ -49,7 +52,7 @@ import evidence_model as em   # noqa: E402
 FORMATS = ("html", "pdf", "docx", "md", "json", "csv")
 FILE_NAMES = {"html": "report.html", "pdf": "report.pdf", "docx": "report.docx", "md": "report.md",
               "json": "report.json", "csv": "findings.csv"}
-REPORT_TITLE = "Organic Visibility Audit Skill by Rudrabha Mukherjee: report"
+REPORT_TITLE = "Organic Visibility Audit"
 CREDIT = "Organic Visibility Audit Skill by Rudrabha Mukherjee."
 # Branding on every report file: the author's site and the project's repository. They are plain links the reader
 # may click; nothing is loaded from them. An operator may remove the line (shared/references/report-template.md,
@@ -106,43 +109,288 @@ def _short(value, limit=300):
     return s if len(s) <= limit else s[:limit - 3] + "..."
 
 
-# ---------------------------------------------------------------- one outline for every document format
+# ---------------------------------------------------------------- QR code
+# The QR code on the closing card holds REPO_URL (QR version 8, error correction level H, byte mode, mask chosen
+# by the standard rules), stored as 49 rows of 49 modules in hex, so no QR library is needed. tests check its
+# size, its three finder patterns and that QR_TEXT equals REPO_URL.
+QR_TEXT = REPO_URL
+QR_ROWS = (
+    "1fda8e263117f", "10565f7fe7f41", "175422e09635d", "174b7d2a43a5d", "1746e2fc3385d", "105ee1c564441",
+    "1fd555555557f", "0016ecc590600", "075ae7fc1bbe7", "029e2546500c8", "165e84693c437", "16aabb4ef23b3",
+    "0a6221102376c", "1884969240afc", "1ed5c73ccdf3b", "070174f710791", "1bc6a206433ec", "158afc8bf38fc",
+    "1571520a6f5b9", "14b5c71b70f70", "1cff88b269f65", "02159945620c4", "11f4c27e3d5ff", "0f1b91c588f10",
+    "1b52ec553f95d", "031227c453918", "15f0707d3fdf3", "139fa223d0da8", "1bfe7f472f69d", "1cb7bb6762bea",
+    "18ee58464f66f", "06059e0a8cd33", "14df245703b5e", "1a0579ba8092c", "0ccb546ec56e7", "18b2dc1a52512",
+    "07d0c6c26bb1d", "15ba3d21d31e8", "08c88bd6065e3", "0e1a9612d2898", "1c4b4d7cc3bfd", "001616444b910",
+    "1fc9c45569d5b", "1041b9c5fcf13", "175a277e6bff7", "175f6464e3b9b", "175d06c854467", "104ec6db5a071",
+    "1fcb93e5a343f",
+)
+
+
+def qr_matrix():
+    """The QR code as rows of 0 and 1 (1 = dark module)."""
+    return [[(int(r, 16) >> (48 - c)) & 1 for c in range(49)] for r in QR_ROWS]
+# ---------------------------------------------------------------- the reader's part: plain words first
+# Every report opens with the same reader's part in every format: an honest count of what was checked (no score or
+# grade), the top three jobs, the 17 areas, and one checklist. The technical details follow under "For your web
+# developer". All numbers come from the model; nothing is estimated. Plain words come from parameters.csv
+# (plain_check, plain_fix, who) and, when the auditor wrote them, from findings.json (plain_why, done_when, effort, job).
+AREAS = (("C05", "Can Google find your pages?"), ("C06", "Are the right pages in search?"),
+         ("C03", "Titles and snippets"), ("C07", "Links and redirects"), ("C08", "Speed and loading"),
+         ("C02", "Easy to move around"), ("C04", "Helpful, trustworthy content"), ("C01", "Matches what people search"),
+         ("C15", "Checks for AI answers"), ("C09", "Extra search features"), ("C12", "Images and video"),
+         ("C13", "Local and other languages"), ("C11", "Reputation and outside links"),
+         ("C16", "Spam and policy safety"), ("C10", "Pages made in bulk"), ("C14", "Shops, news, special search"),
+         ("C17", "Measuring and testing"))
+STATE_LABEL = {"bad": "Problem found", "work": "Needs work", "pass": "Nothing flagged", "open": "Not checked yet"}
+STATE_ORDER = ("bad", "work", "pass", "open")
+# Why a check is still open, by the method it needs, and how the reader can close it.
+OPEN_REASON = {
+    "OWNER-DATA": ("your own Google Search Console or Bing account data", "Export your Search Console data and share it"),
+    "LIVE-SEARCH": ("live searches, some by hand", "Search for your site and note what shows"),
+    "MODEL-REVIEW": ("a reading of your pages, or facts only you know", "Run the page review, or share the facts"),
+    "RENDER": ("a test in a real browser", "Open the pages in a browser and note what shows"),
+    "FIELD-DATA": ("real-visitor speed data", "Try the official speed test again later"),
+    "SCRIPT-HTML": ("the automatic scan", "Run the scan again"),
+    "SCRIPT-HTTP": ("the automatic scan, with network access", "Run the scan again with network access"),
+    "SCRIPT-CRAWL": ("the automatic scan of several pages", "Run the scan again with a page crawl"),
+    "REFERENCE": ("a background check", "Run the audit again"),
+}
+METHODS_USED = (("SCRIPT-", "scan"), ("MODEL-REVIEW", "page review"), ("RENDER", "browser test"),
+                ("LIVE-SEARCH", "live search"), ("FIELD-DATA", "real-visitor data"), ("OWNER-DATA", "account data"))
+WHO_FROM_ROLE = {"Developer or hosting administrator": "Web developer", "Developer or content editor": "Web developer",
+                 "Content editor": "Writer", "Site owner": "Owner"}
+PASSED_FIRST = ("F138", "F116", "F107", "F041", "F049", "F038", "F157", "F145")
+MAX_PASSED_SHOWN = 5
+TOP_JOBS = 3
+DONE_DEFAULT = "A new audit shows this check as passed."
+SCOPE_CHIP = "SEO · AEO · GEO · Local · Image · Video"
+SNAPSHOT_CHIP = "A snapshot of today, not a ranking promise"
+NO_SCORE = "No score or grade. Real counts only."
+NOTHING_FLAGGED_NOTE = ("\"Nothing flagged\" means no problem in the checks that ran; the open checks are still "
+                        "unknown.")
+CLOSING_TITLE = "Made with Organic Visibility Audit Skill by Rudrabha Mukherjee"
+CLOSING_TEXT = "A free, open-source project. Scan the code, or open:"
+# The page text a reader sees never carries factor IDs or status codes: they are for the web developer's part.
+_ID_GROUP = re.compile(r"\s*\([^()]*\bF\d{3}(?:\.\d{2})?\b[^()]*\)")
+_ID_BARE = re.compile(r"\bF\d{3}(?:\.\d{2})?\b")
+_STATUS_WORD = re.compile(r"\b(NOT-VERIFIABLE|NOT-APPLICABLE|PASS|WARN|FAIL)\b")
+_STATUS_PLAIN_WORD = {"NOT-VERIFIABLE": "not checkable", "NOT-APPLICABLE": "does not apply", "PASS": "passed",
+                      "WARN": "needs work", "FAIL": "problem"}
+_SOURCES = {}
+
+
+def _plain_text(text):
+    """Text for the reader's part: factor IDs and status codes taken out, spaces tidied."""
+    s = _ID_GROUP.sub("", clean(text))
+    s = _ID_BARE.sub("", s)
+    s = _STATUS_WORD.sub(lambda m: _STATUS_PLAIN_WORD[m.group(1)], s)
+    return re.sub(r"\s+([,.;:])", r"\1", " ".join(s.split()))
+
+
+def _n(count, one, many):
+    return f"{count} {one if count == 1 else many}"
+
+
+def _guidance(fid, cat):
+    """The name of the first official or standard source listed for a factor (sources.csv). Names only: the HTML
+    report links to nothing outside except the two branding links."""
+    if not _SOURCES:
+        try:
+            with open(os.path.join(em._ref_dir(), "sources.csv"), encoding="utf-8") as f:
+                _SOURCES.update({r["ref"]: r["source"] for r in csv.DictReader(f)})
+        except OSError:
+            _SOURCES["-"] = ""
+    row = cat["website"].get(fid) or cat["field_checks"].get(fid) or {}
+    for ref in re.split(r"[^0-9]+", row.get("source_refs") or ""):
+        if _SOURCES.get(ref):
+            return _SOURCES[ref]
+    return ""
+
+
+def _plain_of(f, cat):
+    return f.get("plain") or em.plain_words(f["factor_id"], cat)
+
+
+MAX_WHY = 240
+
+
+def _first_sentences(text, limit=MAX_WHY):
+    """Whole sentences up to the limit; a single long sentence is cut at a word with an ellipsis."""
+    if len(text) <= limit:
+        return text
+    out = ""
+    for part in re.split(r"(?<=[.!?])\s+", text):
+        if len(out) + len(part) + 1 > limit:
+            break
+        out = (out + " " + part).strip()
+    return out or text[:limit].rsplit(" ", 1)[0] + "\u2026"
+
+
+def _why(f, plain):
+    if plain.get("why"):
+        return _first_sentences(_plain_text(plain["why"]))
+    saw = (f.get("what_we_saw") or "").strip()
+    if saw and not saw.startswith(("{", "[")):
+        return _first_sentences(_plain_text(saw))
+    return plain.get("check") or _plain_text(f["title"])
+
+
+def reader(model):
+    """The plain-words data for the first part of every report."""
+    cat = em.load_catalogue()
+    man, cov = model["manifest"], model["coverage"]
+    web = cov["website"]
+    by = web["by_status"]
+    total = web["total"]
+    open_n = web["unassessed"] + by["NOT-VERIFIABLE"]
+    website = [f for f in model["findings"] if f["catalogue"] == "website"]
+    open_by = {}
+    for f in website:
+        if f["status"] == "NOT-VERIFIABLE":
+            open_by[f["method"]] = open_by.get(f["method"], 0) + 1
+    for method, block in (web.get("by_method") or {}).items():
+        if block["unassessed"]:
+            open_by[method] = open_by.get(method, 0) + block["unassessed"]
+    if sum(open_by.values()) != open_n:                # an older model without by_method: one honest group
+        open_by = {"": open_n} if open_n else {}
+    groups = [(n,) + OPEN_REASON.get(m, ("more checks", "Run the full audit"))
+              for m, n in sorted(open_by.items(), key=lambda kv: (-kv[1], kv[0])) if n]
+    assessed_by = {m: b["assessed"] for m, b in (web.get("by_method") or {}).items()}
+    used = [label for prefix, label in METHODS_USED
+            if any(m.startswith(prefix) and n for m, n in assessed_by.items())]
+    chips = [SCOPE_CHIP] + (["Methods used: " + ", ".join(used)] if used else [])
+    if not assessed_by.get("OWNER-DATA"):
+        chips.append("No account data connected")
+    chips.append(SNAPSHOT_CHIP)
+
+    # ---- things to fix: FAIL first, then WARN; findings with the same job text become one job
+    def rank(f):
+        return (0 if f["status"] == "FAIL" else 1, em.SEVERITY_WEIGHT.get(f["severity"], 9), f["factor_id"])
+    issues = sorted([f for f in model["findings"] if f["status"] in ("FAIL", "WARN")], key=rank)
+    items = {}
+    for f in issues:
+        p = _plain_of(f, cat)
+        key = p.get("job") or f["factor_id"].split(".")[0]
+        items.setdefault(key, []).append((f, p))
+    jobs = []
+    for members in items.values():
+        f0, p0 = members[0]
+        why_src = next(((f, p) for f, p in members if p.get("why")), members[0])
+        jobs.append({
+            "title": p0.get("job") or p0.get("fix") or _plain_text(f0["title"]),
+            "why": _why(*why_src),
+            "who": next((p["who"] for _f, p in members if p.get("who")), None)
+            or WHO_FROM_ROLE.get(f0["owner_role"], "Owner"),
+            "effort": next((p["effort"].capitalize() for _f, p in members if p.get("effort")), None),
+            "done_when": next((p["done_when"] for _f, p in members if p.get("done_when")), DONE_DEFAULT),
+            "guidance": _guidance(f0["factor_id"], cat),
+            "state": "bad" if any(f["status"] == "FAIL" for f, _p in members) else "work",
+            "count": len(members)})
+
+    # ---- the 17 areas, areas with problems first
+    totals, seen = {}, {}
+    for row in cat["website"].values():
+        totals[row["category"][:3]] = totals.get(row["category"][:3], 0) + 1
+    for f in website:
+        seen.setdefault(cat["website"][f["factor_id"]]["category"][:3], []).append(f["status"])
+    areas = []
+    for n, (code, name) in enumerate(AREAS):
+        st, T = seen.get(code, []), totals.get(code, 0)
+        bad, work, ok, notes = st.count("FAIL"), st.count("WARN"), st.count("PASS"), st.count("INFO")
+        still = T - len(st) + st.count("NOT-VERIFIABLE")
+        state = "bad" if bad else "work" if work else "pass" if (ok or notes) else "open"
+        bits = ([_n(bad, "problem", "problems")] if bad else []) + ([f"{work} to fix"] if work else []) \
+            + ([f"{ok} passed"] if ok else []) + ([_n(notes, "note", "notes")] if notes else []) \
+            + [f"{still} of {T} still open"]
+        areas.append({"name": name, "state": state, "line": " · ".join(bits), "_order": (STATE_ORDER.index(state), n)})
+    areas.sort(key=lambda a: a.pop("_order"))
+
+    # ---- passed examples
+    passed = [f for f in website if f["status"] == "PASS"]
+    first = [f for fid in PASSED_FIRST for f in passed if f["factor_id"] == fid]
+    shown = (first + [f for f in passed if f not in first])[:MAX_PASSED_SHOWN]
+    passed_items = [{"text": _plain_of(f, cat).get("check") or _plain_text(f["title"]),
+                     "guidance": _guidance(f["factor_id"], cat)} for f in shown]
+
+    n_fix, problems = by["WARN"] + by["FAIL"], by["FAIL"]
+    target = man["inputs"].get("target") or ""
+    host = re.sub(r"^https?://", "", target).split("/", 1)[0] or "Website not recorded"
+    if man["run_state"] == "blocked":
+        headline = "The website could not be read in this run, so nothing is known about it yet."
+        sub = "It refused the request or could not be reached. This is not a fault found on the site."
+    else:
+        headline = f"{total - open_n} of {total} checks done. {_n(n_fix, 'thing', 'things')} to fix."
+        sub = f"This audit covers {total} possible checks."
+        if open_by.get("OWNER-DATA"):
+            sub += (f" {open_by['OWNER-DATA']} of the {open_n} open checks need your own Search Console or Bing "
+                    "account data.")
+        sub += " Open checks are not known to be fine."
+        if man["run_state"] == "partial":
+            sub += " The run did not finish, so these numbers are partial."
+    return {
+        "meta": f"{host} · {_plain_time(man['generated_at'])}", "chips": chips,
+        "hero": {"fix": n_fix, "problems": problems, "improve": by["WARN"], "open": open_n, "total": total,
+                 "headline": headline, "sub": sub, "cited": _cited_line(model),
+                 "segments": [("pass", "Passed", by["PASS"]), ("work", "Need work", n_fix), ("info", "Notes", by["INFO"]),
+                              ("na", "Do not apply", by["NOT-APPLICABLE"]), ("open", "Still open", open_n)]},
+        "jobs": jobs, "findings_to_fix": n_fix, "areas": areas, "open_groups": groups, "open": open_n,
+        "notes": by["INFO"], "passed": passed_items, "passed_total": by["PASS"],
+    }
+
+
 def outline(model):
-    """The report as a list of blocks: ('title'|'h2'|'h3'|'p'|'note', text[, anchor]), ('list', [text]),
-    ('table', caption, headers, rows, widths). HTML, PDF and DOCX all render this same list."""
+    """The report as a list of blocks. The reader's part uses its own kinds ('meta', 'chips', 'hero', 'jobs',
+    'areas', 'checks', 'passed', 'closing'); the rest are ('title'|'h2'|'h3'|'p'|'note', text[, anchor]),
+    ('list', [text]) and ('table', caption, headers, rows, widths). HTML, PDF, DOCX and Markdown all render this
+    same list."""
     man, cov, summ = model["manifest"], model["coverage"], model["summary"]
-    ordered = sorted(model["findings"], key=lambda f: (em.STATUS_WEIGHT.get(f["status"], 9), f["factor_id"]))
+    R = reader(model)
+    B = [("meta", R["meta"]), ("title", REPORT_TITLE), ("chips", R["chips"]), ("note", SCOPE_NOTE)]
+    B.append(("h2", "At a glance", "glance"))
+    B.append(("hero", R["hero"]))
+    jobs = R["jobs"]
+    top = jobs[:TOP_JOBS]
+    B.append(("h2", "Your top job" if len(top) == 1 else f"Your top {len(top)} jobs" if top else "Your top jobs", "jobs"))
+    if top:
+        B.append(("jobs", top))
+    else:
+        B.append(("p", "No job is needed from the checks that ran. The open checks are not known to be fine."))
+    B.append(("h2", f"{len(AREAS)} areas", "areas"))
+    B.append(("areas", R["areas"]))
+    B.append(("note", NOTHING_FLAGGED_NOTE))
+    B.append(("h2", "Your checklist", "checklist"))
+    B.append(("h3", f"Things to fix ({_n(R['findings_to_fix'], 'finding', 'findings')} in "
+                    f"{_n(len(jobs), 'job', 'jobs')})"))
+    if jobs:
+        B.append(("checks", [dict(j, top=n < TOP_JOBS) for n, j in enumerate(jobs)]))
+    else:
+        B.append(("p", "Nothing to fix from the checks that ran."))
+    B.append(("h3", f"Still open ({R['open']})"))
+    if R["open_groups"]:
+        rows = [[str(n), need, how] for n, need, how in R["open_groups"]] + [[str(R["open"]), "Total still open", ""]]
+        B.append(("table", "Still open", ["Checks", "What they need", "How to close them"], rows, [0.12, 0.44, 0.44]))
+    else:
+        B.append(("p", "Every check got an answer in this run."))
+    B.append(("h3", f"Notes for you ({R['notes']})"))
+    B.append(("p", f"Useful background, not problems. All {R['notes']} are listed in the section for your web "
+                   "developer." if R["notes"] else "No notes in this run."))
+    B.append(("h3", f"Passed in this run ({R['passed_total']})"))
+    if R["passed"]:
+        B.append(("passed", R["passed"]))
+    more = R["passed_total"] - len(R["passed"])
+    if more > 0:
+        B.append(("p", f"+ {more} more passed. See \"For your web developer\" for every check, its evidence and "
+                       "its source."))
+
+    # ---- for your web developer: every number, finding, observation and gap, with IDs
     by = _site_by_status(model)
     web = cov["website"]
-    B = [("title", REPORT_TITLE)]
+    ordered = sorted(model["findings"], key=lambda f: (em.STATUS_WEIGHT.get(f["status"], 9), f["factor_id"]))
     target = man["inputs"].get("target") or "not recorded"
-    B.append(("p", f"Website checked: {target}. Report made {_plain_time(man['generated_at'])}."))
-    B.append(("p", _cited_line(model)))
-    B.append(("note", summ["no_ranking_promise"]))
-    B.append(("note", SCOPE_NOTE))
-
-    B.append(("h2", "Start here: the short version in plain words", "beginner"))
-    B.append(("list", _beginner(model)))
-
-    B.append(("h2", "What to do first", "actions"))
-    B.append(("p", f"At most {em.MAX_ACTIONS} jobs, most important first. Give each one to the person named under "
-                   "\"Who\". The last column says how to check that the job is done."))
-    if not model["actions"]:
-        B.append(("p", "No job is needed from the checks that ran. Remember that the checks which did not run "
-                       "(listed under Coverage, for experts) are not known to be fine."))
-    for bucket in em.BUCKETS:
-        acts = [a for a in model["actions"] if a["bucket"] == bucket]
-        if not acts:
-            continue
-        rows = [[a["action_id"], a["action"] + (". " + a["detail"] if a.get("detail") and not
-                                                    a["detail"].startswith(em.GENERIC_FIX_PREFIX) else ""),
-                 _short(a["why"], 260) + f" Evidence: {a['evidence']}.", a["owner_role"] + (f"; effort {a['effort']}" if a["effort"] != "not estimated" else ""),
-                 a["retest"], ", ".join(a["finding_ids"] + a["gap_ids"])] for a in acts]
-        B.append(("table", em.BUCKET_TITLES[bucket], ["Job", "What to do", "Why it matters", "Who",
-                                                     "How to check it is done", "Reference"],
-                  rows, [0.07, 0.27, 0.22, 0.12, 0.16, 0.16]))
-
-    B.append(("h2", "The results in numbers", "summary"))
+    B.append(("h2", "For your web developer", "expert"))
+    B.append(("p", "Everything below is for the person who does the work: every number, every finding with its "
+                   "evidence, and what the audit could not check. Values quoted from pages are untrusted data."))
     B.append(("p", _headline(model)))
     rows = [["Website findings (factors with a result)", str(sum(by.values()))]]
     rows += [[f"Result {s} ({STATUS_PLAIN[s]})", str(by[s])] for s in em.RUN_STATUSES]
@@ -155,10 +403,24 @@ def outline(model):
     rows += [["Website factors checked", f"{web['assessed']} of {web['total']}"],
              ["Website factors not checked in this run", str(web["unassessed"])],
              ["Field checks done", f"{cov['field_checks']['assessed']} of {cov['field_checks']['total']}"],
-             ["Gaps in the evidence", str(summ["gaps"])], ["Jobs to do", str(summ["actions"])]]
+             ["Gaps in the evidence", str(summ["gaps"])], ["Jobs in the data file", str(summ["actions"])]]
     B.append(("table", "Results in numbers", ["Measure", "Count"], rows, [0.6, 0.4]))
+    B.append(("h3", "Jobs in the data file"))
+    B.append(("p", f"At most {em.MAX_ACTIONS} jobs, as report.json lists them, with their finding and gap IDs."))
+    for bucket in em.BUCKETS:
+        acts = [a for a in model["actions"] if a["bucket"] == bucket]
+        if not acts:
+            continue
+        rows = [[a["action_id"], a["action"] + (". " + a["detail"] if a.get("detail") and not
+                                                    a["detail"].startswith(em.GENERIC_FIX_PREFIX) else ""),
+                 _short(a["why"], 260) + f" Evidence: {a['evidence']}.",
+                 a["owner_role"] + (f"; effort {a['effort']}" if a["effort"] != "not estimated" else ""),
+                 a["retest"], ", ".join(a["finding_ids"] + a["gap_ids"])] for a in acts]
+        B.append(("table", em.BUCKET_TITLES[bucket], ["Job", "What to do", "Why it matters", "Who",
+                                                     "How to check it is done", "Reference"],
+                  rows, [0.07, 0.27, 0.22, 0.12, 0.16, 0.16]))
 
-    B.append(("h2", "For experts: every finding with its evidence", "expert"))
+    B.append(("h2", "Every finding with its evidence", "findings"))
     B.append(("p", "Status, severity and evidence are separate. Severity is the default for the status unless the "
                    "findings file stated one. Values quoted from pages are untrusted data."))
     rows = [[f["finding_id"], f"{f['factor_id']} {f['title']}", f["status"], f["severity"] or "-",
@@ -218,9 +480,12 @@ def outline(model):
                    f"v{man['catalogue']['version']}. Run state: {man['run_state']}"
                    + (f" ({man['run_state_reason']})" if man.get("run_state_reason") else "") + "."))
     B.append(("p", f"Observations recorded: {summ['observations']}. Audit defects: {summ['audit_defects']}."))
-    B.append(("note", man.get("untrusted_data_notice", "") or summ["no_ranking_promise"]))
+    B.append(("note", summ["no_ranking_promise"]))
+    if man.get("untrusted_data_notice"):
+        B.append(("note", man["untrusted_data_notice"]))
     B.append(("note", f"Report model {model['schema']} {model['schema_version']}, run {man['run_id']}."))
-    B.append(("note", brand_line(model)))
+    B.append(("closing", {"title": CLOSING_TITLE, "text": CLOSING_TEXT, "links": (REPO_URL, BRAND_URL),
+                          "credit": brand_line(model)}))
     return [tuple(clean(x) if isinstance(x, str) else x for x in b) for b in B]
 
 
@@ -276,54 +541,71 @@ def _headline(model):
     return text
 
 
-def _beginner(model):
-    """Five to seven short sentences for a reader with no technical background: no status codes, no jargon."""
-    man, acts = model["manifest"], model["actions"]
-    by = _site_by_status(model)
-    items = []
-    if man["run_state"] == "blocked":
-        items.append("The website could not be read in this run: it refused the request or could not be reached. "
-                     "Nothing is known yet about the site itself. This is not a fault found on the site.")
-    elif by["FAIL"] or by["WARN"]:
-        bad = "no serious problem" if not by["FAIL"] else f"{by['FAIL']} serious problem(s)"
-        items.append(f"We found {bad} and {by['WARN']} thing(s) that should be improved.")
-    else:
-        items.append("We found no clear problem in the checks that ran.")
-    if man["run_state"] == "partial":
-        items.append("The check stopped before the end. Run it again before making big changes to the site.")
-    if acts:
-        a = acts[0]
-        items.append(f"Most important job: {a.get('plain') or a['action']}. Who should do it: {a['owner_role']}.")
-        if len(acts) > 1:
-            items.append(f"After that, {len(acts) - 1} more job(s) are listed in the next section, "
-                         "most important first.")
-    web = model["coverage"]["website"]
-    unknown = web["unassessed"] + web["not_verifiable"]
-    items.append(f"How much was checked: {web['total'] - unknown} of {web['total']} points got a clear answer. "
-                 f"The other {unknown} could not be checked this time (some need your own Google or Bing account "
-                 "data or a real-browser test), so they are not known to be fine.")
-    items.append("These results describe the website today. They do not promise a higher place in Google or "
-                 "in AI answers.")
-    items.append("Technical details for a web developer are at the end of this report, under \"For experts\".")
-    return items
-
 
 # ---------------------------------------------------------------- HTML
-CSS = """
-:root{--ink:#1b1f24;--muted:#555d66;--line:#c9ced4;--head:#eef1f4;--fail:#a4161a;--warn:#8a5a00;--pass:#1d6b3a}
-*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);background:#fff}
-main{max-width:1100px;margin:0 auto;padding:24px}h1{font-size:28px;margin:0 0 8px}h2{font-size:21px;margin:32px 0 8px;border-bottom:2px solid var(--line);padding-bottom:4px}
-h3{font-size:17px;margin:20px 0 6px}p{margin:6px 0}.note{color:var(--muted);border-left:4px solid var(--line);padding:4px 10px}
-nav ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:12px}a{color:#0b4f8a}a:focus{outline:3px solid #0b4f8a;outline-offset:2px}
-.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:8px 0 16px;font-size:13px}
-caption{text-align:left;font-weight:600;padding:4px 0}th,td{border:1px solid var(--line);padding:5px 7px;vertical-align:top;text-align:left;overflow-wrap:anywhere}
-th{background:var(--head)}tr:target{outline:3px solid #0b4f8a}
-.st-FAIL{color:var(--fail);font-weight:700}.st-WARN{color:var(--warn);font-weight:700}.st-PASS{color:var(--pass);font-weight:700}
-footer.brand{max-width:1100px;margin:24px auto 0;padding:12px 24px 24px;border-top:2px solid var(--line);color:var(--muted);font-size:13px}
-@media print{nav{display:none}main{max-width:none;padding:0}h2{break-after:avoid}tr{break-inside:avoid}a{color:inherit;text-decoration:none}}
+# Colours give at least 4.5:1 contrast for text on white; saffron is decoration only, never text. Every status has
+# its own shape as well as its colour (circle with a tick, triangle, octagon, dashed square, circle with an i), and
+# every bar segment its own pattern, so the report also works in black and white and for colour-blind readers.
+INK, MUTED, GREEN, AMBER, RED, BLUE, SAFFRON = "#111827", "#4b5563", "#166534", "#9a3412", "#b91c1c", "#1e40af", "#ff9933"
+CSS = f"""
+*{{box-sizing:border-box}}body{{margin:0;background:#f3f4f6;font:14px/1.55 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:{INK}}}
+.wrap{{max-width:1000px;margin:0 auto;padding:26px 16px 36px}}
+.meta{{font-size:12.5px;font-weight:600;color:{MUTED};margin:0 0 6px}}h1{{font-size:32px;margin:0;letter-spacing:-.01em}}
+.scope{{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;list-style:none}}.chip{{font-size:12.5px;background:#fff;border:1px solid #d1d5db;border-radius:999px;padding:2px 11px}}
+.accent{{height:5px;background:{SAFFRON};border-radius:3px;margin:18px 0 12px}}.note{{color:{MUTED};font-size:13px;margin:6px 0}}
+.card{{background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(17,24,39,.08),0 6px 18px rgba(17,24,39,.05);padding:22px 26px;margin:16px 0}}
+h2{{font-size:20px;margin:0 0 14px}}h3{{font-size:16px;margin:20px 0 6px}}p{{margin:6px 0}}.i{{width:20px;height:20px;flex:none;vertical-align:-4px}}
+.hero{{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}}.kpi{{border-radius:12px;padding:16px 20px;min-width:200px}}
+.kpi .n{{font-size:54px;font-weight:800;line-height:1}}.kpi .t{{font-size:15px;font-weight:600;margin-top:4px}}.kpi .s{{font-size:13px;font-weight:400}}
+.k1{{background:#fff7ed;border:2px solid {AMBER};color:{AMBER}}}.k2{{background:#f9fafb;border:2px dashed {MUTED}}}
+.lead{{flex:1;min-width:280px}}.lead .h{{font-size:17px;font-weight:600}}
+.bar{{display:flex;height:22px;border-radius:6px;overflow:hidden;border:1px solid #9ca3af;margin:12px 0 8px}}.bar span{{display:block;height:100%}}
+.legend{{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin:0;padding:0;list-style:none}}.legend li{{display:flex;align-items:center;gap:6px}}
+.sw{{width:14px;height:14px;border:1px solid {INK};border-radius:3px;flex:none}}
+.s-pass{{background:{GREEN}}}.s-work{{background:{AMBER};background-image:repeating-linear-gradient(45deg,transparent 0 3px,rgba(255,255,255,.55) 3px 5px)}}
+.s-info{{background:{BLUE};background-image:radial-gradient(rgba(255,255,255,.65) 1.1px,transparent 1.3px);background-size:5px 5px}}
+.s-na{{background:#e5e7eb}}.s-open{{background:#fff;background-image:repeating-linear-gradient(90deg,#9ca3af 0 1.5px,transparent 1.5px 5px)}}
+.jobs{{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}}
+.job{{border:1px solid #e5e7eb;border-left:5px solid {AMBER};border-radius:12px;padding:16px 18px;display:flex;flex-direction:column}}
+.job.bad{{border-left-color:{RED}}}.job h3{{font-size:17px;margin:2px 0 6px}}.job .why{{color:#374151;margin:0 0 10px;flex:1}}
+.pills{{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}}.pill{{font-size:12.5px;border-radius:999px;padding:2px 10px;background:#f3f4f6;border:1px solid #d1d5db}}
+.done{{font-size:13px;border-top:1px dashed #d1d5db;padding-top:8px;margin:0}}
+.areas{{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:0;padding:0;list-style:none}}
+.area{{border:1px solid #e5e7eb;border-radius:10px;padding:10px 12px}}.area .t{{font-weight:600}}
+.area .s{{font-size:13px;font-weight:600;margin:3px 0 1px}}.area .c{{font-size:12.5px;color:{MUTED}}}
+.st-bad{{color:{RED}}}.st-work{{color:{AMBER}}}.st-pass{{color:{GREEN}}}.st-open{{color:{MUTED}}}
+.checks{{margin:0;padding:0;list-style:none}}.item{{display:grid;grid-template-columns:26px 1fr;gap:10px;padding:12px 0;border-top:1px solid #eceef1}}
+.item h4{{margin:0;font-size:15px}}.item p{{margin:3px 0 0;color:#374151}}.box{{font-size:16px;line-height:1.3}}
+.todo{{font-weight:600}}.srcl{{font-size:12.5px;color:{MUTED}!important}}
+.tag{{font-size:11px;font-weight:700;background:#fff7ed;color:{AMBER};border:1px solid {AMBER};border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}}
+.tablewrap{{overflow-x:auto}}table{{border-collapse:collapse;width:100%;margin:8px 0 16px;font-size:13px}}
+caption{{text-align:left;font-weight:600;padding:4px 0}}th,td{{border-bottom:1px solid #e5e7eb;padding:6px 8px;vertical-align:top;text-align:left;overflow-wrap:anywhere}}
+th{{color:{MUTED};font-size:12px;text-transform:uppercase;letter-spacing:.04em}}tr:target{{outline:3px solid {BLUE}}}
+.st-FAIL{{color:{RED};font-weight:700}}.st-WARN{{color:{AMBER};font-weight:700}}.st-PASS{{color:{GREEN};font-weight:700}}
+.closing{{display:flex;gap:20px;align-items:center}}.closing svg{{display:block;flex:none}}.closing>div{{flex:1;min-width:0;overflow-wrap:anywhere}}
+.lbl{{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:{MUTED};margin:0 0 4px}}
+@media (max-width:560px){{.closing{{flex-direction:column;align-items:flex-start}}}}
+a{{color:{BLUE}}}a:focus{{outline:3px solid {BLUE};outline-offset:2px}}
+footer.brand{{max-width:1000px;margin:0 auto;padding:0 16px 24px;color:{MUTED};font-size:12.5px}}
+@media print{{body{{background:#fff}}.card{{box-shadow:none;border:1px solid #d1d5db;break-inside:avoid-page}}h2,h3{{break-after:avoid}}tr,.item,.job,.area{{break-inside:avoid}}a{{color:inherit}}}}
 """
 CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; form-action 'none'; base-uri 'none'"
 _ID_TOKEN = re.compile(r"\b(FD-(?:F\d{3}(?:\.\d{2})?|Y\d{3})-[0-9a-f]{6}|O-[0-9a-f]{12}|G-\d{3})\b")
+_SVG = '<svg viewBox="0 0 24 24" class="i" aria-hidden="true" focusable="false">{}</svg>'
+ICONS = {
+    "pass": _SVG.format(f'<circle cx="12" cy="12" r="10" fill="{GREEN}"/><path d="M7.5 12.3l3 3 6-6.3" stroke="#fff" '
+                        'stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+    "work": _SVG.format(f'<path d="M12 2.5l10.2 18H1.8z" fill="{AMBER}"/><path d="M12 9v5.5" stroke="#fff" '
+                        'stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.4" fill="#fff"/>'),
+    "bad": _SVG.format(f'<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8z" fill="{RED}"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" '
+                       'stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>'),
+    "open": _SVG.format(f'<rect x="2.5" y="2.5" width="19" height="19" rx="3" fill="#fff" stroke="{MUTED}" '
+                        f'stroke-width="1.8" stroke-dasharray="3.2 2.4"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 '
+                        f'.8-1 1.5v.6" stroke="{MUTED}" stroke-width="2" fill="none" stroke-linecap="round"/>'
+                        f'<circle cx="12" cy="17.3" r="1.2" fill="{MUTED}"/>'),
+    "info": _SVG.format(f'<circle cx="12" cy="12" r="9" fill="#fff" stroke="{BLUE}" stroke-width="2"/><path d="M12 10.5v6" '
+                        f'stroke="{BLUE}" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="7.4" r="1.4" fill="{BLUE}"/>'),
+}
 
 
 def _html_cell(text, known):
@@ -335,26 +617,96 @@ def _html_cell(text, known):
     return out
 
 
+def qr_svg(cell=3, quiet=4):
+    """The QR code as inline SVG (one path, no image file, nothing loaded)."""
+    m = qr_matrix()
+    size = (len(m) + 2 * quiet) * cell
+    d = "".join(f"M{(x + quiet) * cell} {(y + quiet) * cell}h{cell}v{cell}h-{cell}z"
+                for y, row in enumerate(m) for x, v in enumerate(row) if v)
+    return (f'<svg width="{size}" height="{size}" viewBox="0 0 {size} {size}" role="img" '
+            f'aria-label="QR code for {html.escape(REPO_URL, quote=True)}"><rect width="{size}" height="{size}" '
+            f'fill="#fff"/><path d="{d}" fill="{INK}"/></svg>')
+
+
+def _html_reader(kind, data, e):
+    if kind == "meta":
+        return f'<p class="meta">{e(data)}</p>'
+    if kind == "chips":
+        return ('<ul class="scope" aria-label="What this audit covers">' + "".join(f'<li class="chip">{e(c)}</li>' for c in data)
+                + '</ul><div class="accent" aria-hidden="true"></div>')
+    if kind == "hero":
+        h = data
+        total = max(1, sum(n for _k, _l, n in h["segments"]))
+        bar = "".join(f'<span class="s-{k}" style="width:{100.0 * n / total:.2f}%"></span>' for k, _l, n in h["segments"] if n)
+        label = "; ".join(f"{lab} {n}" for _k, lab, n in h["segments"])
+        return ('<div class="hero">'
+                f'<div class="kpi k1"><div class="n">{h["fix"]}</div><div class="t">{"thing" if h["fix"] == 1 else "things"} to fix<br>'
+                f'<span class="s">{_n(h["problems"], "problem", "problems")} · {h["improve"]} to improve</span></div></div>'
+                f'<div class="kpi k2"><div class="n">{h["open"]}</div><div class="t">of {h["total"]} checks still open</div></div>'
+                f'<div class="lead"><p class="h">{e(h["headline"])}</p><p>{e(h["sub"])}</p>'
+                f'<div class="bar" role="img" aria-label="{e("Results of " + str(h["total"]) + " checks: " + label)}">{bar}</div>'
+                '<ul class="legend">' + "".join(f'<li><span class="sw s-{k}" aria-hidden="true"></span>{e(lab)} <b>{n}</b></li>'
+                                                for k, lab, n in h["segments"])
+                + f'</ul><p class="note">{e(NO_SCORE)}</p><p class="note">{e(h["cited"])}</p></div></div>')
+    if kind == "jobs":
+        out = ['<div class="jobs">']
+        for n, j in enumerate(data, 1):
+            pills = f'<span class="pill"><b>Who:</b> {e(j["who"])}</span>' + (
+                f'<span class="pill"><b>Effort:</b> {e(j["effort"])}</span>' if j["effort"] else "")
+            out.append(f'<div class="job {j["state"]}"><h3>{ICONS[j["state"]]} {n}. {e(j["title"])}</h3>'
+                       f'<p class="why">{e(j["why"])}</p><div class="pills">{pills}</div>'
+                       f'<p class="done"><span aria-hidden="true">&#9744;</span> <b>Done when:</b> {e(j["done_when"])}</p></div>')
+        return "".join(out) + "</div>"
+    if kind == "areas":
+        return ('<ul class="areas">' + "".join(
+            f'<li class="area"><div class="t">{e(a["name"])}</div><div class="s st-{a["state"]}">{ICONS[a["state"]]} '
+            f'{e(STATE_LABEL[a["state"]])}</div><div class="c">{e(a["line"])}</div></li>' for a in data) + "</ul>")
+    if kind == "checks":
+        out = ['<ul class="checks">']
+        for j in data:
+            tag = '<span class="tag">Top job</span>' if j["top"] else ""
+            extra = f'<p class="todo">Done when: {e(j["done_when"])}</p>' if j["top"] else ""
+            src = f"Who: {j['who']}" + (f" · Effort: {j['effort']}" if j["effort"] else "") + (
+                f" · Official guidance: {j['guidance']}" if j["guidance"] else "")
+            out.append(f'<li class="item"><span class="box" aria-hidden="true">&#9744;</span><div><h4>{e(j["title"])} {tag}</h4>'
+                       f'<p>{e(j["why"])}</p>{extra}<p class="srcl">{e(src)}</p></div></li>')
+        return "".join(out) + "</ul>"
+    if kind == "passed":
+        return ('<ul class="checks">' + "".join(
+            f'<li class="item">{ICONS["pass"]}<div><h4>{e(p["text"])}</h4>'
+            + (f'<p class="srcl">Official guidance: {e(p["guidance"])}</p>' if p["guidance"] else "") + "</div></li>"
+            for p in data) + "</ul>")
+    if kind == "closing":
+        links = "<br>".join(f'<a href="{e(u)}" rel="noopener noreferrer">{e(u.split("//", 1)[1])}</a>' for u in data["links"])
+        return (f'<div class="closing">{qr_svg()}<div><p class="lbl">About this report</p><h2>{e(data["title"])}</h2><p>{e(data["text"])}</p>'
+                f'<p>{links}</p><p class="note">{e(data["credit"])}</p></div></div>')
+    return ""
+
+
 def render_html(model):
     blocks = outline(model)
     known = {f["finding_id"] for f in model["findings"]} | {o["obs_id"] for o in model["observations"]} \
         | {g["gap_id"] for g in model["gaps"]}
-    e = lambda s: html.escape(s, quote=True)   # noqa: E731
-    title = f"{REPORT_TITLE} - run {model['manifest']['run_id']}"
+    e = lambda s: html.escape(clean(s), quote=True)   # noqa: E731
+    man = model["manifest"]
+    target = re.sub(r"^https?://", "", man["inputs"].get("target") or "").split("/", 1)[0]
+    title = f"{REPORT_TITLE}: {target or 'report'} - run {man['run_id']}"
     out = ["<!DOCTYPE html>", '<html lang="en">', "<head>", '<meta charset="utf-8">',
            f'<meta http-equiv="Content-Security-Policy" content="{html.escape(CSP, quote=False)}">',
            '<meta name="referrer" content="no-referrer">',
            '<meta name="viewport" content="width=device-width, initial-scale=1">',
-           f"<title>{e(title)}</title>", f"<style>{CSS}</style>", "</head>", "<body>", "<main>"]
-    nav = [(b[2], b[1]) for b in blocks if b[0] == "h2"]
+           f"<title>{e(title)}</title>", f"<style>{CSS}</style>", "</head>", "<body>", '<main class="wrap">']
+    in_card = False
     for b in blocks:
         kind = b[0]
+        if kind in ("h2", "closing") and in_card:
+            out.append("</section>")
+            in_card = False
         if kind == "title":
             out.append(f"<h1>{e(b[1])}</h1>")
-            out.append('<nav aria-label="Report sections"><ul>'
-                       + "".join(f'<li><a href="#{e(a)}">{e(t)}</a></li>' for a, t in nav) + "</ul></nav>")
         elif kind == "h2":
-            out.append(f'<h2 id="{e(b[2])}">{e(b[1])}</h2>')
+            out.append(f'<section class="card" aria-labelledby="{e(b[2])}"><h2 id="{e(b[2])}">{e(b[1])}</h2>')
+            in_card = True
         elif kind == "h3":
             out.append(f"<h3>{e(b[1])}</h3>")
         elif kind == "p":
@@ -374,9 +726,15 @@ def render_html(model):
                 out.append(f"<tr{attr}>" + "".join(
                     f"<td>{e(c) if (n == 0 and rid) else _html_cell(c, known)}</td>" for n, c in enumerate(cells)) + "</tr>")
             out.append("</tbody></table></div>")
+        elif kind == "closing":
+            out.append('<section class="card" aria-label="About this report">' + _html_reader(kind, b[1], e) + "</section>")
+        else:
+            out.append(_html_reader(kind, b[1], e))
+    if in_card:
+        out.append("</section>")
     out.append("</main>")
     out.append('<footer class="brand"><p>Made with <strong>' + e(CREDIT[:-1]) + "</strong> v"
-               + e(model["manifest"]["tool_version"]) + " &middot; "
+               + e(man["tool_version"]) + " &middot; "
                + " &middot; ".join(f'<a href="{e(u)}" rel="noopener noreferrer">{e(u.split("//", 1)[1])}</a>'
                                    for u in BRAND_LINKS) + "</p></footer>")
     out += ["</body>", "</html>", ""]
@@ -455,31 +813,127 @@ def wrap(text, size, width, bold=False):
     return lines or [""]
 
 
+def _rgb(hexcolour):
+    h = hexcolour.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4))
+
+
+def _fill(hexcolour):
+    return b"%.3f %.3f %.3f rg" % _rgb(hexcolour)
+
+
+def _stroke(hexcolour):
+    return b"%.3f %.3f %.3f RG" % _rgb(hexcolour)
+
+
+_K = 0.5523   # Bezier handle length for a quarter circle
+
+
+def _round_rect(x, y, w, h, r):
+    """Path operators for a rectangle with rounded corners (x, y is the lower left corner)."""
+    r = min(r, w / 2, h / 2)
+    k = r * _K
+    return (b"%.2f %.2f m %.2f %.2f l %.2f %.2f %.2f %.2f %.2f %.2f c %.2f %.2f l %.2f %.2f %.2f %.2f %.2f %.2f c "
+            b"%.2f %.2f l %.2f %.2f %.2f %.2f %.2f %.2f c %.2f %.2f l %.2f %.2f %.2f %.2f %.2f %.2f c h"
+            % (x + r, y, x + w - r, y, x + w - r + k, y, x + w, y + r - k, x + w, y + r, x + w, y + h - r,
+               x + w, y + h - r + k, x + w - r + k, y + h, x + w - r, y + h, x + r, y + h, x + r - k, y + h, x,
+               y + h - r + k, x, y + h - r, x, y + r, x, y + r - k, x + r - k, y, x + r, y))
+
+
+def _circle(cx, cy, r):
+    k = r * _K
+    return (b"%.2f %.2f m %.2f %.2f %.2f %.2f %.2f %.2f c %.2f %.2f %.2f %.2f %.2f %.2f c "
+            b"%.2f %.2f %.2f %.2f %.2f %.2f c %.2f %.2f %.2f %.2f %.2f %.2f c h"
+            % (cx + r, cy, cx + r, cy + k, cx + k, cy + r, cx, cy + r, cx - k, cy + r, cx - r, cy + k, cx - r, cy,
+               cx - r, cy - k, cx - k, cy - r, cx, cy - r, cx + k, cy - r, cx + r, cy - k, cx + r, cy))
+
+
+def _icon(kind, x, y, s):
+    """A status shape of size s with its lower left corner at x, y: circle with a tick (passed), triangle with !
+    (needs work), octagon with x (problem), dashed square with ? (open), circle with i (note)."""
+    c, u = x + s / 2, s / 24.0
+    if kind == "pass":
+        return (_fill(GREEN) + b" " + _circle(c, y + s / 2, 10 * u) + b" f 1 1 1 RG %.2f w 1 J 1 j "
+                b"%.2f %.2f m %.2f %.2f l %.2f %.2f l S 0 G 0 g" % (2.4 * u, x + 7.5 * u, y + s - 12.3 * u,
+                                                                      x + 10.5 * u, y + s - 15.3 * u, x + 16.5 * u, y + s - 9 * u))
+    if kind == "work":
+        return (_fill(AMBER) + b" %.2f %.2f m %.2f %.2f l %.2f %.2f l h f 1 1 1 RG %.2f w 1 J %.2f %.2f m %.2f %.2f l S "
+                b"1 1 1 rg " % (c, y + s - 2.5 * u, x + 22.2 * u, y + s - 20.5 * u, x + 1.8 * u, y + s - 20.5 * u, 2.4 * u,
+                                c, y + s - 9 * u, c, y + s - 14.5 * u) + _circle(c, y + s - 17.4 * u, 1.4 * u) + b" f 0 G 0 g")
+    if kind == "bad":
+        pts = [(8, 2), (16, 2), (22, 8), (22, 16), (16, 22), (8, 22), (2, 16), (2, 8)]
+        path = b" ".join(b"%.2f %.2f %s" % (x + px * u, y + s - py * u, b"m" if n == 0 else b"l")
+                         for n, (px, py) in enumerate(pts))
+        return (_fill(RED) + b" " + path + b" h f 1 1 1 RG %.2f w 1 J %.2f %.2f m %.2f %.2f l %.2f %.2f m %.2f %.2f l S 0 G 0 g"
+                % (2.4 * u, x + 8.5 * u, y + s - 8.5 * u, x + 15.5 * u, y + s - 15.5 * u, x + 15.5 * u, y + s - 8.5 * u,
+                   x + 8.5 * u, y + s - 15.5 * u))
+    if kind == "open":
+        return (b"1 1 1 rg " + _stroke(MUTED) + b" %.2f w [%.2f %.2f] 0 d " % (1.8 * u, 3.2 * u, 2.4 * u)
+                + _round_rect(x + 2.5 * u, y + 2.5 * u, 19 * u, 19 * u, 3 * u) + b" B [] 0 d " + _fill(MUTED)
+                + b" " + _circle(c, y + s - 17.3 * u, 1.3 * u) + b" f " + _stroke(MUTED)
+                + b" %.2f w 1 J %.2f %.2f m %.2f %.2f %.2f %.2f %.2f %.2f c %.2f %.2f %.2f %.2f %.2f %.2f c S 0 G 0 g"
+                % (2 * u, x + 9.4 * u, y + s - 9.2 * u, x + 9.4 * u, y + s - 6 * u, x + 14.8 * u, y + s - 6 * u,
+                   x + 14.8 * u, y + s - 9.4 * u, x + 14.8 * u, y + s - 11.6 * u, c, y + s - 11.6 * u, c, y + s - 14.2 * u))
+    if kind == "info":
+        return (b"1 1 1 rg " + _stroke(BLUE) + b" %.2f w " % (2 * u) + _circle(c, y + s / 2, 9 * u) + b" B "
+                + b"%.2f w 1 J %.2f %.2f m %.2f %.2f l S " % (2.4 * u, c, y + s - 10.5 * u, c, y + s - 16.5 * u)
+                + _fill(BLUE) + b" " + _circle(c, y + s - 7.4 * u, 1.4 * u) + b" f 0 G 0 g")
+    return b""
+
+
+def _checkbox(x, y, s):
+    return _stroke(INK) + b" 0.9 w %.2f %.2f %.2f %.2f re S 0 G" % (x, y, s, s)
+
+
+def _pattern(kind, x, y, w, h):
+    """A bar segment: a colour plus its own pattern (stripes, dots, vertical lines), clipped to the segment."""
+    if w <= 0:
+        return b""
+    base = {"pass": GREEN, "work": AMBER, "info": BLUE, "na": "#e5e7eb", "open": "#ffffff"}[kind]
+    ops = [b"q " + _fill(base) + b" %.2f %.2f %.2f %.2f re f" % (x, y, w, h),
+           b"%.2f %.2f %.2f %.2f re W n" % (x, y, w, h)]
+    if kind == "work":
+        ops.append(b"1 1 1 RG 0.9 w " + b" ".join(b"%.2f %.2f m %.2f %.2f l" % (x + i, y, x + i + h, y + h)
+                                                    for i in range(-int(h), int(w) + 1, 4)) + b" S")
+    elif kind == "info":
+        ops.append(b"1 1 1 rg " + b" ".join(b"%.2f %.2f %.2f %.2f re" % (x + i + 1.5, y + j + 1.5, 1.1, 1.1)
+                                             for i in range(0, int(w) + 1, 4) for j in range(0, int(h), 4)) + b" f")
+    elif kind == "open":
+        ops.append(_stroke("#9ca3af") + b" 0.8 w " + b" ".join(b"%.2f %.2f m %.2f %.2f l" % (x + i, y, x + i, y + h)
+                                                              for i in range(1, int(w) + 1, 4)) + b" S")
+    ops.append(b"Q")
+    return b" ".join(ops)
+
+
 class _PdfLayout:
     def __init__(self):
-        self.pages, self.ops, self.y = [], None, 0.0
+        self.pages, self.ops, self.y, self.annots = [], None, 0.0, []
         self.new_page()
 
     def new_page(self):
         self.ops = []
         self.pages.append(self.ops)
+        self.annots.append([])
         self.y = PAGE_H - MARGIN
 
     def ensure(self, h):
         if self.y - h < MARGIN + 18:
             self.new_page()
 
-    def text(self, x, y, s, size, bold=False):
-        self.ops.append(b"BT /" + (b"F2" if bold else b"F1") + b" %.1f Tf %.2f %.2f Td (" % (size, x, y)
-                        + pdf_escape(s) + b") Tj ET")
+    def text(self, x, y, s, size, bold=False, colour=None):
+        self.ops.append((_fill(colour) + b" " if colour else b"") + b"BT /" + (b"F2" if bold else b"F1")
+                        + b" %.1f Tf %.2f %.2f Td (" % (size, x, y) + pdf_escape(s) + b") Tj ET" + (b" 0 g" if colour else b""))
 
-    def lines(self, text, size, bold=False, indent=0.0, gap=4.0, lead=None):
+    def lines(self, text, size, bold=False, indent=0.0, gap=4.0, lead=None, colour=None, width=None):
         lead = lead or size * 1.3
-        for line in wrap(text, size, BODY - indent, bold):
+        for line in wrap(text, size, (width or BODY) - indent, bold):
             self.ensure(lead)
             self.y -= lead
-            self.text(MARGIN + indent, self.y + 2, line, size, bold)
+            self.text(MARGIN + indent, self.y + 2, line, size, bold, colour)
         self.y -= gap
+
+    def link(self, x, y, w, h, url):
+        self.annots[-1].append((x, y, w, h, url))
 
     def table(self, headers, rows, widths, size=7.2):
         lead, pad = size * 1.25, 3.0
@@ -499,15 +953,15 @@ class _PdfLayout:
             h = max(len(x) for x in ls) * lead + 2 * pad
             top = self.y
             if fill:
-                self.ops.append(b"0.92 g %.2f %.2f %.2f %.2f re f 0 g" % (MARGIN, top - h, BODY, h))
+                self.ops.append(b"0.95 g %.2f %.2f %.2f %.2f re f 0 g" % (MARGIN, top - h, BODY, h))
             x = MARGIN
             for col_lines, w in zip(ls, cols):
                 yy = top - pad
                 for line in col_lines:
                     yy -= lead
                     self.text(x + pad, yy + 2, line, size, bold)
-                self.ops.append(b"0.6 G 0.4 w %.2f %.2f %.2f %.2f re S 0 G" % (x, top - h, w, h))
                 x += w
+            self.ops.append(b"0.8 G 0.4 w %.2f %.2f m %.2f %.2f l S 0 G" % (MARGIN, top - h, MARGIN + BODY, top - h))
             self.y = top - h
 
         head_h = max(len(x) for x in cell_lines(headers, True)) * lead + 2 * pad
@@ -522,15 +976,184 @@ class _PdfLayout:
         self.y -= 8
 
 
+def _pdf_reader(L, kind, data):
+    """Draw one block of the reader's part with vector shapes (no images, no fonts beyond Helvetica)."""
+    if kind == "meta":
+        L.lines(data, 8.5, bold=True, colour=MUTED, gap=2)
+    elif kind == "chips":
+        x, size, h = MARGIN, 7.5, 13.0
+        L.ensure(h + 14)
+        L.y -= h + 2
+        for chip in data:
+            w = text_width(pdf_latin1(chip), size) + 14
+            if x + w > MARGIN + BODY:
+                x = MARGIN
+                L.y -= h + 4
+            L.ops.append(b"1 1 1 rg " + _stroke("#d1d5db") + b" 0.6 w " + _round_rect(x, L.y, w, h, h / 2) + b" B 0 G 0 g")
+            L.text(x + 7, L.y + 3.8, chip, size)
+            x += w + 5
+        L.y -= 10
+        L.ops.append(_fill(SAFFRON) + b" " + _round_rect(MARGIN, L.y - 3.5, BODY, 3.5, 1.7) + b" f 0 g")
+        L.y -= 12
+    elif kind == "hero":
+        h = data
+        L.ensure(150)
+        top = L.y
+        for n, (big, line1, line2, style) in enumerate((
+                (str(h["fix"]), ("thing" if h["fix"] == 1 else "things") + " to fix",
+                 f"{_n(h['problems'], 'problem', 'problems')} · {h['improve']} to improve", "k1"),
+                (str(h["open"]), f"of {h['total']} checks", "still open", "k2"))):
+            x = MARGIN + n * 128
+            if style == "k1":
+                L.ops.append(_fill("#fff7ed") + b" " + _stroke(AMBER) + b" 1.5 w " + _round_rect(x, top - 82, 118, 78, 8) + b" B 0 G 0 g")
+                colour = AMBER
+            else:
+                L.ops.append(_fill("#f9fafb") + b" " + _stroke(MUTED) + b" 1.5 w [3 2] 0 d " + _round_rect(x, top - 82, 118, 78, 8)
+                             + b" B [] 0 d 0 G 0 g")
+                colour = INK
+            L.text(x + 10, top - 40, big, 30, True, colour)
+            L.text(x + 10, top - 56, line1, 9, True, colour)
+            L.text(x + 10, top - 68, line2, 7.5, False, colour)
+        x0, width = MARGIN + 262, BODY - 262
+        L.y = top
+        for line in wrap(h["headline"], 10.5, width, True):
+            L.y -= 13
+            L.text(x0, L.y + 2, line, 10.5, True)
+        for line in wrap(h["sub"], 8, width):
+            L.y -= 10.5
+            L.text(x0, L.y + 2, line, 8, False, MUTED)
+        L.y -= 16
+        total = max(1, sum(n for _k, _l, n in h["segments"]))
+        x = x0
+        for k, _lab, n in h["segments"]:
+            w = width * n / total
+            L.ops.append(_pattern(k, x, L.y, w, 11))
+            x += w
+        L.ops.append(_stroke("#9ca3af") + b" 0.6 w %.2f %.2f %.2f %.2f re S 0 G" % (x0, L.y, width, 11))
+        L.y -= 6
+        x, row_y = x0, L.y - 9
+        for k, lab, n in h["segments"]:
+            item = f"{lab} {n}"
+            w = text_width(pdf_latin1(item), 7.5) + 18
+            if x + w > MARGIN + BODY:
+                x, row_y = x0, row_y - 11
+            L.ops.append(_pattern(k, x, row_y - 1, 8, 8) + b" " + _stroke(INK) + b" 0.5 w %.2f %.2f 8 8 re S 0 G" % (x, row_y - 1))
+            L.text(x + 11, row_y, item, 7.5)
+            x += w
+        L.y = row_y - 6
+        for line in wrap(NO_SCORE, 7, width) + wrap(h["cited"], 7, width):
+            L.y -= 9
+            L.text(x0, L.y + 2, line, 7, False, MUTED)
+        L.y = min(L.y, top - 90) - 6
+    elif kind == "jobs":
+        for n, j in enumerate(data, 1):
+            why = wrap(j["why"], 8.5, BODY - 40)
+            h = 30 + len(why) * 11 + 34
+            L.ensure(h + 8)
+            top = L.y
+            L.ops.append(b"1 1 1 rg " + _stroke("#e5e7eb") + b" 0.8 w " + _round_rect(MARGIN, top - h, BODY, h, 8) + b" B 0 G 0 g")
+            L.ops.append(_fill(RED if j["state"] == "bad" else AMBER) + b" %.2f %.2f 4 %.2f re f 0 g" % (MARGIN, top - h, h))
+            L.ops.append(_icon(j["state"], MARGIN + 14, top - 22, 13))
+            L.text(MARGIN + 32, top - 19, f"{n}. {j['title']}", 11, True)
+            yy = top - 26
+            for line in why:
+                yy -= 11
+                L.text(MARGIN + 14, yy, line, 8.5, False, "#374151")
+            yy -= 14
+            L.text(MARGIN + 14, yy, f"Who: {j['who']}" + (f"   Effort: {j['effort']}" if j["effort"] else ""), 8, True)
+            yy -= 14
+            L.ops.append(_checkbox(MARGIN + 14, yy - 1, 7))
+            L.text(MARGIN + 26, yy, f"Done when: {j['done_when']}"[:150], 8)
+            L.y = top - h - 8
+    elif kind == "areas":
+        cols, gap = 3, 6.0
+        w = (BODY - gap * (cols - 1)) / cols
+        for i in range(0, len(data), cols):
+            h = 32.0 + 8.4 * max(len(wrap(a["line"], 6.8, w - 12)) for a in data[i:i + cols])
+            L.ensure(h + gap)
+            top = L.y
+            for c, a in enumerate(data[i:i + cols]):
+                x = MARGIN + c * (w + gap)
+                L.ops.append(b"1 1 1 rg " + _stroke("#e5e7eb") + b" 0.8 w " + _round_rect(x, top - h, w, h, 6) + b" B 0 G 0 g")
+                L.text(x + 7, top - 12, a["name"], 8.2, True)
+                L.ops.append(_icon(a["state"], x + 7, top - 25, 9))
+                colour = {"bad": RED, "work": AMBER, "pass": GREEN, "open": MUTED}[a["state"]]
+                L.text(x + 19, top - 23, STATE_LABEL[a["state"]], 7.6, True, colour)
+                for k, line in enumerate(wrap(a["line"], 6.8, w - 12)):
+                    L.text(x + 7, top - 34 - 8.4 * k, line, 6.8, False, MUTED)
+            L.y = top - h - gap
+    elif kind == "checks":
+        for j in data:
+            why = wrap(j["why"], 8.5, BODY - 18)
+            src = f"Who: {j['who']}" + (f" · Effort: {j['effort']}" if j["effort"] else "") + (
+                f" · Official guidance: {j['guidance']}" if j["guidance"] else "")
+            srcl = wrap(src, 7.2, BODY - 18)
+            h = 14 + len(why) * 11 + (12 if j["top"] else 0) + len(srcl) * 9 + 8
+            L.ensure(h)
+            top = L.y
+            L.ops.append(b"0.92 G 0.5 w %.2f %.2f m %.2f %.2f l S 0 G" % (MARGIN, top, MARGIN + BODY, top))
+            L.ops.append(_checkbox(MARGIN, top - 12, 8))
+            L.text(MARGIN + 16, top - 11, j["title"] + ("   [Top job]" if j["top"] else ""), 9.5, True)
+            yy = top - 14
+            for line in why:
+                yy -= 11
+                L.text(MARGIN + 16, yy, line, 8.5, False, "#374151")
+            if j["top"]:
+                yy -= 12
+                L.text(MARGIN + 16, yy, ("Done when: " + j["done_when"])[:160], 8, True)
+            for line in srcl:
+                yy -= 9
+                L.text(MARGIN + 16, yy, line, 7.2, False, MUTED)
+            L.y = top - h
+    elif kind == "passed":
+        for p in data:
+            L.ensure(24)
+            top = L.y
+            L.ops.append(_icon("pass", MARGIN, top - 12, 10))
+            L.text(MARGIN + 16, top - 10, p["text"], 9, True)
+            if p["guidance"]:
+                L.text(MARGIN + 16, top - 20, "Official guidance: " + p["guidance"], 7.2, False, MUTED)
+            L.y = top - 26
+    elif kind == "closing":
+        m = qr_matrix()
+        cell, quiet = 2.2, 4
+        size = (len(m) + 2 * quiet) * cell
+        h = size + 16
+        L.ensure(h + 10)
+        top = L.y - 6
+        L.ops.append(b"1 1 1 rg " + _stroke("#d1d5db") + b" 0.8 w " + _round_rect(MARGIN, top - h, BODY, h, 10) + b" B 0 G 0 g")
+        qx, qy = MARGIN + 8, top - 8 - size
+        L.ops.append(_fill(INK) + b" " + b" ".join(
+            b"%.2f %.2f %.2f %.2f re" % (qx + (c + quiet) * cell, qy + size - (r + quiet + 1) * cell, cell, cell)
+            for r, row in enumerate(m) for c, v in enumerate(row) if v) + b" f 0 g")
+        x = qx + size + 14
+        L.text(x, top - 18, "ABOUT THIS REPORT", 7, True, MUTED)
+        L.text(x, top - 32, data["title"], 11, True)
+        L.text(x, top - 46, data["text"], 8.5)
+        yy = top - 62
+        for u in data["links"]:
+            label = u.split("//", 1)[1]
+            L.text(x, yy, label, 8.5, False, BLUE)
+            L.link(x, yy - 2, text_width(label, 8.5), 10, u)
+            yy -= 13
+        for line in wrap(data["credit"], 6.8, BODY - (x - MARGIN) - 10)[:4]:
+            yy -= 9
+            L.text(x, yy, line, 6.8, False, MUTED)
+        L.y = top - h - 8
+
+
 def _not_latin1(obj):
     """True if some text would lose characters in the PDF (outside Latin-1 after the punctuation mapping)."""
     if isinstance(obj, str):
         return any(ord(c) > 255 for ch in obj for c in _PUNCT.get(ch, ch))
+    if isinstance(obj, dict):
+        return any(_not_latin1(v) for v in obj.values())
     if isinstance(obj, (list, tuple)):
         return any(_not_latin1(x) for x in obj)
     return False
 
 
+FOOT_SIZE = 6.8
 PDF_LOSS_NOTE = ("Some characters in this report (for example non-Latin scripts) cannot be shown with the PDF's "
                  "standard fonts and appear as '?'. Use the HTML, DOCX or Markdown report for the full text.")
 
@@ -539,22 +1162,23 @@ def render_pdf(model):
     L = _PdfLayout()
     blocks = list(outline(model))
     if _not_latin1(blocks):   # never lose text silently: say so on the first page
-        blocks.insert(1, ("note", PDF_LOSS_NOTE))
+        blocks.insert(3, ("note", PDF_LOSS_NOTE))
     for b in blocks:
         kind = b[0]
         if kind == "title":
-            L.lines(b[1], 18, bold=True, gap=8)
+            L.lines(b[1], 22, bold=True, gap=4)
         elif kind == "h2":
-            L.ensure(60)
-            L.y -= 6
-            L.lines(b[1], 13, bold=True, gap=4)
+            L.ensure(70)
+            L.y -= 10
+            L.lines(b[1], 14, bold=True, gap=6)
         elif kind == "h3":
             L.ensure(40)
+            L.y -= 4
             L.lines(b[1], 10.5, bold=True, gap=3)
         elif kind == "p":
             L.lines(b[1], 9)
         elif kind == "note":
-            L.lines(b[1], 8.5, indent=8)
+            L.lines(b[1], 8, colour=MUTED)
         elif kind == "list":
             for n, item in enumerate(b[1], 1):
                 L.lines(f"{n}. {item}", 9, indent=6)
@@ -563,34 +1187,42 @@ def render_pdf(model):
             L.ensure(30)
             L.lines(caption, 8.5, bold=True, gap=2)
             L.table(headers, rows, widths)
+        else:
+            _pdf_reader(L, kind, b[1])
     run_id = model["manifest"]["run_id"]
     n_pages = len(L.pages)
     brand = f"Made with {CREDIT[:-1]} v{model['manifest']['tool_version']}  |  "
-    links, x = [], MARGIN + text_width(brand, 7.5)
+    links, x = [], MARGIN + text_width(brand, FOOT_SIZE)
     for u in BRAND_LINKS:
         label = u.split("//", 1)[1]
-        links.append((x, text_width(label, 7.5), u))
-        x += text_width(label + "  |  ", 7.5)
+        links.append((x, text_width(label, FOOT_SIZE), u))
+        x += text_width(label + "  |  ", FOOT_SIZE)
     brand += "  |  ".join(u.split("//", 1)[1] for u in BRAND_LINKS)
     y_brand = MARGIN - 12
     for i, ops in enumerate(L.pages, 1):
-        ops.append(b"BT /F1 7.5 Tf %.2f %.2f Td (" % (MARGIN, y_brand) + pdf_escape(brand) + b") Tj ET")
-        ops.append(b"BT /F1 7.5 Tf %.2f %.2f Td (" % (MARGIN, y_brand - 10)
-                   + pdf_escape(f"Run {run_id}   Page {i} of {n_pages}") + b") Tj ET")
+        ops.append(_fill(MUTED) + b" BT /F1 %.1f Tf %.2f %.2f Td (" % (FOOT_SIZE, MARGIN, y_brand) + pdf_escape(brand) + b") Tj ET")
+        ops.append(b"BT /F1 %.1f Tf %.2f %.2f Td (" % (FOOT_SIZE, MARGIN, y_brand - 10)
+                   + pdf_escape(f"Run {run_id}   Page {i} of {n_pages}") + b") Tj ET 0 g")
 
     objs = {}
     objs[3] = b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"
     objs[4] = b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"
     objs[5] = (b"<< /Title (" + pdf_escape(f"{REPORT_TITLE} - run {run_id}") + b") /Producer ("
                + pdf_escape(f"{em.TOOL_NAME} report_render.py") + b") >>")
-    kids, nxt, annot_ids = [], 6, []
-    for lx, lw, u in links:   # clickable footer links, shared by every page
+    kids, nxt, footer_ids = [], 6, []
+
+    def annot(lx, ly, lw, lh, u):
+        nonlocal nxt
         objs[nxt] = (b"<< /Type /Annot /Subtype /Link /Border [0 0 0] /Rect [%.2f %.2f %.2f %.2f] "
-                     % (lx, y_brand - 2, lx + lw, y_brand + 8) + b"/A << /S /URI /URI (" + pdf_escape(u) + b") >> >>")
-        annot_ids.append(nxt)
+                     % (lx, ly, lx + lw, ly + lh) + b"/A << /S /URI /URI (" + pdf_escape(u) + b") >> >>")
         nxt += 1
-    annots = b"/Annots [" + b" ".join(b"%d 0 R" % a for a in annot_ids) + b"] "
-    for ops in L.pages:
+        return nxt - 1
+
+    for lx, lw, u in links:   # clickable footer links, shared by every page
+        footer_ids.append(annot(lx, y_brand - 2, lw, 9, u))
+    for ops, page_links in zip(L.pages, L.annots):
+        ids = footer_ids + [annot(*a) for a in page_links]
+        annots = b"/Annots [" + b" ".join(b"%d 0 R" % a for a in ids) + b"] "
         stream = b"\n".join(ops)
         page_id, content_id = nxt, nxt + 1
         nxt += 2
@@ -616,13 +1248,34 @@ def render_pdf(model):
     return out.getvalue()
 
 
-# ---------------------------------------------------------------- DOCX (zipfile + WordprocessingML)
+def qr_png(scale=4, quiet=4):
+    """The QR code as a small greyscale PNG (standard library only: zlib and struct)."""
+    m = qr_matrix()
+    n = (len(m) + 2 * quiet) * scale
+    rows = []
+    for y in range(n):
+        r = y // scale - quiet
+        line = bytearray(b"\x00")                      # filter type 0 for each scan line
+        for x in range(n):
+            c = x // scale - quiet
+            line.append(0 if 0 <= r < len(m) and 0 <= c < len(m) and m[r][c] else 255)
+        rows.append(bytes(line))
+
+    def chunk(kind, data):
+        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", n, n, 8, 0, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(b"".join(rows), 9)) + chunk(b"IEND", b""))
+
+
 W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+R_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+WP_NS = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
 CONTENT_TYPES = (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
     '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
     '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
     '<Default Extension="xml" ContentType="application/xml"/>'
+    '<Default Extension="png" ContentType="image/png"/>'
     '<Override PartName="/word/document.xml" '
     'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
     '<Override PartName="/word/styles.xml" '
@@ -641,19 +1294,28 @@ DOC_RELS = (
     '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" '
     'Target="styles.xml"/>'
     '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" '
-    'Target="footer1.xml"/></Relationships>')
-R_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    'Target="footer1.xml"/>'
+    '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" '
+    'Target="media/qr.png"/>'
+    + "".join(f'<Relationship Id="rDoc{n}" Type="{R_NS}/hyperlink" Target="{u}" TargetMode="External"/>'
+              for n, u in enumerate(BRAND_LINKS, 1)) + '</Relationships>')
 FOOTER_RELS = (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
     '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
     + "".join(f'<Relationship Id="rLink{n}" Type="{R_NS}/hyperlink" Target="{u}" TargetMode="External"/>'
               for n, u in enumerate(BRAND_LINKS, 1)) + '</Relationships>')
+DOCX_SYMBOL = {"pass": "\u2713", "work": "\u25b2", "bad": "\u2716", "open": "?", "info": "i"}
+DOCX_COLOUR = {"pass": GREEN, "work": AMBER, "bad": RED, "open": MUTED, "info": BLUE}
+# Word's own shading patterns, so the bar also reads in black and white: solid, stripes, dots, plain, lines.
+DOCX_SHADE = {"pass": ("clear", "auto", GREEN), "work": ("thinDiagStripe", "FFFFFF", AMBER),
+              "info": ("pct25", "FFFFFF", BLUE), "na": ("clear", "auto", "#e5e7eb"),
+              "open": ("thinVertStripe", "9CA3AF", "#ffffff")}
 
 
 def _docx_footer(model):
     """Footer on every page: the method name and version, then the two links (clickable)."""
     run = '<w:r><w:rPr><w:sz w:val="16"/></w:rPr><w:t xml:space="preserve">{}</w:t></w:r>'
-    link = ('<w:hyperlink r:id="rLink{n}"><w:r><w:rPr><w:color w:val="0B4F8A"/><w:u w:val="single"/>'
+    link = ('<w:hyperlink r:id="rLink{n}"><w:r><w:rPr><w:color w:val="1E40AF"/><w:u w:val="single"/>'
             '<w:sz w:val="16"/></w:rPr><w:t>{t}</w:t></w:r></w:hyperlink>')
     parts = [run.format(_x(f"Made with {CREDIT[:-1]} v{model['manifest']['tool_version']}  |  "))]
     for n, u in enumerate(BRAND_LINKS, 1):
@@ -674,20 +1336,20 @@ STYLES = (
     '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
     f'<w:styles xmlns:w="{W_NS}">'
     '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>'
-    '<w:sz w:val="20"/><w:lang w:val="en-GB"/></w:rPr></w:rPrDefault>'
+    '<w:color w:val="111827"/><w:sz w:val="20"/><w:lang w:val="en-GB"/></w:rPr></w:rPrDefault>'
     '<w:pPrDefault><w:pPr><w:spacing w:after="100"/></w:pPr></w:pPrDefault></w:docDefaults>'
     '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>'
-    + _style("Title", "Title", 40, True, extra='<w:pPr><w:spacing w:after="200"/></w:pPr>')
+    + _style("Title", "Title", 48, True, extra='<w:pPr><w:spacing w:after="120"/></w:pPr>')
     + _style("Heading1", "heading 1", 30, True, extra='<w:pPr><w:keepNext/><w:spacing w:before="360" w:after="120"/>'
              '<w:outlineLvl w:val="0"/></w:pPr>')
     + _style("Heading2", "heading 2", 24, True, extra='<w:pPr><w:keepNext/><w:spacing w:before="240" w:after="80"/>'
              '<w:outlineLvl w:val="1"/></w:pPr>')
-    + _style("Note", "Note", 18, extra='<w:pPr><w:ind w:left="240"/></w:pPr>')
+    + _style("Note", "Note", 18, extra='<w:pPr><w:spacing w:after="80"/></w:pPr><w:rPr><w:color w:val="4B5563"/></w:rPr>')
     + _style("TableText", "Table text", 16, extra='<w:pPr><w:spacing w:after="0"/></w:pPr>')
     + '<w:style w:type="table" w:styleId="ReportTable"><w:name w:val="Report table"/><w:tblPr><w:tblBorders>'
-    + "".join(f'<w:{s} w:val="single" w:sz="4" w:space="0" w:color="999999"/>'
+    + "".join(f'<w:{s} w:val="single" w:sz="4" w:space="0" w:color="D1D5DB"/>'
               for s in ("top", "left", "bottom", "right", "insideH", "insideV"))
-    + '</w:tblBorders><w:tblCellMar><w:left w:w="70" w:type="dxa"/><w:right w:w="70" w:type="dxa"/></w:tblCellMar>'
+    + '</w:tblBorders><w:tblCellMar><w:left w:w="80" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar>'
     '</w:tblPr></w:style></w:styles>')
 DOCX_BODY_TWIPS = 11906 - 2 * 1000
 _ZIP_TIME = (2026, 1, 1, 0, 0, 0)
@@ -697,10 +1359,41 @@ def _x(text):
     return html.escape(clean(text), quote=False)
 
 
+def _run(text, bold=False, size=None, colour=None):
+    rpr = ("<w:b/>" if bold else "") + (f'<w:color w:val="{colour.lstrip("#").upper()}"/>' if colour else "") \
+        + (f'<w:sz w:val="{size}"/>' if size else "")
+    return f'<w:r>{"<w:rPr>" + rpr + "</w:rPr>" if rpr else ""}<w:t xml:space="preserve">{_x(text)}</w:t></w:r>'
+
+
+def _p(runs, style=None, after=None, keep=False):
+    ppr = (f'<w:pStyle w:val="{style}"/>' if style else "") + ("<w:keepNext/>" if keep else "") \
+        + (f'<w:spacing w:after="{after}"/>' if after is not None else "")
+    return f'<w:p>{"<w:pPr>" + ppr + "</w:pPr>" if ppr else ""}{"".join(runs)}</w:p>'
+
+
 def _para(text, style=None, bold=False):
-    ppr = f'<w:pPr><w:pStyle w:val="{style}"/></w:pPr>' if style else ""
-    rpr = "<w:rPr><w:b/></w:rPr>" if bold else ""
-    return f'<w:p>{ppr}<w:r>{rpr}<w:t xml:space="preserve">{_x(text)}</w:t></w:r></w:p>'
+    return _p([_run(text, bold)], style)
+
+
+def _cell(paras, width, fill=None, left=None, shade=None):
+    tcpr = f'<w:tcW w:w="{width}" w:type="dxa"/>'
+    if left:
+        tcpr += f'<w:tcBorders><w:left w:val="single" w:sz="36" w:space="0" w:color="{left.lstrip("#").upper()}"/></w:tcBorders>'
+    if shade:
+        val, colour, f = shade
+        tcpr += f'<w:shd w:val="{val}" w:color="{colour}" w:fill="{f.lstrip("#").upper()}"/>'
+    elif fill:
+        tcpr += f'<w:shd w:val="clear" w:color="auto" w:fill="{fill.lstrip("#").upper()}"/>'
+    return f'<w:tc><w:tcPr>{tcpr}</w:tcPr>{"".join(paras) or "<w:p/>"}</w:tc>'
+
+
+def _grid(rows, widths, style="ReportTable", height=None):
+    """A table from rows of ready-made cells."""
+    trpr = "<w:trPr><w:cantSplit/>" + (f'<w:trHeight w:val="{height}" w:hRule="exact"/>' if height else "") + "</w:trPr>"
+    look = f'<w:tblStyle w:val="{style}"/>' if style else ""
+    return (f'<w:tbl><w:tblPr>{look}<w:tblW w:w="5000" w:type="pct"/><w:tblLayout w:type="fixed"/>'
+            '</w:tblPr><w:tblGrid>' + "".join(f'<w:gridCol w:w="{w}"/>' for w in widths) + "</w:tblGrid>"
+            + "".join(f"<w:tr>{trpr}{''.join(r)}</w:tr>" for r in rows) + "</w:tbl>")
 
 
 def _docx_table(headers, rows, widths):
@@ -711,7 +1404,7 @@ def _docx_table(headers, rows, widths):
 
     def row(cells, header):
         trpr = "<w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>" if header else "<w:trPr><w:cantSplit/></w:trPr>"
-        shade = '<w:shd w:val="clear" w:color="auto" w:fill="EEF1F4"/>' if header else ""
+        shade = '<w:shd w:val="clear" w:color="auto" w:fill="F3F4F6"/>' if header else ""
         return ("<w:tr>" + trpr + "".join(
             f'<w:tc><w:tcPr><w:tcW w:w="{w}" w:type="dxa"/>{shade}</w:tcPr>'
             f'<w:p><w:pPr><w:pStyle w:val="TableText"/></w:pPr><w:r>{"<w:rPr><w:b/></w:rPr>" if header else ""}'
@@ -721,6 +1414,93 @@ def _docx_table(headers, rows, widths):
     out += [row(r, False) for r in rows]
     out.append("</w:tbl>")
     return "".join(out)
+
+
+def _docx_qr(size_emu=1188720):
+    return (f'<w:p><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="{size_emu}" '
+            f'cy="{size_emu}"/><wp:docPr id="1" name="QR code" descr="QR code for {_x(REPO_URL)}"/>'
+            '<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData '
+            'uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic '
+            'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" '
+            'name="qr.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId3"/><a:stretch>'
+            f'<a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{size_emu}" '
+            f'cy="{size_emu}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>'
+            '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>')
+
+
+def _docx_reader(kind, data):
+    W = DOCX_BODY_TWIPS
+    if kind == "meta":
+        return _p([_run(data, True, 18, MUTED)], after=40)
+    if kind == "chips":
+        return _p([_run("   \u00b7   ".join(data), size=17)], after=60) + \
+            _grid([[_cell([_p([], after=0)], W, fill=SAFFRON)]], [W], style=None, height=80)
+    if kind == "hero":
+        h = data
+        k1 = [_p([_run(str(h["fix"]), True, 56, AMBER)], after=0),
+              _p([_run(("thing" if h["fix"] == 1 else "things") + " to fix", True, 20, AMBER)], after=0),
+              _p([_run(f"{_n(h['problems'], 'problem', 'problems')} · {h['improve']} to improve", size=17, colour=AMBER)])]
+        k2 = [_p([_run(str(h["open"]), True, 56)], after=0), _p([_run(f"of {h['total']} checks still open", True, 20)])]
+        out = [_grid([[_cell(k1, W // 2, fill="#fff7ed", left=AMBER), _cell(k2, W - W // 2, fill="#f9fafb", left=MUTED)]],
+                     [W // 2, W - W // 2]),
+               _p([_run(h["headline"], True, 24)], after=40), _p([_run(h["sub"], size=19, colour=MUTED)])]
+        segs = [(k, n) for k, _l, n in h["segments"] if n]
+        total = max(1, sum(n for _k, n in segs))
+        widths = [max(20, int(W * n / total)) for _k, n in segs]
+        if segs:
+            out.append(_grid([[_cell([_p([], after=0)], w, shade=DOCX_SHADE[k]) for (k, _n2), w in zip(segs, widths)]],
+                             widths, height=300))
+        out.append(_p([_run(f"{lab} {n}    ", size=18) for _k, lab, n in h["segments"]]
+                      + [_run("(bar patterns: solid, stripes, dots, plain, lines)", size=16, colour=MUTED)]))
+        out += [_p([_run(NO_SCORE, size=17, colour=MUTED)], after=40), _p([_run(h["cited"], size=17, colour=MUTED)])]
+        return "".join(out)
+    if kind == "jobs":
+        rows = []
+        for n, j in enumerate(data, 1):
+            colour = DOCX_COLOUR[j["state"]]
+            rows.append([_cell([
+                _p([_run(DOCX_SYMBOL[j["state"]] + " ", True, 22, colour), _run(f"{n}. {j['title']}", True, 24)], after=40),
+                _p([_run(j["why"], size=19)], after=60),
+                _p([_run("Who: ", True, 18), _run(j["who"], size=18)]
+                   + ([_run("    Effort: ", True, 18), _run(j["effort"], size=18)] if j["effort"] else []), after=40),
+                _p([_run("\u2610 Done when: ", True, 18), _run(j["done_when"], size=18)])], W, left=colour)])
+        return _grid(rows, [W]) + _p([], after=0)
+    if kind == "areas":
+        w = W // 3
+        rows = []
+        for i in range(0, len(data), 3):
+            cells = [_cell([_p([_run(a["name"], True, 18)], after=20),
+                            _p([_run(DOCX_SYMBOL[a["state"]] + " " + STATE_LABEL[a["state"]], True, 17,
+                                     DOCX_COLOUR[a["state"]])], after=20),
+                            _p([_run(a["line"], size=15, colour=MUTED)], after=0)], w) for a in data[i:i + 3]]
+            cells += [_cell([_p([], after=0)], w) for _ in range(3 - len(cells))]
+            rows.append(cells)
+        return _grid(rows, [w, w, w])
+    if kind == "checks":
+        out = []
+        for j in data:
+            src = f"Who: {j['who']}" + (f" · Effort: {j['effort']}" if j["effort"] else "") + (
+                f" · Official guidance: {j['guidance']}" if j["guidance"] else "")
+            out.append(_p([_run("\u2610  " + j["title"], True, 21)] + ([_run("   Top job", True, 16, AMBER)] if j["top"] else []),
+                          after=20, keep=True))
+            out.append(_p([_run(j["why"], size=19)], after=20, keep=True))
+            if j["top"]:
+                out.append(_p([_run("Done when: " + j["done_when"], True, 18)], after=20, keep=True))
+            out.append(_p([_run(src, size=16, colour=MUTED)], after=140))
+        return "".join(out)
+    if kind == "passed":
+        return "".join(_p([_run(DOCX_SYMBOL["pass"] + "  ", True, 20, GREEN), _run(p["text"], True, 19)]
+                          + ([_run("   Official guidance: " + p["guidance"], size=16, colour=MUTED)] if p["guidance"] else []),
+                          after=80) for p in data)
+    if kind == "closing":
+        links = []
+        for n, u in enumerate(data["links"], 1):
+            links.append(_p([f'<w:hyperlink r:id="rDoc{n}"><w:r><w:rPr><w:color w:val="1E40AF"/><w:u w:val="single"/>'
+                             f'</w:rPr><w:t>{_x(u.split("//", 1)[1])}</w:t></w:r></w:hyperlink>'], after=20))
+        text = [_p([_run(data["title"], True, 26)], after=60), _p([_run(data["text"], size=19)], after=40)] + links \
+            + [_p([_run(data["credit"], size=15, colour=MUTED)])]
+        return _p([], after=200) + _grid([[_cell([_docx_qr()], 2200), _cell(text, W - 2200)]], [2200, W - 2200])
+    return ""
 
 
 def render_docx(model):
@@ -744,19 +1524,22 @@ def render_docx(model):
             body.append(_para(caption, bold=True))
             body.append(_docx_table(headers, rows, widths))
             body.append(_para(""))
+        else:
+            body.append(_docx_reader(kind, b[1]))
     sect = ('<w:sectPr><w:footerReference w:type="default" r:id="rId2"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1000" w:right="1000" w:bottom="1000" '
             'w:left="1000" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr>')
     doc = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
-           f'<w:document xmlns:w="{W_NS}" xmlns:r="{R_NS}"><w:body>' + "".join(body) + sect + "</w:body></w:document>")
+           f'<w:document xmlns:w="{W_NS}" xmlns:r="{R_NS}" xmlns:wp="{WP_NS}"><w:body>' + "".join(body) + sect
+           + "</w:body></w:document>")
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
         for name, data in (("[Content_Types].xml", CONTENT_TYPES), ("_rels/.rels", ROOT_RELS),
                            ("word/_rels/document.xml.rels", DOC_RELS), ("word/styles.xml", STYLES),
                            ("word/document.xml", doc), ("word/footer1.xml", _docx_footer(model)),
-                           ("word/_rels/footer1.xml.rels", FOOTER_RELS)):
+                           ("word/_rels/footer1.xml.rels", FOOTER_RELS), ("word/media/qr.png", qr_png())):
             info = zipfile.ZipInfo(name, date_time=_ZIP_TIME)
             info.compress_type = zipfile.ZIP_DEFLATED
-            z.writestr(info, data.encode("utf-8"))
+            z.writestr(info, data if isinstance(data, bytes) else data.encode("utf-8"))
     return buf.getvalue()
 
 
@@ -771,6 +1554,47 @@ def _md_text(text):
     for ch in "<>[]`*_":
         t = t.replace(ch, "\\" + ch)
     return t
+
+
+MD_SYMBOL = {"pass": "\u2713", "work": "\u25b2", "bad": "\u2716", "open": "?"}
+
+
+def _md_reader(kind, data):
+    t = _md_text
+    if kind == "meta":
+        return t(data)
+    if kind == "chips":
+        return " · ".join(t(c) for c in data)
+    if kind == "hero":
+        h = data
+        return "\n\n".join([
+            f"**{h['fix']} {'thing' if h['fix'] == 1 else 'things'} to fix** ({_n(h['problems'], 'problem', 'problems')} · "
+            f"{h['improve']} to improve) · **{h['open']} of {h['total']} checks still open**",
+            f"**{t(h['headline'])}** {t(h['sub'])}",
+            "| " + " | ".join(t(lab) for _k, lab, _n2 in h["segments"]) + " |\n|" + "---|" * len(h["segments"])
+            + "\n| " + " | ".join(str(n) for _k, _l, n in h["segments"]) + " |",
+            "> " + t(NO_SCORE) + " " + t(h["cited"])])
+    if kind == "jobs":
+        return "\n\n".join(
+            f"### {n}. {t(j['title'])}\n\n{t(j['why'])}\n\n- **Who:** {t(j['who'])}"
+            + (f" · **Effort:** {t(j['effort'])}" if j["effort"] else "") + f"\n- [ ] **Done when:** {t(j['done_when'])}"
+            for n, j in enumerate(data, 1))
+    if kind == "areas":
+        return "| Area | Status | Counts |\n|---|---|---|\n" + "\n".join(
+            f"| {_md_cell(a['name'])} | {MD_SYMBOL[a['state']]} {STATE_LABEL[a['state']]} | {_md_cell(a['line'])} |" for a in data)
+    if kind == "checks":
+        return "\n".join(
+            f"- [ ] **{t(j['title'])}**" + (" (top job)" if j["top"] else "") + f": {t(j['why'])}"
+            + (f" Done when: {t(j['done_when'])}" if j["top"] else "")
+            + f" *Who: {t(j['who'])}" + (f" · Effort: {t(j['effort'])}" if j["effort"] else "")
+            + (f" · Official guidance: {t(j['guidance'])}" if j["guidance"] else "") + "*" for j in data)
+    if kind == "passed":
+        return "\n".join(f"- {MD_SYMBOL['pass']} {t(p['text'])}" + (f" *Official guidance: {t(p['guidance'])}*" if p["guidance"] else "")
+                         for p in data)
+    if kind == "closing":
+        return (f"## {t(data['title'])}\n\n{t(data['text'])} "
+                + " · ".join(f"[{u.split('//', 1)[1]}]({u})" for u in data["links"]) + f"\n\n> {t(data['credit'])}")
+    return ""
 
 
 def render_markdown(model):
@@ -795,6 +1619,8 @@ def render_markdown(model):
             out.append("\n".join(["| " + " | ".join(_md_cell(h) for h in headers) + " |",
                                   "|" + "---|" * len(headers)]
                                  + ["| " + " | ".join(_md_cell(c) for c in r) + " |" for r in rows]))
+        else:
+            out.append(_md_reader(kind, b[1]))
     out.append("---")
     out.append(f"Made with **{CREDIT[:-1]}** v{_md_text(model['manifest']['tool_version'])} | "
                + " | ".join(f"[{u.split('//', 1)[1]}]({u})" for u in BRAND_LINKS))
