@@ -4,6 +4,17 @@
 
 A fuller record (document control and version history) ships inside the skill zips as [records/CHANGELOG.md](shared/records/CHANGELOG.md).
 
+## 1.1.0 (17 December 2026)
+
+A simpler report.
+
+- **New report layout:** every report file (web page, PDF, Word, Markdown) now opens with real counts and no score, then the top three jobs, 17 areas and one checklist: things to fix, still open, notes and passed. Details for a web developer follow.
+- **Plain words:** each of the 411 factors now has a plain question and a plain fix, and most also say who usually does the work.
+- **Open checks are explained:** the report says why a check is still open and how to close it.
+- **Chat reply:** the short reply in the chat now gives the same counts and the top three jobs.
+- **Project link:** the web page, PDF and Word reports end with a QR code for the project page.
+- **For developers:** the report model is now version 1.1, and `findings.json` accepts five optional fields for plain words: `plain_why`, `done_when`, `effort`, `who` and `job`.
+
 ## 1.0.1 (11 December 2026)
 
 Fixes after an independent review.

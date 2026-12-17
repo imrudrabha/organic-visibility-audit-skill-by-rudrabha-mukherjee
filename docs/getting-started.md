@@ -20,7 +20,7 @@
    - checks the official guidance live, with dates;
    - reviews the content;
    - counts the factors that have a status, lists those still unassessed, and reports separately how many cite dated evidence;
-   - replies with a short plain report: "Start here" and "What to do first", then the short credit line;
+   - replies with a short plain report: how many checks are done, the real counts and the top three jobs, then the short credit line;
    - offers the full report as a file (PDF, Word, Markdown or web page) and makes it only if you say yes.
 4. For a YouTube channel, ask: *"Give me the YouTube owner checklist for my channel @handle"* (section 5).
 

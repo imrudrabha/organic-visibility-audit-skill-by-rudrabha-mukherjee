@@ -7,10 +7,10 @@
 | Title | Organic Visibility Audit Skill by Rudrabha Mukherjee |
 | Purpose | End-to-end, evidence-based organic visibility audit (SEO, AEO, GEO) of any website from a catalogue of 411 factors and 41 field checks, for AI assistants that read Agent Skills |
 | Document ID | organic-visibility-audit-skill-by-rudrabha-mukherjee |
-| Current version | 1.0.1 |
-| Status | v1.0.1 (11 December 2026): fixes after an independent review. See the changelog below |
+| Current version | 1.1.0 |
+| Status | v1.1.0 (17 December 2026): a simpler report in plain words. See the changelog below |
 | Created | 11 December 2026 |
-| Last updated | 11 December 2026 |
+| Last updated | 17 December 2026 |
 | Conceived, designed and owned by | Rudrabha Mukherjee |
 | Copyright | Copyright 2026 Rudrabha Mukherjee. Code Apache-2.0; documents and catalogues CC BY 4.0. See policies/NOTICE.md |
 | Source catalogue | RM-SEO-001 v1.0.0, 11 December 2026 |
@@ -21,10 +21,22 @@
 
 | Version | Date | Summary |
 |---|---|---|
+| 1.1.0 | 17 Dec 2026 | A simpler report: real counts, top three jobs, 17 areas and one checklist; plain words for all 411 factors; QR code for the project page |
 | 1.0.1 | 11 Dec 2026 | Fixes after an independent review: more careful verdicts when a site blocks or rate-limits the scan, stops on every 429 or 503, every robots tag read, IPv6 address hosts, updated install notes |
 | 1.0.0 | 11 Dec 2026 | First release: website audit (411 factors, 41 field checks), YouTube owner checklist (66 factors), scripts, source register, notice, privacy and records |
 
 ## Changelog
+
+### 1.1.0 (17 December 2026)
+
+A simpler report.
+
+- **New report layout:** every report file (web page, PDF, Word, Markdown) now opens with real counts and no score, then the top three jobs, 17 areas and one checklist: things to fix, still open, notes and passed. Details for a web developer follow.
+- **Plain words:** each of the 411 factors now has a plain question and a plain fix, and most also say who usually does the work.
+- **Open checks are explained:** the report says why a check is still open and how to close it.
+- **Chat reply:** the short reply in the chat now gives the same counts and the top three jobs.
+- **Project link:** the web page, PDF and Word reports end with a QR code for the project page.
+- **For developers:** the report model is now version 1.1, and `findings.json` accepts five optional fields for plain words: `plain_why`, `done_when`, `effort`, `who` and `job`.
 
 ### 1.0.1 (11 December 2026)
 
