@@ -22,7 +22,7 @@ Version 1.1.0 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How
 
    On a phone, upload the Gemini file at gemini.google.com in your web browser: the Gemini mobile app cannot upload skill files yet.
 
-   Other apps and the other files: [all steps](docs/install.md).
+   Other apps and the other files: [full install steps](docs/install.md).
 
    **Way 2: let your AI coding tool install it** (for example Claude Code, Codex, Antigravity or Grok Build). Paste this line into it:
 
@@ -50,7 +50,7 @@ Audit only sites you own or are allowed to audit. Search engines decide rankings
 | Local SEO | Business listing, name, address and phone, categories and hours, reviews, local ranking | 7, included above |
 | Image SEO | File names, alt text, captions, formats, image sitemaps, image metadata | 12, included above |
 | Video SEO | Watch pages, thumbnails, video sitemaps, captions, key moments | 18, included above |
-| YouTube owner checklist | Search, recommendations, Shorts, metadata, chapters, captions, channel setup, policies | 66, checked by the channel owner in YouTube Studio and on YouTube, each with a link to YouTube's official help page ([checklist guide](shared/references/platforms/youtube.md)) |
+| YouTube owner checklist | Search, recommendations, Shorts, metadata, chapters, captions, channel setup, policies | 66, checked by the channel owner in YouTube Studio and on YouTube, each with a link to YouTube's official help page ([YouTube owner checklist guide](shared/references/platforms/youtube.md)) |
 
 The factors come only from official documentation of search engines, AI platforms, standards bodies and the owners of web formats: 339 source records, 311 official pages and 28 standards ([`sources.csv`](shared/references/sources.csv)). Other social platforms and app stores are not yet covered.
 
@@ -116,4 +116,4 @@ Copyright 2026 Rudrabha Mukherjee. Code: [Apache-2.0](LICENSE). Documents and ca
 
 Security: [SECURITY.md](SECURITY.md). Privacy: [PRIVACY.md](shared/policies/PRIVACY.md).
 
-Conceived, designed and owned by Rudrabha Mukherjee.
+Conceived, designed and owned by [Rudrabha Mukherjee](https://rudrabha.com/).
