@@ -50,7 +50,7 @@ except ImportError:                           # pragma: no cover - the module sh
     def _scrub(obj):
         return obj
 # One status precedence rule, shared with coverage_check.py verify, so the report and the coverage numbers agree.
-from coverage_check import STATUS_WEIGHT, model_takes_over, worst_status  # noqa: E402,F401
+from coverage_check import STATUS_WEIGHT, TODO, model_takes_over, worst_status  # noqa: E402,F401
 
 SCHEMA = "organic-visibility-audit-skill-by-rudrabha-mukherjee/report-model"
 SCHEMA_VERSION = "1.1"
@@ -339,6 +339,8 @@ def validate_findings_input(findings, cat, label="findings.json"):
         if not isinstance(r, dict):
             p.append(f"{where} is not an object")
             continue
+        if r.get("status") == TODO:
+            continue                                   # an entry of the starter file that nobody filled in yet
         fid = r.get("id")
         if not isinstance(fid, str) or not ID_RE.match(fid) or catalogue_of(fid, cat) not in ("website", "field_checks"):
             p.append(f"{where}: id {fid!r} is not a website factor or field check in the catalogue")
@@ -420,6 +422,8 @@ def _scan_observations(scan, cat, target):
 def _finding_observations(findings, target, observed_at):
     obs = []
     for i, r in enumerate(findings):
+        if r.get("status") == TODO:
+            continue
         ec = (r.get("evidence_class") or "").strip().lower()
         m = DATE_RE.search(r.get("evidence") or "")
         obs.append({"obs_id": "O-" + _sha(f"findings.json|{target}|{i}|{r['id']}", 12), "factor_id": r["id"],
@@ -454,11 +458,14 @@ def _decide(group):
     return status, deciding
 
 
+MAX_SAW = 2000   # room for complete evidence; the short report shows less
 GENERIC_FIX_PREFIX = "Correct this on the affected page or server:"
 
 
-def _fix_text(status, title, fid, resolver):
+def _fix_text(status, title, fid, resolver, cat):
     if status in ("FAIL", "WARN"):
+        if plain_words(fid, cat).get("fix"):
+            return plain_words(fid, cat)["fix"]
         return f"{GENERIC_FIX_PREFIX} {title}. Use the linked evidence to find the exact element."
     if status == "NOT-VERIFIABLE":
         return "No change yet: collect the missing evidence first. " + (resolver or METHOD_HINT.get("MODEL-REVIEW"))
@@ -481,7 +488,7 @@ def _cross_check(cat, scan, findings, cov, label_scan, label_cov, label_findings
     rejected = {x.get("id") for x in cov.get("quality_problems") or []
                 if isinstance(x, dict) and isinstance(x.get("id"), str) and not str(x.get("problem", "")).startswith("scanner ")}
     scan_labelled = {r["id"]: r["status"] for r in (scan or {}).get("results", []) if r["status"] in RUN_STATUSES}
-    model_labelled = {r["id"] for r in findings or [] if r["id"] in cat["website"]}
+    model_labelled = {r["id"] for r in findings or [] if r["id"] in cat["website"] and r.get("status") != TODO}
     for fid in sorted(unassessed & set(scan_labelled)):
         p.append(f"{label_cov} lists {fid} as unassessed but {label_scan} labelled it {scan_labelled[fid]}: "
                  "the files are not from the same run")
@@ -556,18 +563,26 @@ def build_model(scan=None, coverage=None, findings=None, catalogue=None, run_id=
         collectors = sorted({o["collector"] for o in group})
         sev = next((o.get("_severity") for o in group if o.get("_severity")), None)
         severity = sev or DEFAULT_SEVERITY.get(status)
-        fix = next((o.get("_fix") for o in group if o.get("_fix")), None) or _fix_text(status, title, fid, resolver)
-        saw = deciding["note"] or (deciding["values"].get("evidence") if deciding["kind"] == "model-finding" else "") \
-            or _short_json(deciding["values"])
+        fix = next((o.get("_fix") for o in group if o.get("_fix")), None) or _fix_text(status, title, fid, resolver, cat)
+        # When the auditor confirms the scanner's verdict, the auditor's own words describe it.
+        told = deciding if deciding["kind"] == "model-finding" else next(
+            (o for o in group if o["kind"] == "model-finding" and o["raw_status"] == status), deciding)
+        if told["kind"] == "model-finding":            # a verdict leads with its evidence, the others with the reason
+            words = [str(x).strip() for x in (told["values"].get("evidence"), told["note"]) if x and str(x).strip()]
+            saw = " ".join(dict.fromkeys(words if status in VERDICTS else words[::-1]))
+        else:
+            saw = told["note"]
+        saw = saw or deciding["note"] or _short_json(deciding["values"])
         # Two verdicts that disagree (PASS, WARN, FAIL) are a contradiction; INFO or NOT-VERIFIABLE refined by a
         # later verdict is not.
         contradictions = [o["obs_id"] for o in group
                           if o["raw_status"] in VERDICTS and status in VERDICTS and o["raw_status"] != status]
         sources = sorted({"scanner" if o["kind"] == "scanner-result" else "model" for o in group})
-        plain = plain_words(fid, cat)
+        written = {}
         for o in group:                                # the first model finding that gives plain words wins
             for k, v in (o.get("_plain") or {}).items():
-                plain.setdefault({"plain_why": "why"}.get(k, k), v)
+                written.setdefault({"plain_why": "why"}.get(k, k), v)
+        plain = dict(plain_words(fid, cat), **written)   # the auditor's "who" replaces the catalogue's
         out_findings.append({
             "finding_id": f"FD-{fid}-{target_hash}", "factor_id": fid, "catalogue": key, "title": title,
             "layer": row.get("layer") or "", "method": method,
@@ -576,7 +591,7 @@ def build_model(scan=None, coverage=None, findings=None, catalogue=None, run_id=
             "source": "+".join(sources), "evidence_class": deciding["evidence_class"],
             "evidence_ids": [o["obs_id"] for o in group if o["raw_status"] != "ERROR"],
             "contradictions": contradictions,
-            "what_we_saw": str(saw)[:600], "fix": fix, "retest": _retest_text(collectors, fid),
+            "what_we_saw": str(saw)[:MAX_SAW], "fix": fix, "retest": _retest_text(collectors, fid),
             "owner_role": OWNER_ROLE.get(method, "Site owner"),
             "exception_reason": (deciding["note"] or deciding["values"].get("evidence") or resolver
                                  or "No reason recorded.") if status in ("NOT-APPLICABLE", "NOT-VERIFIABLE") else None,
@@ -624,6 +639,8 @@ def build_model(scan=None, coverage=None, findings=None, catalogue=None, run_id=
         coverage_block["coverage_check"] = {k: coverage.get(k) for k in (
             "factors_total", "factors_labelled", "factors_auto_checked", "factors_cited", "factors_cited_official",
             "factors_cited_observed") if k in coverage}
+        if isinstance(coverage.get("factors_auto_checked"), int):   # one count, the stricter one of verify
+            coverage_block["website"]["auto_checked"] = coverage["factors_auto_checked"]
 
     # ---- gaps
     gaps = []
@@ -700,8 +717,11 @@ def build_model(scan=None, coverage=None, findings=None, catalogue=None, run_id=
 KEY_ONLY_FACTORS = {"F104", "F105"}
 
 
-def _rank(f):
-    return (0 if f["status"] == "FAIL" else 1, SEVERITY_WEIGHT.get(f["severity"], 9), f["factor_id"])
+def issue_rank(f):
+    """Order of the things to fix: FAIL before WARN, then severity, then findings that the review confirmed before
+    those that only the scanner saw, then the factor ID."""
+    return (0 if f["status"] == "FAIL" else 1, SEVERITY_WEIGHT.get(f["severity"], 9),
+            0 if "model" in f["source"] else 1, f["factor_id"])
 
 
 def select_actions(model):
@@ -710,7 +730,7 @@ def select_actions(model):
     At least one check is kept when there is one, so open questions are never crowded out."""
     findings = {f["finding_id"]: f for f in model["findings"]}
     fixes = sorted([f for f in findings.values() if f["status"] in ("FAIL", "WARN") and not f["contradictions"]],
-                   key=_rank)
+                   key=issue_rank)
     checks = []
     order = ("access-denied", "partial-run", "audit-defect", "contradiction", "not-verifiable", "quality-problem")
     for kind in order:

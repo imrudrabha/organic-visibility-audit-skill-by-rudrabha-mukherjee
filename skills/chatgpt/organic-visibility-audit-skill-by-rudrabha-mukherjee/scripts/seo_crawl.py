@@ -117,7 +117,41 @@ def _crawl_norm(u):
     return urllib.parse.urlunsplit((s.scheme, (s.hostname or "").lower(), s.path or "/", s.query, ""))
 
 
-_FILE_EXT = re.compile(r"\.(pdf|jpe?g|png|gif|webp|svg|zip|mp4|mp3|docx?|xlsx?)$", re.I)
+# Addresses that are files or feeds, not pages.
+_FILE_EXT = re.compile(r"\.(pdf|jpe?g|png|gif|webp|avif|ico|svg|zip|mp4|mp3|docx?|xlsx?|xml|rss|atom|json|txt|ics|csv|css|js)$"
+                       r"|/feed/?$", re.I)
+# Pages that tell little about the site's content: read last.
+_LATE = re.compile(r"(?:^|[/_-])(?:privacy|cookies?|terms|legal|disclaimer|imprint|impressum|gdpr|licen[cs]es?|refunds?|"
+                   r"returns?|shipping|log-?in|sign-?in|sign-?up|register|account|cart|basket|checkout|search|tags?|"
+                   r"authors?)(?:[/_.-]|$)|/page/[0-9]+/?$", re.I)
+
+
+def _is_late(url):
+    s = safe_split(url)
+    return s is None or bool(s.query) or bool(_LATE.search(s.path))
+
+
+def _next_page(queue, turn, menu, sections):
+    """Take the most useful next address out of the queue. Pages of the main menu (or, without one, top-level pages)
+    and pages of content take turns, so that a small sample holds both. Content comes from the section with the fewest
+    pages read so far. Legal, sign-in, search and tag pages come last. Otherwise the order of the queue counts."""
+    def is_hub(u):
+        if menu:
+            return _crawl_norm(u) in menu
+        return len([x for x in urllib.parse.urlsplit(u).path.split("/") if x]) <= 1
+
+    def key(n_u):
+        n, u = n_u
+        hub = is_hub(u)
+        return (_is_late(u), hub != (turn % 2 == 0), 0 if hub else sections[_section(u)], n)
+    n, _u = min(enumerate(queue), key=key)
+    return queue.pop(n)
+
+
+def _section(url):
+    s = safe_split(url)
+    parts = [x for x in (s.path if s else "").split("/") if x]
+    return parts[0].lower() if len(parts) > 1 else ""
 
 
 _QUEUE_MAX = 2000
@@ -178,6 +212,7 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
     are one page, not duplicates.
 
     The queue is internal_urls (in order), then links found on fetched pages, never more than `limit` fetches.
+    Language versions come first; _next_page() then chooses, so that a small sample holds menu pages and content.
     start_links: the start page's own links (click depth 1); by default internal_urls.
     site: the `extra` dict of analyse_site (sitemap URLs, completeness and lastmod values), or None.
     start_stats: analyse_html stats of the start page (its hreflang links), or None.
@@ -204,6 +239,8 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
     alternates = [u for _, u in (start_stats or {}).get("hreflang", []) if in_origin(u) is None]
     queue = list(dict.fromkeys(alternates + list(internal_urls)))
     queued = {norm(u) for u in queue}
+    first, menu = len(alternates), {norm(u) for u in (start_stats or {}).get("menu_urls") or []}
+    sections, turn, dated = collections.Counter(), 0, []
     graph = {start_n: {norm(u) for u in start_links if in_origin(u) is None}}
     all_links = list(start_links)
     alias, info, statuses, seen_204 = {}, {}, {}, []
@@ -216,9 +253,11 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
                          "canonical_elsewhere": bool(start_stats.get("canonical_elsewhere")), "blocks": None,
                          "hreflang": start_stats.get("hreflang", []), "date_modified": start_stats.get("date_modified"),
                          "facts": start_stats.get("link_facts")}
-    for u in queue:
-        if len(pages) >= limit:
-            break
+    while queue and len(pages) < limit:
+        if first:
+            u, first = queue.pop(0), first - 1
+        else:
+            u = _next_page(queue, turn, menu, sections)
         u = u.split("#")[0]
         try:
             s = urllib.parse.urlsplit(u)
@@ -236,6 +275,8 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
         seen.add(norm(u))
         if not robots_allows(groups, UA, path_and_query(u)):
             continue
+        sections[_section(u)] += 1
+        turn += 1
         r = fetch(u, allow=allow)
         if r["status"] in (401, 403, 429, 503):   # refused, blocked or rate-limited: stop crawling (methodology)
             pages.append({"url": mask(u, 150), "status": r["status"], "crawl_stopped_here": True})
@@ -263,6 +304,7 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
         titles.setdefault(title, []).append(final)
         pages.append({"url": mask(u, 150), "status": r["status"], "hops": len(r["chain"]),
                       "issues": [x["id"] for x in res if x["status"] in ("FAIL", "WARN")]})
+        dated.append((r["final_url"], final, by.get("F074"), by.get("F075")))
         links = [l for l in st.get("internal_urls", []) if in_origin(l) is None]
         graph[final] = {norm(l) for l in links}
         all_links += st.get("internal_urls", [])
@@ -272,7 +314,7 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
                        "blocks": text_blocks(html), "hreflang": st.get("hreflang", []),
                        "date_modified": st.get("date_modified"), "facts": link_facts(parse_facts(html), r["final_url"])}
         for l in links:
-            if len(queue) < _QUEUE_MAX and norm(l) not in queued:
+            if len(queued) < _QUEUE_MAX and norm(l) not in queued:
                 queued.add(norm(l))
                 queue.append(l)
     dup_titles = {}
@@ -319,6 +361,7 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
                              complete, norm)
     if seen_204:
         out.append(dict(status_204_check(seen_204), merge=True))
+    out += _date_signals(dated, site, alias, norm)
     lm = _lastmod_vs_page_dates(site, info, alias, norm)
     if lm:
         out.append(lm)
@@ -648,6 +691,44 @@ def _hreflang_return_links(start_n, start_alts, info, alias, in_origin, norm):
                        "Every fetched language version links back to the page that lists it."), merge=True)
 
 
+def _date_signals(dated, site, alias, norm):
+    """First signals for F074 and F075 from the sampled pages, joined with the start page's own results: pages whose
+    dates disagree, pages that the sitemap says changed more than 31 days after the page says so, and pages with
+    dates that have passed."""
+    lastmod = {alias.get(norm(loc), norm(loc)): lm for loc, lm in site.get("sitemap_lastmod") or []}
+    ask, passed, common = [], [], collections.Counter()
+    worst = "INFO"
+    for url, final, f74, f75 in dated:
+        if f74:
+            ev = f74["evidence"]
+            questions = list(ev["date_questions"])
+            a, b = lastmod_date(str(lastmod.get(final) or "")[:10]), lastmod_date(str(ev["modified"] or ev["published"])[:10])
+            if a and b and (datetime.date(*a) - datetime.date(*b)).days > 31:
+                questions.append("the sitemap gives a later change date than the page")
+            if questions:
+                ask.append({"url": mask(url, 150), "published": ev["published"], "modified": ev["modified"],
+                            "later_dates_in_the_text": ev["later_dates_in_the_text"],
+                            "sitemap_lastmod": mask(str(lastmod.get(final) or ""), 40) or None, "date_questions": questions})
+                worst = "WARN" if f74["status"] == "WARN" else worst
+        if f75:
+            common.update(f75["evidence"]["dates_that_have_passed"])
+        if f75 and f75["evidence"]["event_dates_that_have_passed"]:
+            passed.append({"url": mask(url, 150), "event_dates": f75["evidence"]["event_dates_that_have_passed"]})
+    out = []
+    if ask:
+        out.append(dict(result("F074", worst, {"sampled_pages_with_date_questions": len(ask), "sampled_pages": ask[:10]},
+                               "First signal only: on some sampled pages the dates disagree. Read each page before you "
+                               "judge it."), merge=True))
+    everywhere = sorted(d for d, n in common.items() if n >= 3 and 2 * n >= len(dated))
+    if passed or everywhere:
+        out.append(dict(result("F075", "INFO", {"sampled_pages_with_past_events": passed[:10],
+                                                "passed_dates_on_most_sampled_pages": everywhere[-5:]},
+                               "First signal only: some sampled pages describe events that are over." if passed else
+                               "The same passed date stands on most sampled pages: look for an old notice in the page "
+                               "template."), merge=True))
+    return out
+
+
 def _lastmod_vs_page_dates(site, info, alias, norm):
     """F110, second part: sitemap lastmod compared with the page's own modified date (dateModified or
     article:modified_time) for sampled pages that are in the sitemap."""
@@ -684,7 +765,7 @@ def merge_crawl_results(results, crawl_results):
     """Add the crawl's results to the page and site results. Entries marked "merge" (F299 and F110) add their
     evidence to the result with the same ID: the status becomes the more serious one, and a PASS from the crawl
     turns an INFO that only lacked this evidence into PASS. A merge entry without a base result is added for
-    F299 and F139 and dropped for F110 (no sitemap result to join). Every result keeps one entry per ID."""
+    F299, F139, F074 and F075 and dropped for F110 (no sitemap result to join). Every result keeps one entry per ID."""
     out = list(results)
     for r in crawl_results:
         if not r.pop("merge", False):
@@ -692,7 +773,7 @@ def merge_crawl_results(results, crawl_results):
             continue
         base = next((x for x in out if x["id"] == r["id"]), None)
         if base is None:
-            if r["id"] in ("F299", "F139"):
+            if r["id"] in ("F299", "F139", "F074", "F075"):
                 out.append(r)
             continue
         ev = dict(base["evidence"])
@@ -706,6 +787,8 @@ def merge_crawl_results(results, crawl_results):
         note = " ".join(x for x in (base.get("note", ""), r.get("note", "")) if x)
         if r["id"] == "F139" and status == r["status"]:
             note = r.get("note", "")          # the crawl saw a 204: the start page's "none seen" note does not hold
+        if r["id"] == "F074" and not base["evidence"].get("date_questions"):
+            note = "The start page's own dates agree. " + r.get("note", "")
         if r["id"] == "F299":
             note = note.replace("Return links on the other pages are not checked here (needs fetching them).", "").strip()
         out[out.index(base)] = result(r["id"], status, ev, note)

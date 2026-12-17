@@ -5,7 +5,8 @@
 """Privacy masking for the SEO evidence scanner (part of seo_scan.py; run that script, not this module).
 
 Masks e-mail addresses, phone numbers, Indian ID-like numbers, UPI IDs and secret-looking URL values,
-including common encoded forms, and removes invisible and control characters.
+including common encoded forms, and removes invisible and control characters. It also holds the pattern for dates
+written in English text.
 Python 3.8+ standard library only.
 """
 import html as html_lib, re, unicodedata, urllib.parse
@@ -320,3 +321,10 @@ def scrub(obj):
     if isinstance(obj, str):
         return mask(_URL_IN_TEXT.sub(lambda m: mask_url(m.group(0)), obj), limit=0)
     return obj
+
+
+# ---------------------------------------------------------------- dates written in text (read by seo_page)
+_MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november",
+           "december")
+_MONTH = "(" + "|".join(m.capitalize() for m in _MONTHS) + ")"
+TEXT_DATE = re.compile(r"(?:\b([0-9]{1,2})(?:st|nd|rd|th)? )?\b" + _MONTH + r"(?: ([0-9]{1,2})(?:st|nd|rd|th)?,)? ((?:19|20)[0-9]{2})\b")

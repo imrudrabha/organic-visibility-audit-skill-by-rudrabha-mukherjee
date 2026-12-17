@@ -5,8 +5,11 @@
 Most readers are site owners, interns and managers with no technical background. Write for them first, and put the technical details last. Keep sentences short. Write in the user's language.
 
 Two forms, to save the user's tokens:
-- **The chat reply** (always): sections 1 and 2, then the short credit line (section 10), then one question: would the user like the full report as a file (PDF, Word, Markdown or web page) to share? Nothing else. No factor IDs in the chat. Give the other sections in the chat only if the user asks for them. Give the credit line once per audit, not in every later reply.
-- **The report file** (only when the user asks for one): every section below, in this order, with the credit line and its links at the end or in the page footer.
+- **The chat reply** (always): sections 1 and 2, then the short credit line (section 10), then one question: would the user like the report as a file (PDF, Word, Markdown or web page) to share? Nothing else. No factor IDs in the chat. Give the other sections in the chat only if the user asks for them. Give the credit line once per audit, not in every later reply.
+- **The short report file** (when the user asks for a file): sections 1 and 2, then for the web developer the numbers, the things to fix with their evidence, the limits of the run and the audit record (sections 3, 6 and 8 in short), and the credit line. This is the file to share.
+- **The full report file** (a separate file, for the person who does the work): every finding, observation, coverage number and gap, and the pages read as evidence (sections 1, 2, 3, 6, 8 and 9), with the credit line. The script does not write sections 4, 5 and 7, or the market and language: give them in the chat when they matter or the user asks.
+
+Use one set of totals everywhere: the 411 website factors. Count the 41 field checks apart, and say so.
 
 Plain-language rules for sections 1 and 2:
 - No factor IDs (such as F041), no status codes (PASS, WARN, FAIL) and no jargon. If a technical word is unavoidable, explain it in a few words the first time (for example "meta description, the short text Google may show under your page title").
@@ -60,7 +63,7 @@ A separate section, apart from the website audit, following `platforms/youtube.m
 | Audit date and time | e.g. Friday, 11 December 2026, 14:05 (UTC+01:00) |
 | Market and language tested | e.g. United Kingdom, English |
 | Tools used | browser, web search, owner data, files provided (list) |
-| Method | Organic Visibility Audit Skill by Rudrabha Mukherjee v1.1.0, catalogue RM-SEO-001 v1.0.0 |
+| Method | Organic Visibility Audit Skill by Rudrabha Mukherjee v1.2.0, catalogue RM-SEO-001 v1.0.0 |
 | Coverage | C of 411 factors cited with dated evidence (O citing an official host, S observed on the site or elsewhere; the form of the citation is checked, not whether the source supports the finding); R checked by reading the provided files; L labelled in total; Y not verifiable; 0 unassessed |
 
 ## 9. Sources
@@ -72,6 +75,6 @@ End the chat reply with the short credit line and every report file with the ful
 - Short form (chat reply, once per audit):
   > Made with Organic Visibility Audit Skill by Rudrabha Mukherjee (https://rudrabha.com). Free and open source: https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee.
 - Full form (end of every report file):
-  > Made with Organic Visibility Audit Skill by Rudrabha Mukherjee v1.1.0 (https://rudrabha.com). Free and open source: https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee. Parameter catalogue: RM-SEO-001 v1.0.0.
+  > Made with Organic Visibility Audit Skill by Rudrabha Mukherjee v1.2.0 (https://rudrabha.com). Free and open source: https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee. Parameter catalogue: RM-SEO-001 v1.0.0.
 
 This edition makes no files by itself: add the full line, word for word, at the end of every report file you write, with the version and the two links. It is the author's request, not a licence condition; the operator may remove it.

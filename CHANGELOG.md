@@ -4,6 +4,19 @@
 
 A fuller record (document control and version history) ships inside the skill zips as [records/CHANGELOG.md](shared/records/CHANGELOG.md).
 
+## 1.2.0 (18 December 2026)
+
+Better audits and a shorter report.
+
+- **Two report files:** `report` is short and made to share: plain words first, then what to fix with its evidence. `report-full` lists every check and the pages read as evidence.
+- **One set of totals:** every page of the report now gives the same numbers. The 41 field checks are counted apart.
+- **Corrected:** the report names only the methods that gave a result; the person you name for a job is kept; evidence and "Done when" lines are no longer cut.
+- **Better page choice:** a crawl reads menu pages and content pages in turn, leaves legal pages to the end and skips feeds.
+- **Dates:** the scanner points out dates that disagree or have passed, so that the review can look at them.
+- **Speed:** the server's answer time is measured three times, and only three very slow answers give a warning.
+- **Starter file:** `coverage_check.py start` writes a `findings.json` with one entry for each factor that still needs an answer, and `fill` adds the answers. Groups such as a shop or video can be marked as not applicable in one step.
+- **Clearer instructions:** repeated and unclear parts of the method were rewritten.
+
 ## 1.1.0 (17 December 2026)
 
 A simpler report.

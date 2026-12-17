@@ -20,6 +20,7 @@ sys.path.insert(0, str(REPO / "tools"))
 import coverage_check  # noqa: E402
 import seo_fetch      # noqa: E402
 import seo_page       # noqa: E402
+import seo_site       # noqa: E402
 import source_watch   # noqa: E402
 
 
@@ -129,8 +130,8 @@ class HostileInputs(Timed):
         self.assertFast(lambda: seo_page.PageParser().feed(html), 10)
 
     def test_llms_txt_link_count_on_open_links(self):
-        self.assertEqual(self.assertFast(lambda: seo_page.llms_txt_facts(200, b"[a](" * 50000, None)["markdown_links"], 2), 0)
-        self.assertEqual(seo_page.llms_txt_facts(200, b"# T\n- [Docs](https://x/a)\n", None)["markdown_links"], 1)
+        self.assertEqual(self.assertFast(lambda: seo_site.llms_txt_facts(200, b"[a](" * 50000, None)["markdown_links"], 2), 0)
+        self.assertEqual(seo_site.llms_txt_facts(200, b"# T\n- [Docs](https://x/a)\n", None)["markdown_links"], 1)
 
     def test_source_page_tag_with_many_spaces(self):
         self.assertFast(lambda: source_watch.describe(("<" + " " * 40000 + ">").encode(), {}), 2)

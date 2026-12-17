@@ -16,6 +16,13 @@
                                    [--require-complete]
    Exit codes: 0 fine, 2 quality problems, 3 unassessed factors with --require-complete.
 
+3) start   : write a starter findings.json: one entry for every factor that still needs an answer, marked TO-DO.
+   Methods your tools cannot run, and owner data you do not have, are filled in as NOT-VERIFIABLE with the reason.
+   --not-applicable names groups that the site does not have (for example shop,video); they become NOT-APPLICABLE.
+   python coverage_check.py start --scan scan.json --plan plan.json --not-applicable shop,video --out findings.json
+4) fill    : put your answers (a JSON list with only the fields you judged) into findings.json. Repeat per category.
+   python coverage_check.py fill --findings findings.json --answers answers.json --source "https://example.org/ read 2026-12-18"
+
 findings.json is a list of objects: {"id": "F061" (a website factor) or "F104.01" (a field check), "status": "PASS|WARN|FAIL|INFO|NOT-VERIFIABLE|NOT-APPLICABLE",
 "evidence_class": "Observed", "evidence": "...", "confidence": "high|medium|low", "note": "..."}.
 PASS, WARN and FAIL need an allowed evidence_class, an allowed confidence and evidence that names its source:
@@ -44,6 +51,7 @@ NEEDS = {"SCRIPT-HTML": {"html"}, "SCRIPT-HTTP": {"network"}, "SCRIPT-CRAWL": {"
 TOOL_NAMES = set().union(*NEEDS.values())   # html, network, browser, search, owner-data
 ORDER = ["REFERENCE", "SCRIPT-HTML", "SCRIPT-HTTP", "SCRIPT-CRAWL", "MODEL-REVIEW", "FIELD-DATA", "RENDER",
          "LIVE-SEARCH", "OWNER-DATA"]
+TODO = "TO-DO"   # the status of a starter entry that is not filled in yet: never a result
 FINAL = {"PASS", "WARN", "FAIL", "INFO", "NOT-VERIFIABLE", "NOT-APPLICABLE"}
 EVIDENCE_CLASSES = {"verified", "observed", "derived", "estimated", "inferred"} | {m.lower() for m in NEEDS}
 CONFIDENCE = {"high", "medium", "moderate", "low"}
@@ -75,6 +83,36 @@ def model_takes_over(current, new):
     if current is None or current in REFINABLE:
         return True
     return new in ("PASS", "WARN", "FAIL") and STATUS_WEIGHT.get(new, 99) < STATUS_WEIGHT.get(current, 99)
+
+
+# Groups of factors that a site either has or does not have. The auditor names a group only after looking.
+GROUPS = {
+    "shop": ("nothing is sold on this site", "F204 F205 F318 F319 F320 F321 F322 F323 F324 F325 F326 F327 F328 F329 F330 "
+             "F331 F332"),
+    "reviews": ("this site publishes no reviews or ratings", "F206 F333 F334"),
+    "video": ("this site has no video", "F210 F278 F279 F280 F281 F282 F283 F284 F285 F286 F287 F288 F289 F290 F291 F292 "
+              "F293 F294"),
+    "podcast": ("this site has no podcast or audio episodes", "F295"),
+    "local-business": ("this site is not for a local business", "F203 F311 F312 F313 F314 F315 F316 F404"),
+    "languages": ("this site has one language version", "F296 F298 F299 F300 F301 F302 F309"),
+    "news": ("this site is not a news publisher", "F335 F336"),
+    "jobs-events": ("this site has no job adverts, events or livestreams", "F134 F135 F208 F209 F217 F343"),
+    "forum": ("visitors cannot post on this site", "F213 F342 F394 F399"),
+    "courses": ("this site has no courses or question sets", "F214 F215"),
+    "recipes": ("this site has no recipes", "F212"),
+    "films": ("this site has no film lists", "F216"),
+    "datasets": ("this site publishes no dataset", "F207 F341"),
+    "app": ("this site has no page about software or an app", "F218 F346"),
+    "paywall": ("this site has no paywall", "F220 F344"),
+    "site-move": ("no site move was seen or reported", "F154 F155"),
+    "filters": ("this site has no filter or internal search pages", "F035 F129"),
+}
+NO_TOOL = {
+    "OWNER-DATA": "Not available in this audit: it needs data that only the site owner has, such as Search Console, Bing or server records.",
+    "RENDER": "No browser tool was available in this audit.",
+    "LIVE-SEARCH": "No web search tool was available in this audit.",
+    "FIELD-DATA": "No network access was available in this audit to read real-visitor speed data.",
+}
 
 
 def _load_json(path, kind):
@@ -196,6 +234,105 @@ def plan(args):
 VERDICTS = {"PASS", "WARN", "FAIL"}
 
 
+def start(args):
+    """Write a starter findings.json, so that nobody types the fixed part of several hundred entries by hand."""
+    rows = [r for r in load_params() if r["level"] == "factor" or (args.field_checks and r["level"] in FIELD_CHECK_LEVELS)]
+    names = [g.strip().lower() for g in (args.not_applicable or "").split(",") if g.strip()]
+    unknown = [g for g in names if g not in GROUPS]
+    if unknown:
+        sys.exit(f"unknown group(s): {', '.join(unknown)} (use: {', '.join(GROUPS)})")
+    absent = {fid: GROUPS[g][0] for g in names for fid in GROUPS[g][1].split()}
+    plan_data = _load_json(args.plan, dict)
+    blocked = {x.get("method") for x in plan_data.get("blocked") or [] if isinstance(x, dict)}
+    in_scope = {i for k in ("steps", "blocked") for x in plan_data.get(k) or [] if isinstance(x, dict)
+                for i in x.get("ids") or []}
+    seen = {}
+    for r in (_load_json(args.scan, dict).get("results") or []) if args.scan else []:
+        if isinstance(r, dict) and r.get("status") in FINAL:
+            seen.setdefault(r.get("id"), []).append(r["status"])
+    out, counts = [], Counter()
+    for r in rows:
+        fid, parent, m = r["id"], r["parent"] or r["id"], r["check_method"]
+        if in_scope and parent not in in_scope:
+            continue
+        # The scanner's result is final for its own factors. For the others it is only a first signal to review.
+        if fid in seen and (m.startswith("SCRIPT") or worst_status(seen[fid]) not in REFINABLE):
+            continue
+        if parent in absent:
+            out.append({"id": fid, "status": "NOT-APPLICABLE", "note": f"Does not apply: {absent[parent]}."})
+        elif m in blocked and m in NO_TOOL:
+            out.append({"id": fid, "status": "NOT-VERIFIABLE", "note": NO_TOOL[m]})
+        else:
+            e = {"id": fid, "check": r["plain_check"] or r["parameter"], "method": m, "status": TODO,
+                 "evidence_class": "observed", "confidence": "", "evidence": "", "note": ""}
+            if fid in seen:
+                e["scanner_signal"] = "see " + fid + " in scan.json"
+            out.append(e)
+        counts[out[-1]["status"]] += 1
+    write_output(args.out, _one_per_line(out), args.overwrite)
+    print(json.dumps({"written": args.out, "entries": len(out), "to_do": counts[TODO],
+                      "filled_not_applicable": counts["NOT-APPLICABLE"],
+                      "filled_not_verifiable": counts["NOT-VERIFIABLE"]}))
+    print("status: PASS, WARN, FAIL, INFO, NOT-VERIFIABLE or NOT-APPLICABLE. confidence: high, medium or low.")
+    print("PASS, WARN and FAIL need evidence with an https address and the read date. The other three need only a note.")
+    print("For WARN and FAIL you may add: " + PLAIN_FIELDS)
+    print("Sample answers.json: " + SAMPLE)
+    print("Groups for --not-applicable (name one only when its sentence is true): "
+          + "; ".join(f"{g} = {why}" for g, (why, _ids) in GROUPS.items()))
+
+
+PLAIN_FIELDS = ("severity (critical, high, medium, low, opportunity, informational), fix, plain_why (up to 300 characters), "
+                "done_when (up to 200), effort (low, medium, high), who (Writer, Web developer, Owner), job (up to 80).")
+SAMPLE = ('[{"id": "F061", "status": "PASS", "confidence": "medium", "evidence": "https://example.org/report read '
+          '2026-12-18: the page gives its own survey figures."}, {"id": "F033", "status": "NOT-APPLICABLE", "note": '
+          '"No two pages cover the same topic."}]')
+
+
+def _one_per_line(entries):
+    """A JSON list with one entry per line: short to read, and one line changes when one answer changes."""
+    return "[\n" + ",\n".join(json.dumps(e, ensure_ascii=False) for e in entries) + "\n]\n"
+
+
+def fill(args):
+    """Put answers into findings.json. Only the named fields of the named entries change."""
+    findings, answers = _load_json(args.findings, list), _load_json(args.answers, list)
+    known = {r["id"] for r in load_params()}
+    problems = []
+    for i, a in enumerate(answers):
+        if not isinstance(a, dict) or a.get("id") not in known:
+            problems.append(f"answer {i + 1}: unknown or missing id")
+        elif a.get("status") not in FINAL:
+            problems.append(f"{a['id']}: status must be one of {', '.join(sorted(FINAL))}")
+    if args.source and not (real_date(args.source) and (cited_hosts(args.source) or FILE_REF.search(args.source))):
+        problems.append("--source must name an https address or file:<name>, and the read date (YYYY-MM-DD)")
+    if os.path.islink(args.findings):
+        problems.append(f"{args.findings} is a link; give a normal file name")
+    if problems:
+        print("Nothing was changed:\n - " + "\n - ".join(problems), file=sys.stderr)
+        sys.exit(2)
+    by = {e.get("id"): n for n, e in enumerate(findings) if isinstance(e, dict)}
+    for a in answers:
+        a = dict(a)
+        ev = str(a.get("evidence") or "")
+        if args.source and a["status"] in VERDICTS and ev and not (
+                cited_hosts(ev) or FILE_REF.search(ev) or SCAN_REF.search(ev)):
+            a["evidence"] = f"{args.source.strip().rstrip(':')}: {ev}"
+        old = findings[by[a["id"]]] if a["id"] in by else {}
+        new = {k: v for k, v in dict(old, **a).items() if k not in ("check", "method", "scanner_signal") and v != ""}
+        if a["status"] not in VERDICTS and "evidence" not in a:
+            new.pop("evidence_class", None)
+        elif a["status"] in VERDICTS:
+            new.setdefault("evidence_class", "observed")
+        if a["id"] in by:
+            findings[by[a["id"]]] = new
+        else:
+            by[a["id"]] = len(findings)
+            findings.append(new)
+    write_output(args.findings, _one_per_line(findings), True)
+    left = [e["id"] for e in findings if isinstance(e, dict) and e.get("status") == TODO]
+    print(json.dumps({"answers": len(answers), "still_to_do": len(left), "next": left[:10]}))
+
+
 def verify(args):
     """Separate numbers:
     labelled     = the factor has a valid final status (any of FINAL);
@@ -238,7 +375,7 @@ def verify(args):
             prev = got.get(fid)
             if prev is None or worst_status([prev["status"], st]) != prev["status"]:   # worst wins, order-free
                 got[fid] = {"status": st, "source": "scanner", "cited": False, "auto": st in VERDICTS}
-    blocked = set()
+    blocked, todo = set(), []
     if getattr(args, "plan", None):
         plan_data = _load_json(args.plan, dict)
         if not isinstance(plan_data.get("blocked"), list):
@@ -252,6 +389,9 @@ def verify(args):
                 bad.append({"id": None, "problem": "finding is not an object"})
                 continue
             fid, st = r.get("id"), r.get("status")
+            if st == TODO:
+                todo.append(fid)                       # not filled in yet: the factor stays unassessed
+                continue
             if not isinstance(fid, str) or fid not in known:
                 bad.append({"id": fid if isinstance(fid, str) else repr(fid)[:40],
                             "problem": "unknown factor or field-check id"})
@@ -333,6 +473,7 @@ def verify(args):
         "field_check_status_counts": dict(Counter(g["status"] for g in fc_got.values())),
         "blind_spots_unassessed": missing,
         "blind_spots_not_verifiable": unverifiable,
+        "findings_to_do": todo,
         "quality_problems": bad,
         "scanner_errors": scanner_errors,
         "rule": "'Labelled' only counts the factors that have a recorded status. 'Auto-checked' factors come from the scanner's "
@@ -352,7 +493,8 @@ def verify(args):
                                              "factors_cited_official", "factors_cited_observed",
                                              "labelled_percent", "auto_checked_percent", "cited_percent",
                                              "status_counts", "field_checks_labelled")}, indent=1))
-    print(f"unassessed: {len(missing)}  not verifiable: {len(unverifiable)}  quality problems: {len(bad)}")
+    print(f"unassessed: {len(missing)}  not verifiable: {len(unverifiable)}  quality problems: {len(bad)}"
+          + (f"  still TO-DO in findings.json: {len(todo)}" if todo else ""))
     if bad:
         sys.exit(2)
     if getattr(args, "require_complete", False) and missing:
@@ -379,8 +521,13 @@ def show(args):
     if not (ids or args.method or args.category):
         print("Give --ids, --method or --category (or --list-categories). Printing all 411 factors is what this command avoids.")
         sys.exit(2)
+    notes = list(dict.fromkeys(r["fallback"] or "-" for r in rows))   # many rows share a fallback: print each once
+    for n, text in enumerate(notes, 1):
+        print(f"fallback {n}: {text}")
     for r in rows:
-        print(f"{r['id']} | {r['parameter']} | {r['category']} | {r['check_method']} | myth guard: {r['myth_guard'] or '-'} | fallback: {r['fallback'] or '-'} | sources: {r['source_refs'] or '-'}")
+        print(f"{r['id']} | {r['parameter']} | {r['category']} | {r['check_method']}"
+              + (" | myth guard" if r["myth_guard"] == "yes" else "")
+              + f" | fallback {notes.index(r['fallback'] or '-') + 1} | sources: {r['source_refs'] or '-'}")
     print(f"{len(rows)} factor(s)")
 
 
@@ -428,12 +575,21 @@ def main():
     p3 = sub.add_parser("show", help="print only the factor rows you need (by id, check method or category)")
     p3.add_argument("--ids", help="comma list, for example F039,F162"); p3.add_argument("--method", help="check method, for example MODEL-REVIEW")
     p3.add_argument("--category", help="category or its start, for example C04"); p3.add_argument("--list-categories", action="store_true")
+    p4 = sub.add_parser("start", help="write a starter findings.json with one entry per factor that needs an answer")
+    p4.add_argument("--plan", required=True, help="plan.json from 'plan'"); p4.add_argument("--scan", help="scan.json, to leave out what the scanner answered")
+    p4.add_argument("--not-applicable", help="comma list of groups the site does not have: " + ", ".join(GROUPS))
+    p4.add_argument("--field-checks", action="store_true", help="add the 41 finer field checks")
+    p4.add_argument("--out", required=True); p4.add_argument("--overwrite", action="store_true", help="replace --out if it exists")
+    p5 = sub.add_parser("fill", help="put your answers into findings.json")
+    p5.add_argument("--findings", required=True); p5.add_argument("--answers", required=True, help="JSON list with your answers")
+    p5.add_argument("--source", help="page and read date for answers whose evidence names no source, for example "
+                                     "\"https://example.org/ read 2026-12-18\"")
     a = ap.parse_args()
     if getattr(a, "out", None):
         why = output_problem(a.out, a.overwrite)
         if why:
             raise SystemExit("Stopped: " + why + ".")
-    {"plan": plan, "verify": verify, "show": show}[a.cmd](a)
+    {"plan": plan, "verify": verify, "show": show, "start": start, "fill": fill}[a.cmd](a)
 
 
 if __name__ == "__main__":

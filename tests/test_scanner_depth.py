@@ -49,7 +49,7 @@ class Catalogue(unittest.TestCase):
             self.assertTrue(refs, fid)
             self.assertTrue(any(src[x]["authority"] in ("official", "standard") for x in refs), fid)
 
-    def test_scanner_emits_127_ids_and_120_of_120_script_factors(self):
+    def test_scanner_emits_129_ids_and_120_of_120_script_factors(self):
         # includes the SCRIPT-* factors of tests/test_native_checks.py and test_native_checks_more.py
         import re
         text = "\n".join(f.read_text(encoding="utf-8") for f in (REPO / "shared" / "scripts").glob("seo_*.py"))
@@ -57,7 +57,7 @@ class Catalogue(unittest.TestCase):
         rows = rows_of("parameters.csv")
         script = {r["id"] for r in rows if r["check_method"].startswith("SCRIPT")}
         script_factors = {r["id"] for r in rows if r["check_method"].startswith("SCRIPT") and r["level"] == "factor"}
-        self.assertEqual(len(ids), 127)
+        self.assertEqual(len(ids), 129)
         self.assertEqual(len(script), 152)          # 120 factors and 32 field checks
         self.assertEqual(len(script_factors), 120)
         self.assertEqual(len(ids & script_factors), 120)
@@ -219,6 +219,113 @@ class HttpAndSiteChecks(unittest.TestCase):
         r = site(temp)["F141"]
         self.assertEqual((r["status"], r["evidence"]["variants_with_temporary_redirects"]), ("WARN", ["http://e.test/"]))
         self.assertEqual(site({"https://e.test/": (200, H, b"ok")})["F141"]["status"], "INFO")
+
+
+class PageChoice(unittest.TestCase):
+    """A small sample holds menu pages and content; legal pages come last and feeds are never read as pages."""
+
+    def test_crawl_reads_content_before_legal_pages(self):
+        O, calls = "https://e.test", []
+        def doc(links, menu=""):
+            return ("<html><head><title>T</title></head><body><nav>" + menu + "</nav><main>" + "".join(
+                f"<a href='{u}'>{u}</a>" for u in links) + "</main></body></html>").encode()
+        menu = "".join(f"<a href='{u}'>m</a>" for u in ("/about/", "/accessibility/", "/articles/", "/contact/"))
+        articles = [f"/articles/story-{n}/" for n in range(1, 6)]
+        routes = {O + u: (200, H, doc([])) for u in ("/about/", "/accessibility/", "/contact/", "/privacy/", "/terms/", *articles)}
+        routes[O + "/articles/"] = (200, H, doc(articles))
+        start = doc(["/privacy/", "/terms/", "/feed.xml", "/feed/", "/articles/story-1/"], menu).decode()
+        _res, stats = s.analyse_html(start, O + "/", H)
+        self.assertEqual(stats["menu_urls"], [O + u for u in ("/about/", "/accessibility/", "/articles/", "/contact/")])
+        def one(url, method, max_bytes):
+            calls.append(url[len(O):])
+            return fake_server(routes)(url, method, max_bytes)
+        with mock.patch.object(s, "_one_request", one), mock.patch.object(s, "DELAY", 0):
+            s.crawl(O + "/", stats["internal_urls"], 8, [], "ok", start_stats=stats)
+        self.assertEqual(len(calls), 8)
+        self.assertIn("/articles/", calls[:6])
+        self.assertGreaterEqual(sum(u.startswith("/articles/story") for u in calls), 4)
+        self.assertFalse({"/privacy/", "/terms/", "/feed.xml", "/feed/"} & set(calls))
+
+    def test_section_with_fewest_pages_comes_next(self):
+        import collections
+        import seo_crawl
+        q = ["https://e.test/a/1", "https://e.test/a/2", "https://e.test/b/1"]
+        got = seo_crawl._next_page(q, 1, set(), collections.Counter({"a": 1}))
+        self.assertEqual((got, len(q)), ("https://e.test/b/1", 2))
+
+    def test_unclosed_tags_do_not_turn_the_page_into_a_menu(self):
+        _res, stats = s.analyse_html("<nav><ul><li><a href='/m'>m</a></nav><p><a href='/c'>c</a>", "https://e.test/", H)
+        self.assertEqual(stats["menu_urls"], ["https://e.test/m"])
+
+
+class DateSignals(unittest.TestCase):
+    """F074 and F075 get a first signal from dates. Only dates are kept, never the text around them."""
+
+    def test_text_later_than_the_last_change(self):
+        r = page("<meta property='article:modified_time' content='2022-01-18T10:00:00+05:30'>",
+                 "<main><p>The report of December 2022 changed this.</p></main>")["F074"]
+        self.assertEqual((r["status"], r["evidence"]["later_dates_in_the_text"]), ("INFO", ["2022-12-01"]))
+        self.assertNotIn("changed this", str(r))
+        same = page("<meta property='article:modified_time' content='2022-01-18'>", "<p>Written on 18 January 2022.</p>")["F074"]
+        self.assertEqual(same["evidence"]["date_questions"], [])
+
+    def test_impossible_dates_are_a_warning(self):
+        md = "<time itemprop='datePublished' datetime='2024-05-02'>x</time><time itemprop='dateModified' datetime='2024-05-01'>y</time>"
+        self.assertEqual(page(body=md)["F074"]["status"], "WARN")
+        self.assertEqual(page("<meta property='article:published_time' content='2999-01-01'>")["F074"]["status"], "WARN")
+
+    def test_a_list_of_articles_has_no_date_of_its_own(self):
+        item = "<article><time itemprop='datePublished' datetime='{}'>x</time></article>"
+        self.assertNotIn("F074", page(body=item.format("2021-12-29") + item.format("2021-06-30")))
+
+    def test_passed_dates(self):
+        r = page(body="<p>First full edition: <time datetime='2020-11-30T23:00+05:30'>30 November</time></p>")
+        self.assertEqual(r["F075"]["evidence"]["dates_that_have_passed"], ["2020-11-30"])
+        self.assertNotIn("F074", r)                          # the page declares no date of its own
+        self.assertNotIn("F075", page(body="<time datetime='2999-01-01'>later</time>"))
+        for bad in ("2020-13-40", "soon", ""):
+            self.assertNotIn("F075", page(body=f"<time datetime='{bad}'>x</time>"), bad)
+
+    def test_sampled_pages_and_the_sitemap(self):
+        O = "https://e.test"
+        html = b"<html><head><title>T</title><meta property='article:modified_time' content='2022-01-18'></head><body><h1>A</h1></body></html>"
+        with mock.patch.object(s, "_one_request", fake_server({O + "/a": (200, H, html)})), mock.patch.object(s, "DELAY", 0):
+            out = s.crawl(O + "/", [O + "/a"], 3, [], "ok", site={"sitemap_lastmod": [[O + "/a", "2026-12-01"]]})
+        r = {x["id"]: x for x in s.merge_crawl_results([], out)}["F074"]
+        self.assertEqual(r["evidence"]["sampled_pages"][0]["date_questions"], ["the sitemap gives a later change date than the page"])
+
+
+    def test_the_same_passed_date_on_every_page_points_to_the_template(self):
+        O = "https://e.test"
+        html = b"<html><head><title>T</title></head><body><h1>A</h1><p><time datetime='2020-11-30'>soon</time></p></body></html>"
+        routes = {O + f"/p{n}": (200, H, html) for n in range(4)}
+        with mock.patch.object(s, "_one_request", fake_server(routes)), mock.patch.object(s, "DELAY", 0):
+            out = {r["id"]: r for r in s.crawl(O + "/", list(routes), 6, [], "ok")}
+        self.assertEqual(out["F075"]["evidence"]["passed_dates_on_most_sampled_pages"], ["2020-11-30"])
+
+
+class ResponseTime(unittest.TestCase):
+    def check(self, *times, status=200):
+        left = list(times[1:])
+        def fetch(url, **kw):
+            t = left.pop(0)
+            return {"status": 200 if t else None, "ttfb_ms": t}
+        with mock.patch.object(s, "fetch", fetch):
+            return s.response_time_check({"status": status, "final_url": "https://e.test/", "ttfb_ms": times[0]})
+
+    def test_only_three_slow_answers_are_a_warning(self):
+        r = self.check(2400, 120, 130)
+        self.assertEqual((r["status"], r["evidence"]["ttfb_ms_middle_value"]), ("INFO", 130))
+        self.assertEqual(self.check(985, 453, 859)["status"], "INFO")
+        self.assertEqual(self.check(985, 900, 859)["status"], "INFO")
+        self.assertEqual(self.check(1985, 1900, 1859)["status"], "WARN")
+
+    def test_too_few_samples(self):
+        self.assertIsNone(self.check(2400, None))
+        self.assertIsNone(self.check(2400, status=404))
+        r = {x["id"]: x for x in s.analyse_http({"status": 200, "headers": {}, "final_url": "https://e.test/", "chain": [],
+                                                  "body": b"", "ttfb_ms": 2400, "truncated": False})}["F183"]
+        self.assertEqual(r["status"], "INFO")                  # one sample alone never becomes a job
 
 
 if __name__ == "__main__":

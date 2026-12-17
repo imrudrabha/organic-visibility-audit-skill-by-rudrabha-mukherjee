@@ -97,7 +97,7 @@ def _list(ids, limit=MAX_LIST):
     ids = list(ids)
     if len(ids) <= limit:
         return ", ".join(ids)
-    return ", ".join(ids[:limit]) + f" and {len(ids) - limit} more (full list in report.json)"
+    return ", ".join(ids[:limit]) + f" and {len(ids) - limit} more (the JSON file, made on request, lists all)"
 
 
 SCOPE_NOTE = ("This report records what was observed at the time shown. It is a good-faith technical opinion on search visibility, not a security test, a legal opinion or a certificate. Websites change; check a finding again before you act on it or share it.")
@@ -156,14 +156,31 @@ OPEN_REASON = {
     "SCRIPT-CRAWL": ("the automatic scan of several pages", "Run the scan again with a page crawl"),
     "REFERENCE": ("a background check", "Run the audit again"),
 }
-METHODS_USED = (("SCRIPT-", "scan"), ("MODEL-REVIEW", "page review"), ("RENDER", "browser test"),
+# The same for checks that were tried, but could not be answered (NOT-VERIFIABLE).
+TRIED_REASON = {
+    "OWNER-DATA": ("data that only you have, such as Search Console, Bing or server records",
+                   "Share an export or a screenshot of the report that is named"),
+    "LIVE-SEARCH": ("search results that this audit could not see", "Search by hand and note what shows"),
+    "MODEL-REVIEW": ("facts that the public pages do not show", "Share the facts"),
+    "RENDER": ("a browser test that was not possible here", "Open the pages in a browser and note what shows"),
+    "FIELD-DATA": ("speed data from real visitors, which is not public for this site", "Try the official speed test again later"),
+    "SCRIPT-HTML": ("facts that the page code does not show", "Share the facts"),
+    "SCRIPT-HTTP": ("records or keys that only you have", "Share the record that is named"),
+    "SCRIPT-CRAWL": ("pages that this audit did not read", "Run the scan again with a larger page crawl"),
+}
+METHODS_USED = (("MODEL-REVIEW", "page review"), ("RENDER", "browser test"),
                 ("LIVE-SEARCH", "live search"), ("FIELD-DATA", "real-visitor data"), ("OWNER-DATA", "account data"))
+REAL_RESULTS = ("PASS", "WARN", "FAIL", "INFO")   # results that show a method was really used
 WHO_FROM_ROLE = {"Developer or hosting administrator": "Web developer", "Developer or content editor": "Web developer",
                  "Content editor": "Writer", "Site owner": "Owner"}
 PASSED_FIRST = ("F138", "F116", "F107", "F041", "F049", "F038", "F157", "F145")
 MAX_PASSED_SHOWN = 5
 TOP_JOBS = 3
 DONE_DEFAULT = "A new audit shows this check as passed."
+DETAILS = ("short", "full")
+SHORT_NOTE = "This is the short report. A separate full report lists every check with its evidence."
+FULL_NOTE = "This is the full report: every check with its evidence. The short report has only what most readers need."
+RETEST_ONCE = "After a fix, run the audit again: the same check should then read PASS."
 SCOPE_CHIP = "SEO · AEO · GEO · Local · Image · Video"
 SNAPSHOT_CHIP = "A snapshot of today, not a ranking promise"
 NO_SCORE = "No score or grade. Real counts only."
@@ -213,6 +230,47 @@ def _plain_of(f, cat):
 
 
 MAX_WHY = 240
+_SOURCE_FIRST = re.compile(r"^https?://\S+,? (?:read|checked|opened)(?: on)? [0-9]{4}-[0-9]{2}-[0-9]{2}\s*[:,.-]\s*")
+_READ_PAGE = re.compile(r"(https?://[^\s<>\"')\]]+)[^0-9]{0,40}?([0-9]{4}-[0-9]{2}-[0-9]{2})")
+
+
+def _measured(values, limit=260):
+    """A scanner result's values as words ("pages checked: 11; issues: none"), whole items only."""
+    out = ""
+    for k, v in (values or {}).items():
+        if isinstance(v, (dict, list)) and v:
+            v = em._short_json(v, 120)
+        v = {None: "not known", True: "yes", False: "no"}.get(v, v) if v is None or isinstance(v, bool) else v
+        item = f"{k.replace('_', ' ')}: {'none' if v in ([], {}, '') else v}"
+        if len(out) + len(item) + 2 > limit:
+            if out:
+                break
+            item = _short(item, limit)
+        out += ("; " if out else "") + item
+    return clean(out)
+
+
+def _saw(f, obs, limit):
+    """What we saw, for the tables: the auditor's evidence, or the scanner's note with what it measured."""
+    text = f["what_we_saw"] or ""
+    if f["source"] == "scanner":
+        o = next((obs[i] for i in f["evidence_ids"] if i in obs and obs[i]["raw_status"] == f["status"]), None)
+        found = _measured(o["values"]) if o else ""
+        if found:
+            text = ("" if text.startswith(("{", "[")) else text + " ") + f"Measured: {found}."
+    return _short(text, limit)
+
+
+def _pages_read(model):
+    """Every page named with a read date in the auditor's evidence: (address, date, factor IDs)."""
+    pages = {}
+    for o in model["observations"]:
+        if o["kind"] == "model-finding":
+            for url, day in _READ_PAGE.findall(str(o["values"].get("evidence") or "") + " " + str(o.get("note") or "")):
+                ids = pages.setdefault((url.rstrip(".,;:"), day), [])
+                if o["factor_id"] not in ids:
+                    ids.append(o["factor_id"])
+    return [[url, day, ", ".join(ids)] for (url, day), ids in sorted(pages.items())]
 
 
 def _first_sentences(text, limit=MAX_WHY):
@@ -230,10 +288,28 @@ def _first_sentences(text, limit=MAX_WHY):
 def _why(f, plain):
     if plain.get("why"):
         return _first_sentences(_plain_text(plain["why"]))
-    saw = (f.get("what_we_saw") or "").strip()
+    saw = _SOURCE_FIRST.sub("", (f.get("what_we_saw") or "").strip())
     if saw and not saw.startswith(("{", "[")):
         return _first_sentences(_plain_text(saw))
     return plain.get("check") or _plain_text(f["title"])
+
+
+def _methods_used(model):
+    """The methods that gave at least one real result. A scanner result counts as the scan, whatever the factor's own
+    method is; "could not be checked" and "does not apply" never count as use."""
+    obs = {o["obs_id"]: o for o in model["observations"]}
+    used = set()
+    for f in model["findings"]:
+        for oid in f["evidence_ids"]:
+            o = obs.get(oid) or {}
+            # A note about real-visitor or account data is not yet use of that data: it takes a verdict (for account
+            # data, at least evidence).
+            if o.get("kind") == "model-finding" and o["raw_status"] == "INFO" and (
+                    f["method"] == "FIELD-DATA" or f["method"] == "OWNER-DATA" and not o["values"].get("evidence")):
+                continue
+            if o.get("raw_status") in REAL_RESULTS:
+                used.add("scan" if o["kind"] == "scanner-result" else dict(METHODS_USED).get(f["method"], "page review"))
+    return [label for label in ("scan",) + tuple(v for _k, v in METHODS_USED) if label in used]
 
 
 def reader(model):
@@ -245,29 +321,30 @@ def reader(model):
     total = web["total"]
     open_n = web["unassessed"] + by["NOT-VERIFIABLE"]
     website = [f for f in model["findings"] if f["catalogue"] == "website"]
-    open_by = {}
+    open_by, tried = {}, {}
     for f in website:
         if f["status"] == "NOT-VERIFIABLE":
             open_by[f["method"]] = open_by.get(f["method"], 0) + 1
+            tried[f["method"]] = tried.get(f["method"], 0) + 1
     for method, block in (web.get("by_method") or {}).items():
         if block["unassessed"]:
             open_by[method] = open_by.get(method, 0) + block["unassessed"]
     if sum(open_by.values()) != open_n:                # an older model without by_method: one honest group
         open_by = {"": open_n} if open_n else {}
-    groups = [(n,) + OPEN_REASON.get(m, ("more checks", "Run the full audit"))
-              for m, n in sorted(open_by.items(), key=lambda kv: (-kv[1], kv[0])) if n]
-    assessed_by = {m: b["assessed"] for m, b in (web.get("by_method") or {}).items()}
-    used = [label for prefix, label in METHODS_USED
-            if any(m.startswith(prefix) and n for m, n in assessed_by.items())]
+    reasons = {}
+    for m, n in open_by.items():
+        for count, words in ((tried.get(m, 0), TRIED_REASON), (n - tried.get(m, 0), OPEN_REASON)):
+            key = words.get(m) or OPEN_REASON.get(m, ("more checks", "Run the full audit"))
+            reasons[key] = reasons.get(key, 0) + count
+    groups = [(n,) + key for key, n in sorted(reasons.items(), key=lambda kv: (-kv[1], kv[0])) if n]
+    used = _methods_used(model)
     chips = [SCOPE_CHIP] + (["Methods used: " + ", ".join(used)] if used else [])
-    if not assessed_by.get("OWNER-DATA"):
+    if "account data" not in used:
         chips.append("No account data connected")
     chips.append(SNAPSHOT_CHIP)
 
     # ---- things to fix: FAIL first, then WARN; findings with the same job text become one job
-    def rank(f):
-        return (0 if f["status"] == "FAIL" else 1, em.SEVERITY_WEIGHT.get(f["severity"], 9), f["factor_id"])
-    issues = sorted([f for f in model["findings"] if f["status"] in ("FAIL", "WARN")], key=rank)
+    issues = sorted([f for f in model["findings"] if f["status"] in ("FAIL", "WARN")], key=em.issue_rank)
     items = {}
     for f in issues:
         p = _plain_of(f, cat)
@@ -323,8 +400,8 @@ def reader(model):
         headline = f"{total - open_n} of {total} checks done. {_n(n_fix, 'thing', 'things')} to fix."
         sub = f"This audit covers {total} possible checks."
         if open_by.get("OWNER-DATA"):
-            sub += (f" {open_by['OWNER-DATA']} of the {open_n} open checks need your own Search Console or Bing "
-                    "account data.")
+            sub += (f" {open_by['OWNER-DATA']} of the {open_n} open checks need data that only you have, such as "
+                    "Search Console or Bing reports.")
         sub += " Open checks are not known to be fine."
         if man["run_state"] == "partial":
             sub += " The run did not finish, so these numbers are partial."
@@ -339,100 +416,44 @@ def reader(model):
     }
 
 
-def outline(model):
-    """The report as a list of blocks. The reader's part uses its own kinds ('meta', 'chips', 'hero', 'jobs',
-    'areas', 'checks', 'passed', 'closing'); the rest are ('title'|'h2'|'h3'|'p'|'note', text[, anchor]),
-    ('list', [text]) and ('table', caption, headers, rows, widths). HTML, PDF, DOCX and Markdown all render this
-    same list."""
-    man, cov, summ = model["manifest"], model["coverage"], model["summary"]
-    R = reader(model)
-    B = [("meta", R["meta"]), ("title", REPORT_TITLE), ("chips", R["chips"]), ("note", SCOPE_NOTE)]
-    B.append(("h2", "At a glance", "glance"))
-    B.append(("hero", R["hero"]))
-    jobs = R["jobs"]
-    top = jobs[:TOP_JOBS]
-    B.append(("h2", "Your top job" if len(top) == 1 else f"Your top {len(top)} jobs" if top else "Your top jobs", "jobs"))
-    if top:
-        B.append(("jobs", top))
-    else:
-        B.append(("p", "No job is needed from the checks that ran. The open checks are not known to be fine."))
-    B.append(("h2", f"{len(AREAS)} areas", "areas"))
-    B.append(("areas", R["areas"]))
-    B.append(("note", NOTHING_FLAGGED_NOTE))
-    B.append(("h2", "Your checklist", "checklist"))
-    B.append(("h3", f"Things to fix ({_n(R['findings_to_fix'], 'finding', 'findings')} in "
-                    f"{_n(len(jobs), 'job', 'jobs')})"))
-    if jobs:
-        B.append(("checks", [dict(j, top=n < TOP_JOBS) for n, j in enumerate(jobs)]))
+def _short_details(B, model):
+    """The short report: only the findings to fix, with their evidence, and the limits of the run."""
+    issues = sorted([f for f in model["findings"] if f["status"] in ("FAIL", "WARN")], key=em.issue_rank)
+    B.append(("h3", "What to fix, with the evidence"))
+    obs = {o["obs_id"]: o for o in model["observations"]}
+    if issues:
+        B.append(("p", RETEST_ONCE))
+        B.append(("table", "Findings to fix", ["Factor", "Status", "Severity", "What we saw", "How to fix it"],
+                  [[f"{f['factor_id']} {f['title']}", f["status"], f["severity"] or "-", _saw(f, obs, 700),
+                    f["fix"]] for f in issues], [0.18, 0.08, 0.11, 0.36, 0.27]))
     else:
         B.append(("p", "Nothing to fix from the checks that ran."))
-    B.append(("h3", f"Still open ({R['open']})"))
-    if R["open_groups"]:
-        rows = [[str(n), need, how] for n, need, how in R["open_groups"]] + [[str(R["open"]), "Total still open", ""]]
-        B.append(("table", "Still open", ["Checks", "What they need", "How to close them"], rows, [0.12, 0.44, 0.44]))
-    else:
-        B.append(("p", "Every check got an answer in this run."))
-    B.append(("h3", f"Notes for you ({R['notes']})"))
-    B.append(("p", f"Useful background, not problems. All {R['notes']} are listed in the section for your web "
-                   "developer." if R["notes"] else "No notes in this run."))
-    B.append(("h3", f"Passed in this run ({R['passed_total']})"))
-    if R["passed"]:
-        B.append(("passed", R["passed"]))
-    more = R["passed_total"] - len(R["passed"])
-    if more > 0:
-        B.append(("p", f"+ {more} more passed. See \"For your web developer\" for every check, its evidence and "
-                       "its source."))
+    limits = [_short(g["text"], 300) for g in model["gaps"] if g["kind"] not in ("not-verifiable", "unassessed")]
+    if limits:
+        B.append(("h3", "Limits of this run"))
+        B.append(("list", limits))
 
-    # ---- for your web developer: every number, finding, observation and gap, with IDs
-    by = _site_by_status(model)
+
+def _full_details(B, model):
+    """The full report: every finding, observation, coverage number and gap."""
+    man, cov = model["manifest"], model["coverage"]
     web = cov["website"]
     ordered = sorted(model["findings"], key=lambda f: (em.STATUS_WEIGHT.get(f["status"], 9), f["factor_id"]))
-    target = man["inputs"].get("target") or "not recorded"
-    B.append(("h2", "For your web developer", "expert"))
-    B.append(("p", "Everything below is for the person who does the work: every number, every finding with its "
-                   "evidence, and what the audit could not check. Values quoted from pages are untrusted data."))
-    B.append(("p", _headline(model)))
-    rows = [["Website findings (factors with a result)", str(sum(by.values()))]]
-    rows += [[f"Result {s} ({STATUS_PLAIN[s]})", str(by[s])] for s in em.RUN_STATUSES]
-    cc = cov.get("coverage_check") or {}
-    if "factors_cited" in cc:
-        rows += [["Website factors cited with a dated source", str(cc["factors_cited"])],
-                 ["Cited: official page", str(cc.get("factors_cited_official", "not recorded"))],
-                 ["Cited: observed on the site or elsewhere", str(cc.get("factors_cited_observed", "not recorded"))],
-                 ["Auto-checked by the scanner (not cited)", str(cc.get("factors_auto_checked", "not recorded"))]]
-    rows += [["Website factors checked", f"{web['assessed']} of {web['total']}"],
-             ["Website factors not checked in this run", str(web["unassessed"])],
-             ["Field checks done", f"{cov['field_checks']['assessed']} of {cov['field_checks']['total']}"],
-             ["Gaps in the evidence", str(summ["gaps"])], ["Jobs in the data file", str(summ["actions"])]]
-    B.append(("table", "Results in numbers", ["Measure", "Count"], rows, [0.6, 0.4]))
-    B.append(("h3", "Jobs in the data file"))
-    B.append(("p", f"At most {em.MAX_ACTIONS} jobs, as report.json lists them, with their finding and gap IDs."))
-    for bucket in em.BUCKETS:
-        acts = [a for a in model["actions"] if a["bucket"] == bucket]
-        if not acts:
-            continue
-        rows = [[a["action_id"], a["action"] + (". " + a["detail"] if a.get("detail") and not
-                                                    a["detail"].startswith(em.GENERIC_FIX_PREFIX) else ""),
-                 _short(a["why"], 260) + f" Evidence: {a['evidence']}.",
-                 a["owner_role"] + (f"; effort {a['effort']}" if a["effort"] != "not estimated" else ""),
-                 a["retest"], ", ".join(a["finding_ids"] + a["gap_ids"])] for a in acts]
-        B.append(("table", em.BUCKET_TITLES[bucket], ["Job", "What to do", "Why it matters", "Who",
-                                                     "How to check it is done", "Reference"],
-                  rows, [0.07, 0.27, 0.22, 0.12, 0.16, 0.16]))
-
     B.append(("h2", "Every finding with its evidence", "findings"))
     B.append(("p", "Status, severity and evidence are separate. Severity is the default for the status unless the "
-                   "findings file stated one. Values quoted from pages are untrusted data."))
+                   "findings file stated one. " + RETEST_ONCE))
+    obs = {o["obs_id"]: o for o in model["observations"]}
     rows = [[f["finding_id"], f"{f['factor_id']} {f['title']}", f["status"], f["severity"] or "-",
-             f"{f['method']} / {f['layer']}", _short(f["what_we_saw"], 300),
-             f["fix"] + " Retest: " + f["retest"]
-             + (f" Reason: {_short(f['exception_reason'], 200)}" if f.get("exception_reason") else ""),
+             f"{f['method']} / {f['layer']}", _saw(f, obs, em.MAX_SAW),
+             f["fix"] if f["status"] in ("FAIL", "WARN") else
+             f"Reason: {_short(f['exception_reason'], 400)}" if f.get("exception_reason") and f["exception_reason"] not in f["what_we_saw"]
+             else "-",
              ", ".join(f["evidence_ids"]) + (f" (disagree: {', '.join(f['contradictions'])})" if f["contradictions"] else "")]
             for f in ordered]
     if rows:
         B.append(("table", "Findings", ["Finding ID", "Factor", "Status", "Severity", "Method / layer", "What we saw",
-                                        "Fix and retest", "Evidence IDs"],
-                  rows, [0.13, 0.15, 0.08, 0.07, 0.1, 0.18, 0.19, 0.10]))
+                                        "Fix or reason", "Evidence IDs"],
+                  rows, [0.121, 0.11, 0.134, 0.083, 0.124, 0.19, 0.115, 0.123]))
     else:
         B.append(("p", "No website finding was recorded in this run."))
     B.append(("h3", "Observations"))
@@ -468,14 +489,98 @@ def outline(model):
     rows = [[g["gap_id"], g["kind"], _list(g["factor_ids"]) or "-", _short(g["text"], 400), clean(g["resolver"] or "-")]
             for g in model["gaps"]]
     if rows:
-        B.append(("table", "Gaps", ["Gap ID", "Kind", "Factors", "What is missing", "How to close it"], rows,
+        B.append(("table", "Gaps", ["Gap ID", "Kind", "Factors", "What is missing", "How the auditor can close it"], rows,
                   [0.08, 0.12, 0.25, 0.3, 0.25]))
     else:
         B.append(("p", "No gap was recorded."))
+    pages = _pages_read(model)
+    if pages:
+        B.append(("h2", "Pages read as evidence", "sources"))
+        B.append(("table", "Pages read", ["Page", "Read on", "Used for"], pages, [0.5, 0.12, 0.38]))
+
+
+def outline(model, detail="full"):
+    """The report as a list of blocks. detail: "short" (what the reader needs, and what to fix with its evidence) or
+    "full" (every check, observation and gap). The reader's part uses its own kinds ('meta', 'chips', 'hero', 'jobs',
+    'areas', 'checks', 'passed', 'closing'); the rest are ('title'|'h2'|'h3'|'p'|'note', text[, anchor]),
+    ('list', [text]) and ('table', caption, headers, rows, widths). HTML, PDF, DOCX and Markdown all render this
+    same list."""
+    if detail not in DETAILS:
+        raise em.ModelError([f"unknown detail {detail!r}; choose from {', '.join(DETAILS)}"])
+    full = detail == "full"
+    man, cov, summ = model["manifest"], model["coverage"], model["summary"]
+    R = reader(model)
+    B = [("meta", R["meta"]), ("title", REPORT_TITLE), ("chips", R["chips"]), ("note", SCOPE_NOTE),
+         ("note", FULL_NOTE if full else SHORT_NOTE)]
+    B.append(("h2", "At a glance", "glance"))
+    B.append(("hero", R["hero"]))
+    jobs = R["jobs"]
+    top = jobs[:TOP_JOBS]
+    B.append(("h2", "Your top job" if len(top) == 1 else f"Your top {len(top)} jobs" if top else "Your top jobs", "jobs"))
+    if top:
+        B.append(("jobs", top))
+    else:
+        B.append(("p", "No job is needed from the checks that ran. The open checks are not known to be fine."))
+    B.append(("h2", f"{len(AREAS)} areas", "areas"))
+    B.append(("areas", R["areas"]))
+    B.append(("note", NOTHING_FLAGGED_NOTE))
+    B.append(("h2", "Your checklist", "checklist"))
+    B.append(("h3", f"Things to fix ({_n(R['findings_to_fix'], 'finding', 'findings')} in "
+                    f"{_n(len(jobs), 'job', 'jobs')})"))
+    if jobs:
+        B.append(("checks", [dict(j, top=n < TOP_JOBS, say_done=n < TOP_JOBS or j["done_when"] != DONE_DEFAULT)
+                             for n, j in enumerate(jobs)]))
+    else:
+        B.append(("p", "Nothing to fix from the checks that ran."))
+    B.append(("h3", f"Still open ({R['open']})"))
+    if R["open_groups"]:
+        rows = [[str(n), need, how] for n, need, how in R["open_groups"]] + [[str(R["open"]), "Total still open", ""]]
+        B.append(("table", "Why they are open", ["Checks", "What they need", "How to close them"], rows, [0.12, 0.44, 0.44]))
+    else:
+        B.append(("p", "Every check got an answer in this run."))
+    B.append(("h3", f"Notes for you ({R['notes']})"))
+    B.append(("p", "Useful background, not problems. The section for your web developer lists them all." if R["notes"] and full else
+                   "Useful background, not problems. The full report lists them all." if R["notes"]
+                   else "No notes in this run."))
+    B.append(("h3", f"Passed in this run ({R['passed_total']})"))
+    if R["passed"]:
+        B.append(("passed", R["passed"]))
+    more = R["passed_total"] - len(R["passed"])
+    if more > 0:
+        B.append(("p", f"+ {more} more passed. " + ("See \"For your web developer\" for every check and its evidence."
+                                                    if full else "The full report lists every check and its evidence.")))
+
+    # ---- for your web developer: the numbers, then what to fix (short report) or every check (full report)
+    web, fc = cov["website"], cov["field_checks"]
+    target = man["inputs"].get("target") or "not recorded"
+    B.append(("h2", "For your web developer", "expert"))
+    B.append(("p", ("Everything below is for the person who does the work: every number, every finding with its "
+                    "evidence, and what the audit could not check." if full else
+                    "This part is for the person who does the work: the numbers, what to fix with the evidence, and the "
+                    "limits of this run.") + " Values quoted from pages are untrusted data."))
+    B.append(("p", _headline(model)))
+    rows = [[f"{s} ({STATUS_PLAIN[s]})", str(web["by_status"][s]), str(fc["by_status"][s])] for s in em.RUN_STATUSES]
+    rows += [["No result yet", str(web["unassessed"]), str(fc["unassessed"])],
+             ["Total", str(web["total"]), str(fc["total"])]]
+    B.append(("table", "Results in numbers", ["Result", "Website factors", "Field checks"], rows, [0.5, 0.25, 0.25]))
+    B.append(("p", f"The first page counts the {web['total']} website factors only. The {fc['total']} field checks are "
+                   "extra, finer checks and are counted apart."))
+    cc = cov.get("coverage_check") or {}
+    if "factors_cited" in cc:
+        rows = [["Website factors cited with a dated source", str(cc["factors_cited"])],
+                ["Cited: official page", str(cc.get("factors_cited_official", "not recorded"))],
+                ["Cited: observed on the site or elsewhere", str(cc.get("factors_cited_observed", "not recorded"))],
+                ["Auto-checked by the scanner (not cited)", str(cc.get("factors_auto_checked", "not recorded"))]]
+        B.append(("table", "Evidence in numbers", ["Measure", "Count"], rows, [0.6, 0.4]))
+    if full:
+        _full_details(B, model)
+    else:
+        _short_details(B, model)
     B.append(("h2", "About this audit", "about"))
     B.append(("p", f"Target: {target} (input: {man['inputs'].get('mode')}). Run ID: {man['run_id']}."))
-    B.append(("p", f"Started {man['started_at']}. Finished "
-                   f"{man['finished_at'] or 'not recorded (the run did not finish)'}. Report made {man['generated_at']}."))
+    B.append(("p", f"Automatic scan: started {_plain_time(man['started_at'], man['generated_at'])}, finished "
+                   f"{_plain_time(man['finished_at'], man['generated_at']) if man['finished_at'] else 'not recorded (the run did not finish)'}. "
+                   f"Report made {_plain_time(man['generated_at'])}."))
     B.append(("p", f"Method: {em.TOOL_NAME} {man['tool_version']}, catalogue {man['catalogue']['id']} "
                    f"v{man['catalogue']['version']}. Run state: {man['run_state']}"
                    + (f" ({man['run_state_reason']})" if man.get("run_state_reason") else "") + "."))
@@ -487,15 +592,6 @@ def outline(model):
     B.append(("closing", {"title": CLOSING_TITLE, "text": CLOSING_TEXT, "links": (REPO_URL, BRAND_URL),
                           "credit": brand_line(model)}))
     return [tuple(clean(x) if isinstance(x, str) else x for x in b) for b in B]
-
-
-def _site_by_status(model):
-    """Counts by status for the website audit (website factors and field checks)."""
-    counts = {s: 0 for s in em.RUN_STATUSES}
-    for f in model["findings"]:
-        if f["status"] in counts:
-            counts[f["status"]] += 1
-    return counts
 
 
 def _cited_line(model):
@@ -516,10 +612,13 @@ STATUS_PLAIN = {"PASS": "fine", "WARN": "should be improved", "FAIL": "a clear p
                 "NOT-APPLICABLE": "does not apply", "NOT-VERIFIABLE": "could not be checked"}
 
 
-def _plain_time(iso):
-    """'2026-12-11T09:30:00+01:00' -> '11 December 2026, 09:30 (UTC+01:00)'; anything else is returned as given."""
+def _plain_time(iso, zone_of=None):
+    """'2026-12-11T09:30:00+01:00' -> '11 December 2026, 09:30 (UTC+01:00)'; anything else is returned as given.
+    zone_of: another time whose time zone is used, so that one report shows one time zone."""
     try:
         d = datetime.datetime.fromisoformat(iso)
+        zone = datetime.datetime.fromisoformat(zone_of).tzinfo if zone_of else None
+        d = d.astimezone(zone) if zone and d.tzinfo else d
     except (TypeError, ValueError):
         return str(iso)
     off = d.strftime("%z")
@@ -528,14 +627,15 @@ def _plain_time(iso):
 
 
 def _headline(model):
-    s, man = model["summary"], model["manifest"]
-    by = _site_by_status(model)
+    man, web = model["manifest"], model["coverage"]["website"]
+    by = web["by_status"]
     if man["run_state"] == "blocked":
         return ("The site could not be audited in this run: access was refused or failed. No finding about the site "
                 "is made. " + (man.get("run_state_reason") or ""))
-    text = (f"{s['website_assessed']} of {s['website_total']} website factors have a status from this run "
-            f"({s['website_unassessed']} unassessed). {by['FAIL']} FAIL, {by['WARN']} WARN, {by['PASS']} PASS, "
-            f"{by['NOT-VERIFIABLE']} not verifiable.")
+    nv, un = by["NOT-VERIFIABLE"], web["unassessed"]
+    text = (f"{web['total'] - nv - un} of {web['total']} website checks have an answer: {by['FAIL']} FAIL, {by['WARN']} "
+            f"WARN, {by['PASS']} PASS, {by['INFO']} INFO and {by['NOT-APPLICABLE']} NOT-APPLICABLE. Still open: "
+            f"{nv} could not be checked (NOT-VERIFIABLE) and {un} with no result yet.")
     if man["run_state"] == "partial":
         text += " The run did not finish, so these numbers are partial."
     return text
@@ -665,7 +765,7 @@ def _html_reader(kind, data, e):
         out = ['<ul class="checks">']
         for j in data:
             tag = '<span class="tag">Top job</span>' if j["top"] else ""
-            extra = f'<p class="todo">Done when: {e(j["done_when"])}</p>' if j["top"] else ""
+            extra = f'<p class="todo">Done when: {e(j["done_when"])}</p>' if j["say_done"] else ""
             src = f"Who: {j['who']}" + (f" · Effort: {j['effort']}" if j["effort"] else "") + (
                 f" · Official guidance: {j['guidance']}" if j["guidance"] else "")
             out.append(f'<li class="item"><span class="box" aria-hidden="true">&#9744;</span><div><h4>{e(j["title"])} {tag}</h4>'
@@ -683,10 +783,10 @@ def _html_reader(kind, data, e):
     return ""
 
 
-def render_html(model):
-    blocks = outline(model)
+def render_html(model, detail="full"):
+    blocks = outline(model, detail)
     known = {f["finding_id"] for f in model["findings"]} | {o["obs_id"] for o in model["observations"]} \
-        | {g["gap_id"] for g in model["gaps"]}
+        | {g["gap_id"] for g in model["gaps"]} if detail == "full" else set()   # the short report has no such rows
     e = lambda s: html.escape(clean(s), quote=True)   # noqa: E731
     man = model["manifest"]
     target = re.sub(r"^https?://", "", man["inputs"].get("target") or "").split("/", 1)[0]
@@ -940,16 +1040,9 @@ class _PdfLayout:
         cols = [w * BODY for w in widths]
 
         def cell_lines(cells, bold):
-            out = []
-            for c, w in zip(cells, cols):
-                ls = wrap(c, size, w - 2 * pad, bold)
-                if len(ls) > 40:
-                    ls = ls[:39] + ["..."]
-                out.append(ls)
-            return out
+            return [wrap(c, size, w - 2 * pad, bold) for c, w in zip(cells, cols)]
 
-        def draw(cells, bold, fill):
-            ls = cell_lines(cells, bold)
+        def draw(ls, bold, fill):
             h = max(len(x) for x in ls) * lead + 2 * pad
             top = self.y
             if fill:
@@ -966,13 +1059,16 @@ class _PdfLayout:
 
         head_h = max(len(x) for x in cell_lines(headers, True)) * lead + 2 * pad
         self.ensure(head_h + lead * 2 + 2 * pad)
-        draw(headers, True, True)
+        head = cell_lines(headers, True)
+        draw(head, True, True)
         for r in rows:
-            h = max(len(x) for x in cell_lines(r, False)) * lead + 2 * pad
-            if self.y - h < MARGIN + 18:
-                self.new_page()
-                draw(headers, True, True)        # the header row repeats on each new page
-            draw(r, False, False)
+            ls = cell_lines(r, False)
+            for at in range(0, max(len(x) for x in ls), 60):     # a very long row goes on in the next one
+                part = [x[at:at + 60] for x in ls]
+                if self.y - max(len(x) for x in part) * lead - 2 * pad < MARGIN + 18:
+                    self.new_page()
+                    draw(head, True, True)       # the header row repeats on each new page
+                draw(part, False, False)
         self.y -= 8
 
 
@@ -1048,14 +1144,17 @@ def _pdf_reader(L, kind, data):
     elif kind == "jobs":
         for n, j in enumerate(data, 1):
             why = wrap(j["why"], 8.5, BODY - 40)
-            h = 30 + len(why) * 11 + 34
+            title = wrap(f"{n}. {j['title']}", 11, BODY - 44, True)
+            done = wrap(f"Done when: {j['done_when']}", 8, BODY - 40)
+            h = 30 + (len(title) - 1) * 13 + len(why) * 11 + 34 + (len(done) - 1) * 10
             L.ensure(h + 8)
             top = L.y
             L.ops.append(b"1 1 1 rg " + _stroke("#e5e7eb") + b" 0.8 w " + _round_rect(MARGIN, top - h, BODY, h, 8) + b" B 0 G 0 g")
             L.ops.append(_fill(RED if j["state"] == "bad" else AMBER) + b" %.2f %.2f 4 %.2f re f 0 g" % (MARGIN, top - h, h))
             L.ops.append(_icon(j["state"], MARGIN + 14, top - 22, 13))
-            L.text(MARGIN + 32, top - 19, f"{n}. {j['title']}", 11, True)
-            yy = top - 26
+            for k, line in enumerate(title):
+                L.text(MARGIN + 32, top - 19 - 13 * k, line, 11, True)
+            yy = top - 26 - 13 * (len(title) - 1)
             for line in why:
                 yy -= 11
                 L.text(MARGIN + 14, yy, line, 8.5, False, "#374151")
@@ -1063,7 +1162,8 @@ def _pdf_reader(L, kind, data):
             L.text(MARGIN + 14, yy, f"Who: {j['who']}" + (f"   Effort: {j['effort']}" if j["effort"] else ""), 8, True)
             yy -= 14
             L.ops.append(_checkbox(MARGIN + 14, yy - 1, 7))
-            L.text(MARGIN + 26, yy, f"Done when: {j['done_when']}"[:150], 8)
+            for k, line in enumerate(done):
+                L.text(MARGIN + 26, yy - 10 * k, line, 8)
             L.y = top - h - 8
     elif kind == "areas":
         cols, gap = 3, 6.0
@@ -1088,19 +1188,23 @@ def _pdf_reader(L, kind, data):
             src = f"Who: {j['who']}" + (f" · Effort: {j['effort']}" if j["effort"] else "") + (
                 f" · Official guidance: {j['guidance']}" if j["guidance"] else "")
             srcl = wrap(src, 7.2, BODY - 18)
-            h = 14 + len(why) * 11 + (12 if j["top"] else 0) + len(srcl) * 9 + 8
+            title = wrap(j["title"] + ("   [Top job]" if j["top"] else ""), 9.5, BODY - 18, True)
+            done = wrap("Done when: " + j["done_when"], 8, BODY - 18, True) if j["say_done"] else []
+            h = 14 + (len(title) - 1) * 12 + len(why) * 11 + (2 + 10 * len(done) if done else 0) + len(srcl) * 9 + 8
             L.ensure(h)
             top = L.y
             L.ops.append(b"0.92 G 0.5 w %.2f %.2f m %.2f %.2f l S 0 G" % (MARGIN, top, MARGIN + BODY, top))
             L.ops.append(_checkbox(MARGIN, top - 12, 8))
-            L.text(MARGIN + 16, top - 11, j["title"] + ("   [Top job]" if j["top"] else ""), 9.5, True)
-            yy = top - 14
+            for k, line in enumerate(title):
+                L.text(MARGIN + 16, top - 11 - 12 * k, line, 9.5, True)
+            yy = top - 14 - 12 * (len(title) - 1)
             for line in why:
                 yy -= 11
                 L.text(MARGIN + 16, yy, line, 8.5, False, "#374151")
-            if j["top"]:
-                yy -= 12
-                L.text(MARGIN + 16, yy, ("Done when: " + j["done_when"])[:160], 8, True)
+            yy -= 2 if done else 0
+            for line in done:
+                yy -= 10
+                L.text(MARGIN + 16, yy, line, 8, True)
             for line in srcl:
                 yy -= 9
                 L.text(MARGIN + 16, yy, line, 7.2, False, MUTED)
@@ -1158,9 +1262,9 @@ PDF_LOSS_NOTE = ("Some characters in this report (for example non-Latin scripts)
                  "standard fonts and appear as '?'. Use the HTML, DOCX or Markdown report for the full text.")
 
 
-def render_pdf(model):
+def render_pdf(model, detail="full"):
     L = _PdfLayout()
-    blocks = list(outline(model))
+    blocks = list(outline(model, detail))
     if _not_latin1(blocks):   # never lose text silently: say so on the first page
         blocks.insert(3, ("note", PDF_LOSS_NOTE))
     for b in blocks:
@@ -1484,7 +1588,7 @@ def _docx_reader(kind, data):
             out.append(_p([_run("\u2610  " + j["title"], True, 21)] + ([_run("   Top job", True, 16, AMBER)] if j["top"] else []),
                           after=20, keep=True))
             out.append(_p([_run(j["why"], size=19)], after=20, keep=True))
-            if j["top"]:
+            if j["say_done"]:
                 out.append(_p([_run("Done when: " + j["done_when"], True, 18)], after=20, keep=True))
             out.append(_p([_run(src, size=16, colour=MUTED)], after=140))
         return "".join(out)
@@ -1503,9 +1607,9 @@ def _docx_reader(kind, data):
     return ""
 
 
-def render_docx(model):
+def render_docx(model, detail="full"):
     body = []
-    for b in outline(model):
+    for b in outline(model, detail):
         kind = b[0]
         if kind == "title":
             body.append(_para(b[1], "Title"))
@@ -1585,7 +1689,7 @@ def _md_reader(kind, data):
     if kind == "checks":
         return "\n".join(
             f"- [ ] **{t(j['title'])}**" + (" (top job)" if j["top"] else "") + f": {t(j['why'])}"
-            + (f" Done when: {t(j['done_when'])}" if j["top"] else "")
+            + (f" Done when: {t(j['done_when'])}" if j["say_done"] else "")
             + f" *Who: {t(j['who'])}" + (f" · Effort: {t(j['effort'])}" if j["effort"] else "")
             + (f" · Official guidance: {t(j['guidance'])}" if j["guidance"] else "") + "*" for j in data)
     if kind == "passed":
@@ -1597,9 +1701,9 @@ def _md_reader(kind, data):
     return ""
 
 
-def render_markdown(model):
+def render_markdown(model, detail="full"):
     out = []
-    for b in outline(model):
+    for b in outline(model, detail):
         kind = b[0]
         if kind == "title":
             out.append(f"# {_md_text(b[1])}")
@@ -1696,18 +1800,32 @@ RENDERERS = {"html": render_html, "pdf": render_pdf, "docx": render_docx, "md": 
              "json": render_json, "csv": render_csv}
 
 
-def render_all(model, out_dir, formats=FORMATS, overwrite=True):
-    """Validate the model once, then write each requested format atomically. Returns the file names written."""
+def output_names(formats, detail="both"):
+    """[(file name, format, detail)] for the chosen formats. The short report is report.<format> and the full report
+    is report-full.<format>; JSON and CSV hold all the data, so they have one version."""
+    out = []
+    for fmt in formats:
+        if fmt in ("json", "csv"):
+            out.append((FILE_NAMES[fmt], fmt, None))
+            if fmt == "csv":
+                out.append(("coverage.csv", "coverage", None))
+            continue
+        for d in DETAILS if detail == "both" else (detail,):
+            name = FILE_NAMES[fmt]
+            out.append((name if d == "short" else name.replace("report.", "report-full."), fmt, d))
+    return out
+
+
+def render_all(model, out_dir, formats=FORMATS, overwrite=True, detail="both"):
+    """Validate the model once, then write each requested format atomically. Returns the file names written.
+    detail: "short", "full" or "both" (two files for each of HTML, PDF, DOCX and Markdown)."""
     em.validate_model(model, em.load_catalogue())
     os.makedirs(out_dir, exist_ok=True)
     written = []
-    for fmt in formats:
-        data = RENDERERS[fmt](model)
-        em.write_bytes_atomic(os.path.join(out_dir, FILE_NAMES[fmt]), data, overwrite)
-        written.append(FILE_NAMES[fmt])
-        if fmt == "csv":
-            em.write_bytes_atomic(os.path.join(out_dir, "coverage.csv"), render_coverage_csv(model), overwrite)
-            written.append("coverage.csv")
+    for name, fmt, d in output_names(formats, detail):
+        data = render_coverage_csv(model) if fmt == "coverage" else RENDERERS[fmt](model, d) if d else RENDERERS[fmt](model)
+        em.write_bytes_atomic(os.path.join(out_dir, name), data, overwrite)
+        written.append(name)
     return written
 
 
@@ -1726,13 +1844,15 @@ def main(argv=None):
     ap.add_argument("--input", required=True, help="scan.json, findings.json or a report model")
     ap.add_argument("--out-dir", required=True, help="folder for the reports (created when missing)")
     ap.add_argument("--formats", default=",".join(FORMATS), help="comma-separated: " + ",".join(FORMATS))
+    ap.add_argument("--detail", choices=DETAILS + ("both",), default="both",
+                    help="short: report.* with what most readers need; full: report-full.* with every check; both (default)")
     ap.add_argument("--coverage", help="coverage.json from coverage_check.py verify")
     ap.add_argument("--findings", help="findings.json (model findings)")
     ap.add_argument("--overwrite", action="store_true", help="replace report files that already exist in --out-dir")
     a = ap.parse_args(argv)
     try:
         fmts = parse_formats(a.formats)
-        names = [FILE_NAMES[f] for f in fmts] + (["coverage.csv"] if "csv" in fmts else [])
+        names = [n for n, _f, _d in output_names(fmts, a.detail)]
         if os.path.islink(a.out_dir):
             raise em.ModelError([f"{a.out_dir} is a link; give a normal folder"])
         why = [w for w in (em.output_problem(os.path.join(a.out_dir, n), a.overwrite) for n in names) if w]
@@ -1740,7 +1860,7 @@ def main(argv=None):
             raise em.ModelError(why)
         model = em.model_from_files(a.input, coverage=a.coverage, findings=a.findings)
         try:
-            written = render_all(model, a.out_dir, fmts, a.overwrite)
+            written = render_all(model, a.out_dir, fmts, a.overwrite, a.detail)
         except FileExistsError as e:
             raise em.ModelError([f"{e} already exists; choose a new folder, or add --overwrite to replace it"])
     except em.ModelError as e:

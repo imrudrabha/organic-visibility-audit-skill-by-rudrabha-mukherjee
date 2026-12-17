@@ -7,10 +7,10 @@
 | Title | Organic Visibility Audit Skill by Rudrabha Mukherjee |
 | Purpose | End-to-end, evidence-based organic visibility audit (SEO, AEO, GEO) of any website from a catalogue of 411 factors and 41 field checks, for AI assistants that read Agent Skills |
 | Document ID | organic-visibility-audit-skill-by-rudrabha-mukherjee |
-| Current version | 1.1.0 |
-| Status | v1.1.0 (17 December 2026): a simpler report in plain words. See the changelog below |
+| Current version | 1.2.0 |
+| Status | v1.2.0 (18 December 2026): better audits and a shorter report. See the changelog below |
 | Created | 11 December 2026 |
-| Last updated | 17 December 2026 |
+| Last updated | 18 December 2026 |
 | Conceived, designed and owned by | Rudrabha Mukherjee |
 | Copyright | Copyright 2026 Rudrabha Mukherjee. Code Apache-2.0; documents and catalogues CC BY 4.0. See policies/NOTICE.md |
 | Source catalogue | RM-SEO-001 v1.0.0, 11 December 2026 |
@@ -21,11 +21,25 @@
 
 | Version | Date | Summary |
 |---|---|---|
+| 1.2.0 | 18 Dec 2026 | A short report to share and a full report with every check; one set of totals; better page choice in a crawl; first signals for old or disagreeing dates; answer time measured three times; a starter file for the answers |
 | 1.1.0 | 17 Dec 2026 | A simpler report: real counts, top three jobs, 17 areas and one checklist; plain words for all 411 factors; QR code for the project page |
 | 1.0.1 | 11 Dec 2026 | Fixes after an independent review: more careful verdicts when a site blocks or rate-limits the scan, stops on every 429 or 503, every robots tag read, IPv6 address hosts, updated install notes |
 | 1.0.0 | 11 Dec 2026 | First release: website audit (411 factors, 41 field checks), YouTube owner checklist (66 factors), scripts, source register, notice, privacy and records |
 
 ## Changelog
+
+### 1.2.0 (18 December 2026)
+
+Better audits and a shorter report.
+
+- **Two report files:** `report` is short and made to share: plain words first, then what to fix with its evidence. `report-full` lists every check and the pages read as evidence.
+- **One set of totals:** every page of the report now gives the same numbers. The 41 field checks are counted apart.
+- **Corrected:** the report names only the methods that gave a result; the person you name for a job is kept; evidence and "Done when" lines are no longer cut.
+- **Better page choice:** a crawl reads menu pages and content pages in turn, leaves legal pages to the end and skips feeds.
+- **Dates:** the scanner points out dates that disagree or have passed, so that the review can look at them.
+- **Speed:** the server's answer time is measured three times, and only three very slow answers give a warning.
+- **Starter file:** `coverage_check.py start` writes a `findings.json` with one entry for each factor that still needs an answer, and `fill` adds the answers. Groups such as a shop or video can be marked as not applicable in one step.
+- **Clearer instructions:** repeated and unclear parts of the method were rewritten.
 
 ### 1.1.0 (17 December 2026)
 
