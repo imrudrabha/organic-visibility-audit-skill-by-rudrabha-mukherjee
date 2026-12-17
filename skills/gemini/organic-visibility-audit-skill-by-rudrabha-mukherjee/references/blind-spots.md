@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Known blind-spot register
 
-Check every row at every audit. In the report, say "applies" or "does not apply" for each one.
+Check every row at every audit. Write down only the rows that apply: put the row ID in the note of the result it touches (for example "B06: 10 pages read"). Rows that do not apply need no text.
 
 | ID | Blind spot | Why it hides problems | Resolver |
 |---|---|---|---|

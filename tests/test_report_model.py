@@ -363,6 +363,90 @@ class PlainWords(unittest.TestCase):
                          ("Visitors cannot tell.", "The first screen says what the site offers.", "Low", "Writer"))
         self.assertEqual(job["title"], cat["website"]["F001"]["plain_fix"])
 
+    def test_methods_used_need_a_real_result(self):
+        rows = [{"id": "F104", "status": "NOT-VERIFIABLE", "note": "only the owner can see this"},
+                {"id": "F311", "status": "NOT-VERIFIABLE", "note": "needs the owner's account data"},
+                {"id": "F181", "status": "NOT-VERIFIABLE", "note": "no real-visitor data was found"},
+                {"id": "F061", "status": "PASS", "evidence_class": "observed", "confidence": "high",
+                 "evidence": "https://shop.example.test/ read 2026-12-11: own survey figures."}]
+        chips = rr.reader(em.build_model(scan=load("clean.scan.json"), findings=rows, run_id=RUN_ID, now=NOW))["chips"]
+        self.assertIn("Methods used: scan, page review", chips)
+        self.assertIn("No account data connected", chips)
+        # a remark about such data is not use of it
+        for i in (1, 2):
+            rows[i] = dict(rows[i], status="INFO", note="one lab reading or general remark, no such data was read")
+        chips = rr.reader(em.build_model(scan=load("clean.scan.json"), findings=rows, run_id=RUN_ID, now=NOW))["chips"]
+        self.assertIn("Methods used: scan, page review", chips)
+        self.assertIn("No account data connected", chips)
+        rows[1] = {"id": "F311", "status": "INFO", "evidence": "file:listing.png 2026-12-11", "note": "the owner showed the listing: name and address are right"}
+        chips = rr.reader(em.build_model(scan=load("clean.scan.json"), findings=rows, run_id=RUN_ID, now=NOW))["chips"]
+        self.assertIn("Methods used: scan, page review, account data", chips)
+        self.assertNotIn("No account data connected", chips)
+
+    def test_auditor_owner_and_words_win(self):
+        cat = em.load_catalogue()
+        self.assertNotEqual(cat["website"]["F001"]["who"], "Owner")
+        done = "The first screen says in one plain sentence what the site offers, for whom it is meant and where a new " \
+               "visitor should start, and a person who has never seen the site can repeat it after ten seconds."
+        self.assertTrue(160 < len(done) <= 200)
+        rows = [{"id": "F001", "status": "WARN", "evidence": "scan:F001=WARN", "who": "Owner", "done_when": done,
+                 "job": "Say in one sentence what the site offers and where a new visitor should begin"}]
+        m = em.build_model(findings=rows, run_id=RUN_ID, now=NOW)
+        self.assertEqual(rr.reader(m)["jobs"][0]["who"], "Owner")
+        for detail in rr.DETAILS:                              # nothing is cut in the PDF
+            self.assertEqual(" ".join(pdf_text(rr.render_pdf(m, detail)).split()).count(done), 2, detail)
+
+    def test_auditor_words_describe_a_confirmed_scanner_verdict(self):
+        scan = load("mixed-defect.scan.json")
+        rows = [{"id": "F151", "status": "WARN", "evidence_class": "observed", "confidence": "high",
+                 "evidence": "https://shop.example.test/ read 2026-12-11: three hops.", "note": "Three hops, all on old links."}]
+        f = next(x for x in em.build_model(scan=scan, findings=rows)["findings"] if x["factor_id"] == "F151")
+        self.assertEqual((f["what_we_saw"], f["evidence_class"]), 
+                         ("https://shop.example.test/ read 2026-12-11: three hops. Three hops, all on old links.", "observed"))
+
+    def test_evidence_is_complete_and_comes_before_the_note(self):
+        ev = "https://shop.example.test/a-page read 2026-12-11: " + "the contact link is broken and gives a 404 page; " * 18 + "END"
+        rows = [{"id": "F061", "status": "WARN", "evidence_class": "observed", "confidence": "high", "evidence": ev,
+                 "note": "B06: ten pages read."},
+                {"id": "F062", "status": "NOT-VERIFIABLE", "note": "Only the owner can show this record."}]
+        m = em.build_model(scan=load("clean.scan.json"), findings=rows, run_id=RUN_ID, now=NOW)
+        f = next(x for x in m["findings"] if x["factor_id"] == "F061")
+        self.assertEqual(f["what_we_saw"], ev + " B06: ten pages read.")
+        for text in (html_text(rr.render_html(m)), " ".join(pdf_text(rr.render_pdf(m)).split())):
+            self.assertIn("END B06", text)
+        self.assertFalse(rr.reader(m)["jobs"][-1]["why"].startswith("http"))
+        blocks = {b[1]: b[3] for b in rr.outline(m) if b[0] == "table"}
+        self.assertEqual(blocks["Pages read"], [["https://shop.example.test/a-page", "2026-12-11", "F061"]])
+        self.assertEqual(next(r for r in blocks["Findings"] if r[1].startswith("F062"))[6], "-")   # not said twice
+        self.assertTrue(any("Measured: " in r[5] for r in blocks["Findings"]))
+        self.assertIn("facts that the public pages do not show", str(blocks["Why they are open"]))
+
+    def test_one_auto_checked_count_and_one_time_zone(self):
+        scan = load("clean.scan.json")
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            (p / "s.json").write_text(json.dumps(scan), encoding="utf-8")
+            subprocess.run([sys.executable, "-I", str(REPO / "shared" / "scripts" / "coverage_check.py"), "verify", "--scan",
+                            str(p / "s.json"), "--out", str(p / "c.json")], check=True, capture_output=True)
+            cov = json.loads((p / "c.json").read_text(encoding="utf-8"))
+        m = em.build_model(scan=scan, coverage=cov, run_id=RUN_ID, now="2026-12-18T01:30:00+05:30")
+        self.assertEqual(m["coverage"]["website"]["auto_checked"], cov["factors_auto_checked"])
+        about = next(b[1] for b in rr.outline(m, "short") if b[0] == "p" and b[1].startswith("Automatic scan"))
+        self.assertEqual(about.count("(UTC+05:30)"), 3)
+
+    def test_confirmed_findings_come_before_scanner_only_ones(self):
+        base = {"status": "WARN", "severity": "medium"}
+        fs = [dict(base, factor_id="F010", source="scanner"), dict(base, factor_id="F300", source="scanner+model"),
+              dict(base, factor_id="F400", source="scanner", severity="high")]
+        self.assertEqual([f["factor_id"] for f in sorted(fs, key=em.issue_rank)], ["F400", "F300", "F010"])
+
+    def test_short_report_is_short(self):
+        rows = [{"id": fid, "status": "INFO", "note": "a note with a real reason in it"} for fid in em.load_catalogue()["website"]]
+        m = em.build_model(findings=rows, run_id=RUN_ID, now=NOW)
+        pages = {d: len(re.findall(rb"/Type /Page\b", rr.render_pdf(m, d))) for d in rr.DETAILS}
+        self.assertLess(pages["short"], 8)
+        self.assertGreater(pages["full"], 4 * pages["short"])
+
     def test_qr_code_holds_the_repository_link(self):
         m = rr.qr_matrix()
         self.assertEqual(rr.QR_TEXT, rr.REPO_URL)
@@ -400,6 +484,8 @@ class Formats(unittest.TestCase):
         for name, (m, d, written) in self.out.items():
             with self.subTest(fixture=name):
                 self.assertEqual(sorted(written), sorted(["report.html", "report.pdf", "report.docx", "report.md",
+                                                          "report-full.html", "report-full.pdf", "report-full.docx",
+                                                          "report-full.md",
                                                           "report.json", "findings.csv", "coverage.csv"]))
                 for f in written:
                     self.assertGreater(os.path.getsize(os.path.join(d, f)), 100, f)
@@ -410,22 +496,27 @@ class Formats(unittest.TestCase):
         for name, (m, _d, _w) in self.out.items():
             with self.subTest(fixture=name):
                 ids = {f["finding_id"] for f in m["findings"]}
-                texts = {"html": html_text(self.read(name, "report.html")),
-                         "pdf": pdf_text(self.read(name, "report.pdf")),
-                         "docx": docx_text(self.read(name, "report.docx"))}
+                texts = {d + " " + fmt: read(self.read(name, f"report{end}.{fmt}"))
+                         for d, end in (("short", ""), ("full", "-full"))
+                         for fmt, read in (("html", html_text), ("pdf", pdf_text), ("docx", docx_text))}
                 rows = csv_rows(self.read(name, "findings.csv"))
                 self.assertEqual(len(rows), len(m["findings"]))
                 self.assertEqual({r["finding_id"] for r in rows}, ids)
                 self.assertEqual({r["run_id"] for r in rows} or {RUN_ID}, {RUN_ID})
-                actions = {a["action_id"] for a in m["actions"]}
+                web = m["coverage"]["website"]
                 for fmt, text in texts.items():
-                    self.assertEqual(set(FD_RE.findall(text)), ids, fmt)
+                    self.assertEqual(set(FD_RE.findall(text)), ids if fmt.startswith("full") else set(), fmt)
+                    for f in m["findings"]:                # the short report still shows every finding to fix
+                        if f["status"] in ("FAIL", "WARN"):
+                            self.assertIn(f["factor_id"], text, fmt)
                     self.assertIn(RUN_ID, text, fmt)
-                    found = re.search(r"Website findings \(factors with a result\)\s+(\d+)", text)
-                    self.assertEqual(int(found.group(1)), len(m["findings"]), fmt)
-                    un = re.search(r"Website factors not checked in this run\s+(\d+)", text)
-                    self.assertEqual(int(un.group(1)), m["coverage"]["website"]["unassessed"], fmt)
-                    self.assertEqual(set(re.findall(r"^A[1-5]$", text, re.M)), actions, fmt)
+                    # one set of totals: the developer's table gives the numbers of the first page
+                    un = re.search(r"No result yet\s+(\d+)\s+(\d+)", text)
+                    self.assertEqual((int(un.group(1)), int(un.group(2))),
+                                     (web["unassessed"], m["coverage"]["field_checks"]["unassessed"]), fmt)
+                    for s, word in rr.STATUS_PLAIN.items():
+                        row = re.search(re.escape(f"{s} ({word})") + r"\s+(\d+)\s+\d+", text)
+                        self.assertEqual(int(row.group(1)), web["by_status"][s], (fmt, s))
                     self.assertIn("does not predict or promise rankings", " ".join(text.split()), fmt)
                     # plain words first, technical details last
                     flat = " ".join(text.split())
@@ -574,7 +665,7 @@ class CommandLine(unittest.TestCase):
                              "--out-dir", os.path.join(d, "out"), "--formats", "html,pdf,docx,json,csv")
             self.assertEqual(p.returncode, 0, p.stderr)
             info = json.loads(p.stdout)
-            self.assertEqual(len(info["written"]), 6)
+            self.assertEqual(len(info["written"]), 9)         # short and full: html, pdf, docx; then json and two csv
             c = subprocess.run([sys.executable, "-I", str(SCRIPTS / "evidence_model.py"), "--check",
                                 os.path.join(d, "out", "report.json")], capture_output=True, text=True)
             self.assertEqual(c.returncode, 0, c.stderr)

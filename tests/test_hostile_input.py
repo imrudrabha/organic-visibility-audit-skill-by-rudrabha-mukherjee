@@ -18,6 +18,7 @@ SCRIPTS = REPO / "shared" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 import seo_fetch      # noqa: E402
 import seo_page       # noqa: E402
+import seo_site       # noqa: E402
 import seo_privacy    # noqa: E402
 
 BASE = "https://example.com/"
@@ -121,8 +122,8 @@ class HostileFiles(Timed):
         self.assertEqual(self.assertFast(lambda: seo_fetch.decode(body, {"content-type": "text/html; charset=punycode"}), 2), "a" * 400000)
 
     def test_llms_txt_brackets(self):
-        self.assertFast(lambda: seo_page.llms_txt_facts(200, b"[" * 160000), 2)
-        self.assertEqual(seo_page.llms_txt_facts(200, b"# T\n\n- [a](https://x/a)\n")["markdown_links"], 1)
+        self.assertFast(lambda: seo_site.llms_txt_facts(200, b"[" * 160000), 2)
+        self.assertEqual(seo_site.llms_txt_facts(200, b"# T\n\n- [a](https://x/a)\n")["markdown_links"], 1)
 
     def test_coverage_check_bad_json_is_a_reported_problem(self):
         cc = SCRIPTS / "coverage_check.py"

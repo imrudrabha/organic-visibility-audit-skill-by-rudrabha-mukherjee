@@ -44,6 +44,34 @@ def status_204_check(observed):
 _CONTENT_RANGE = re.compile(r"bytes 0-0/([0-9]+|\*)")
 
 
+GOOD_MS, POOR_MS = 800, 1800   # web.dev: good is 0.8 seconds or less, poor is more than 1.8 seconds
+TTFB_SAMPLES = 3
+
+
+def response_time_check(resp):
+    """F183 from several samples: the first answer and two more GETs of the same address (same origin, no redirect
+    followed, at most 1 KB read). The auditor's own network can easily add half a second, so it is a WARN only when
+    every sample is in the poor range. Returns None when no more samples could be taken."""
+    times = [resp["ttfb_ms"]] if isinstance(resp.get("ttfb_ms"), int) else []
+    if resp["status"] != 200:
+        return None
+    for _ in range(TTFB_SAMPLES - 1):
+        r = fetch(resp["final_url"], follow=False, max_bytes=1024, allow=same_origin_scope(resp["final_url"]))
+        if r["status"] != 200 or not isinstance(r.get("ttfb_ms"), int):
+            break
+        times.append(r["ttfb_ms"])
+    if len(times) < TTFB_SAMPLES:
+        return None
+    middle, slow = sorted(times)[len(times) // 2], min(times) > POOR_MS
+    return result("F183", "WARN" if slow else "INFO",
+                  {"ttfb_ms_samples": times, "ttfb_ms_middle_value": middle, "good_up_to_ms": GOOD_MS, "poor_over_ms": POOR_MS},
+                  "Three lab samples from the auditor's network, not real-user data (F181, F182). "
+                  + ("All three are in the poor range: confirm it with data from real visitors." if slow else
+                     "The middle value is in the good range." if middle <= GOOD_MS else
+                     "The middle value is above the good range, but the auditor's own connection may be the cause: "
+                     "check it with data from real visitors."))
+
+
 def range_check(resp):
     """F140: one GET with Range: bytes=0-0 to the audited page's final address (same origin, no redirect
     followed, at most 1 KB read, no compression asked for). RFC 9110, sections 14 and 15.3.7."""

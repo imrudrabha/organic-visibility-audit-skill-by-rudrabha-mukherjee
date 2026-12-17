@@ -4,6 +4,8 @@
 
 This file is the full method. SKILL.md is the short version. Read this file once per audit, at the start.
 
+Contents: 1 Principles. 2 Evidence classes, confidence and severity. 3 Pipeline. 4 Token and cost efficiency rules. 5 Fallback chain. 6 Blind-spot identifier and resolver. 6A Factor-to-source links and source classes. 7 Self-check before delivery.
+
 ## 1. Principles (these win over everything else)
 
 1. **Evidence first.** Never invent a finding, a number, a source or a test result. Unknown stays unknown.
@@ -50,7 +52,7 @@ Confidence: High, Medium, Low; where the evidence is insufficient, use NOT-VERIF
 - **Fetch once per purpose.** Read each page once and keep a short extract; never fetch a page more often than that in one audit.
 - **Sample, then expand.** Start with the page, the homepage, robots.txt, the sitemap and up to 10 linked pages. Expand only when a pattern needs confirmation.
 - **Stop early on blockers.** If the page is blocked (robots.txt, noindex, 4xx/5xx, login wall), report the blocker as Critical first. Downstream factors become "Not applicable until fixed", which saves tokens.
-- **Budget.** Default budget: page audit about 30k tokens, site audit about 80k tokens. If the budget will be passed, finish the Critical and High checks and list the rest as unassessed with the reason.
+- **Budget.** Default budget: about 30k tokens for a page audit. A full site audit with an answer for every factor needs several hundred thousand, so say so before you start. If the user sets a lower limit, finish the Critical and High checks and list the rest as unassessed with the reason.
 - **Cheapest model that is good enough.** Where the platform lets you choose, use a smaller model for extraction and a stronger model for judgement and the final report.
 
 ## 5. Fallback chain (never stop the audit)
@@ -78,7 +80,7 @@ Specific failures:
 Blind spots are found in three ways:
 
 1. **Coverage proof.** Your list of all 411 factors shows every factor without a status (unassessed) and every factor marked Not verifiable.
-2. **Known blind-spot register.** Check every item in `blind-spots.md` and say which apply.
+2. **Known blind-spot register.** Check every item in `blind-spots.md` and name the ones that apply, with the factors they touch.
 3. **Contradiction scan.** Compare sources that should agree: canonical vs sitemap vs internal links; title vs H1 vs og:title; visible dates vs structured-data dates; mobile vs desktop; raw vs rendered HTML; robots.txt vs meta robots. Each disagreement is a finding.
 
 Resolution: for each blind spot, give (a) why it matters, (b) the exact data needed, (c) where to get it, (d) who can get it (auditor or site owner), (e) the effect on confidence until it is resolved.

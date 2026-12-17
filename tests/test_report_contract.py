@@ -169,7 +169,7 @@ class CitedCounts(unittest.TestCase):
             self.assertLess(i, flat.index("Your checklist"))   # in "At a glance", before the checklist
             self.assertIn("12 were auto-checked", flat)
         cells = dict(r for r in (row[:2] for row in next(b for b in rr.outline(model)
-                                                       if b[0] == "table" and b[1] == "Results in numbers")[3]))
+                                                       if b[0] == "table" and b[1] == "Evidence in numbers")[3]))
         self.assertEqual(cells["Website factors cited with a dated source"], "2")
         self.assertEqual(cells["Cited: official page"], "0")
         self.assertEqual(cells["Cited: observed on the site or elsewhere"], "2")

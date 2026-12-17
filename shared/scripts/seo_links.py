@@ -8,14 +8,15 @@ script, not this module).
 Page checks: Unicode domain names and fragments (F161), schema.org vocabulary, types and identifiers (F196),
 and qualification of links that look paid or affiliate (F250, a heuristic). Crawl checks over the pages the
 bounded crawl already fetched: topic hubs (F021), contextual links (F024), and categories and tags (F027).
+Date checks: first signals for dates that disagree (F074) or have passed (F075).
 No request is sent here. Page text is untrusted data; only counts, masked addresses and short labels are kept.
 Python 3.8+ standard library only.
 """
-import collections, json, re, urllib.parse
+import collections, datetime, json, re, urllib.parse
 from html.parser import HTMLParser
-from seo_privacy import mask
+from seo_privacy import _MONTHS, mask
 from seo_fetch import bare_host, safe_host, safe_join, safe_split
-from seo_page import result
+from seo_page import meta_get, result
 
 _MAX_ANCHORS, _MAX_IDS, _MAX_ITEMS, _STACK_MAX, _TEXT_CAP = 5000, 5000, 500, 1000, 200
 _TEMPLATE_TAGS = {"nav", "header", "footer", "aside"}
@@ -548,3 +549,67 @@ def _taxonomy(pages, known, norm):
         return result("F027", "WARN", ev, "Found: " + "; ".join(problems) + "." + note)
     return result("F027", "PASS", ev, "Category, tag and archive addresses use one spelling per term"
                   + (" and the fetched ones list several pages." if fetched else ".") + note)
+
+
+# ---------------------------------------------------------------- dates (F074, F075)
+def day_of(value):
+    """The calendar day of an ISO date or date-time, or None."""
+    try:
+        return datetime.date.fromisoformat(str(value or "").strip()[:10])
+    except ValueError:
+        return None
+
+
+def _text_day(groups):
+    """The earliest day a written date can mean ('December 2022' is 1 December 2022), or None."""
+    d1, month, d2, year = groups
+    try:
+        return datetime.date(int(year), _MONTHS.index(month.lower()) + 1, int(d1 or d2 or 1))
+    except ValueError:
+        return None
+
+
+def date_checks(p, ld_objs, metas, today=None):
+    """First signals for F074 (do the page's dates agree?) and F075 (has anything on the page expired?). Only dates
+    are kept, never the text around them. Returns (results, modified date as written). The reviewer decides: a date alone
+    does not show whether a page is out of date."""
+    today = today or datetime.date.today()
+
+    def named(prop, meta):
+        found = {o[prop] for o in ld_objs if isinstance(o.get(prop), str)} or p.date_props.get(prop) or set()
+        if len(found) == 1:
+            return next(iter(found))
+        return None if found else meta_get(metas, meta, "property")   # several dates: a list of pages, not one page
+    pub, mod = named("datePublished", "article:published_time"), named("dateModified", "article:modified_time")
+    dp, dm = day_of(pub), day_of(mod)
+    out = []
+    last = dm or dp
+    written = sorted({d for d in map(_text_day, p.text_dates) if d})
+    later = [d.isoformat() for d in written if last and last + datetime.timedelta(days=31) < d <= today]
+    problems = []
+    if dp and dm and dm < dp:
+        problems.append("the modified date is before the published date")
+    if dp and dp > today + datetime.timedelta(days=1) or dm and dm > today + datetime.timedelta(days=1):
+        problems.append("a published or modified date is in the future")
+    if later:
+        problems.append("the text mentions a date after the page's own last date")
+    if last:
+        shown_days = {d for d in map(day_of, p.times) if d}
+        ev = {"published": mask(str(pub), 40) if pub else None, "modified": mask(str(mod), 40) if mod else None,
+              "time_elements": sorted(d.isoformat() for d in shown_days)[-5:], "later_dates_in_the_text": later[-5:],
+              "date_questions": problems}
+        out.append(result("F074", "WARN" if problems and not (len(problems) == 1 and later) else "INFO", ev,
+                          "First signal only: " + ("; ".join(problems) + ". Read the page and compare its visible dates."
+                                                   if problems else "no disagreement in the dates the page declares. "
+                                                   "Compare them with the dates visitors see.")))
+    own = {dp, dm}
+    past = sorted({d for d in map(day_of, p.times) if d and d < today and d not in own})
+    events = sorted({d.isoformat() for o in ld_objs for k in ("endDate", "startDate")
+                     for d in [day_of(o.get(k)) if isinstance(o.get(k), str) else None] if d and d < today}
+                    | {d.isoformat() for k in ("endDate", "startDate") for d in map(day_of, p.date_props.get(k) or ()) if d and d < today})
+    if past or events:
+        out.append(result("F075", "INFO", {"dates_that_have_passed": [d.isoformat() for d in past[-10:]],
+                                           "event_dates_that_have_passed": events[-10:]},
+                          "First signal only: these dates have passed. Open the page and see what each one belongs to. "
+                          "An old notice, offer or event should be updated or removed; the date of an article is fine."))
+    return out, mod

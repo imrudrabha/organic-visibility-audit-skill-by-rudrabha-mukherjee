@@ -21,7 +21,7 @@
    - reviews the content;
    - counts the factors that have a status, lists those still unassessed, and reports separately how many cite dated evidence;
    - replies with a short plain report: how many checks are done, the real counts and the top three jobs, then the short credit line;
-   - offers the full report as a file (PDF, Word, Markdown or web page) and makes it only if you say yes.
+   - offers the report as a file (PDF, Word, Markdown or web page) and makes it only if you say yes. You get two files: a short report to share, and a full report with every check.
 4. For a YouTube channel, ask: *"Give me the YouTube owner checklist for my channel @handle"* (section 5).
 
 ## 3. Your first audit with the scripts
@@ -37,8 +37,14 @@ python shared/scripts/seo_scan.py --url https://example.org --crawl 10 --out sca
 # Which factors can run with your tools, cheapest first
 python shared/scripts/coverage_check.py plan --have network,search --out plan.json
 
+# Optional: a starter file for your own answers (groups: things the site does not have)
+python shared/scripts/coverage_check.py start --plan plan.json --scan scan.json --not-applicable shop,video --out findings.json
+
 # Count coverage and list blind spots
 python shared/scripts/coverage_check.py verify --scan scan.json --out coverage.json
+
+# A short report (report.pdf) and a full report (report-full.pdf)
+python shared/scripts/report_render.py --input scan.json --coverage coverage.json --out-dir report --formats pdf
 ```
 
 No internet? Save the page as HTML and run:

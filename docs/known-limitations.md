@@ -10,8 +10,9 @@ The audit-time list of blind spots, with how to resolve each one, is in [`shared
 
 | Limit | What it means | What the skill does |
 |---|---|---|
-| Scripts check only part of the catalogue | The scanner can give a status to at most 127 website factor IDs. Some give only NOT-VERIFIABLE without the owner's data or `--crawl`. The rest need the AI model's review, a browser, live search or the owner's data. | The coverage check reports factors labelled, auto-checked and cited separately, and lists every open factor. A status alone is not proof that a factor was checked. |
+| Scripts check only part of the catalogue | The scanner can give a status to at most 129 website factor IDs. Some give only NOT-VERIFIABLE without the owner's data or `--crawl`. The rest need the AI model's review, a browser, live search or the owner's data. | The coverage check reports factors labelled, auto-checked and cited separately, and lists every open factor. A status alone is not proof that a factor was checked. |
 | No ranking weights | The cited official sources do not give a complete set of ranking weights that an audit could apply. | Severity and confidence, never scores. |
+| Dates | The scanner compares the dates that a page declares with the dates in its text and in the sitemap. It cannot tell an old notice from a normal archive date. | It reports them as first signals; the review decides. |
 | Pages that need JavaScript | The scanner does not run page JavaScript. | RENDER factors need a browser tool; without one they are marked NOT-VERIFIABLE, with the resolver. |
 | Editions without scripts | The Gemini app and single-file editions have no scanner. | They work from page source, headers or files you provide, or the app's own browsing where it has it, and report those checks as labelled, not auto-checked. |
 | Official guidance changes | Search engines change their documentation often. | The method asks the assistant to check the live official page and write down the date. |

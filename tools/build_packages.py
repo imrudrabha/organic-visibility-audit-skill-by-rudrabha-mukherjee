@@ -14,7 +14,7 @@ if os.name == "nt" and not str(ROOT).startswith("\\\\?\\"):
     ROOT = Path("\\\\?\\" + str(ROOT))  # allow long paths where the system limits them to 260 characters
 SHARED, OUT, ZIPS = ROOT / "shared", ROOT / "skills", ROOT / "dist"  # unpacked skills / release zips
 NAME = "organic-visibility-audit-skill-by-rudrabha-mukherjee"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 REPO_BASE = "https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee"
 POLICY_URL = f"{REPO_BASE}/blob/v{VERSION}/shared/policies/"
 CHANGELOG_URL = f"{REPO_BASE}/blob/v{VERSION}/shared/records/CHANGELOG.md"
@@ -135,7 +135,7 @@ SCRIPT_FREE_SKILL_LINES = (
      "as labelled, never as auto-checked. HTTP status codes, redirects, host variants and the crawl need a full package: "
      "mark them NOT-VERIFIABLE unless the user provides that evidence. Never ask for passwords or API keys."),
     ("4. **Check currency.**",
-     "4. **Check currency.** Open the official sources for the guideline families involved (once per family) with the "
+     "4. **Check currency.** Open the official pages for the categories in which you give a verdict, once per category, with the "
      "app's search or browser, and note dates. This edition cannot check whether its listed sources changed; if you "
      "could not open them, write \"freshness of official sources not checked today\" in the report."),
     ("5. **Model review.**",
