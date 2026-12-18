@@ -4,6 +4,13 @@
 
 A fuller record (document control and version history) ships inside the skill zips as [records/CHANGELOG.md](shared/records/CHANGELOG.md).
 
+## 1.2.1 (18 December 2026)
+
+Clearer advice and a feedback answer.
+
+- **Clearer advice:** the fix for menus and links now also fits a page that has no links at all.
+- **Feedback:** the FAQ now says how to report a mistake or suggest an improvement.
+
 ## 1.2.0 (18 December 2026)
 
 Better audits and a shorter report.

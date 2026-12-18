@@ -11,7 +11,7 @@ Python 3.8+ standard library only.
 import codecs, http.client, ipaddress, os, re, socket, ssl, threading, time, urllib.parse, zlib
 from seo_privacy import mask, mask_url, secret_key
 
-UA = "organic-visibility-audit-skill-by-rudrabha-mukherjee/1.2.0 (+https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee; site audit; GET/HEAD only)"
+UA = "organic-visibility-audit-skill-by-rudrabha-mukherjee/1.2.1 (+https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee; site audit; GET/HEAD only)"
 MAX_BYTES = 5 * 1024 * 1024
 TIMEOUT = 15          # seconds for each connect or read
 TOTAL_TIMEOUT = 30    # seconds for a whole request, including the body
