@@ -32,5 +32,8 @@ The catalogue reflects official sources as checked on 11 December 2026. The meth
 **Does the installed skill need this repository or the author?**
 No. It runs only in your own AI tool or on your computer, at your own cost, and never contacts the author or this repository. It does not update itself, so check for newer releases yourself.
 
+**How do I report a mistake or suggest an improvement?**
+Use the contact page: <https://rudrabha.com/contact/>.
+
 **How do I report a security problem?**
 See [SECURITY.md](../SECURITY.md).

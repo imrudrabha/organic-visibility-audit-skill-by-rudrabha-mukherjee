@@ -7,8 +7,8 @@
 | Title | Organic Visibility Audit Skill by Rudrabha Mukherjee |
 | Purpose | End-to-end, evidence-based organic visibility audit (SEO, AEO, GEO) of any website from a catalogue of 411 factors and 41 field checks, for AI assistants that read Agent Skills |
 | Document ID | organic-visibility-audit-skill-by-rudrabha-mukherjee |
-| Current version | 1.2.0 |
-| Status | v1.2.0 (18 December 2026): better audits and a shorter report. See the changelog below |
+| Current version | 1.2.1 |
+| Status | v1.2.1 (18 December 2026): clearer advice and a feedback answer. See the changelog below |
 | Created | 11 December 2026 |
 | Last updated | 18 December 2026 |
 | Conceived, designed and owned by | Rudrabha Mukherjee |
@@ -21,12 +21,20 @@
 
 | Version | Date | Summary |
 |---|---|---|
+| 1.2.1 | 18 Dec 2026 | Clearer advice for menus and links; the FAQ says how to report a mistake or suggest an improvement |
 | 1.2.0 | 18 Dec 2026 | A short report to share and a full report with every check; one set of totals; better page choice in a crawl; first signals for old or disagreeing dates; answer time measured three times; a starter file for the answers |
 | 1.1.0 | 17 Dec 2026 | A simpler report: real counts, top three jobs, 17 areas and one checklist; plain words for all 411 factors; QR code for the project page |
 | 1.0.1 | 11 Dec 2026 | Fixes after an independent review: more careful verdicts when a site blocks or rate-limits the scan, stops on every 429 or 503, every robots tag read, IPv6 address hosts, updated install notes |
 | 1.0.0 | 11 Dec 2026 | First release: website audit (411 factors, 41 field checks), YouTube owner checklist (66 factors), scripts, source register, notice, privacy and records |
 
 ## Changelog
+
+### 1.2.1 (18 December 2026)
+
+Clearer advice and a feedback answer.
+
+- **Clearer advice:** the fix for menus and links now also fits a page that has no links at all.
+- **Feedback:** the FAQ now says how to report a mistake or suggest an improvement.
 
 ### 1.2.0 (18 December 2026)
 
