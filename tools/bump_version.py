@@ -21,7 +21,7 @@ FILES = ("CITATION.cff", "pyproject.toml", "README.md", "INSTALL-WITH-AI.md", "d
          "shared/references/platforms/youtube.md", "shared/references/report-template.md",
          "shared/scripts/seo_fetch.py", "shared/scripts/seo_scan.py",
          "tools/SKILL.template.md", "tools/build_packages.py", "tools/source_watch.py")
-CURRENT_FORMS = r'((?:[Vv]ersion|VERSION)(?::\s*"?| = "|-| | \*\*)|Audit v|Mukherjee v|mukherjee/|-v|download/v|tags/v)'
+CURRENT_FORMS = r'((?:(?<!cff-)[Vv]ersion|VERSION)(?::\s*"?| = "|-| | \*\*)|Audit v|Mukherjee v|mukherjee/|-v|download/v|tags/v)'
 
 
 def current_version():
