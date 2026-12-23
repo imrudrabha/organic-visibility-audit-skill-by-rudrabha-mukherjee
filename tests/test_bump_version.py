@@ -24,7 +24,8 @@ class BumpVersion(unittest.TestCase):
 
     def test_other_mentions_and_ranges_stay(self):
         for text in ("(see 1.2.3); the numbers", "until package 1.2.3 this count", "Packages 1.2.0 to 1.2.3 have",
-                     "## 1.2.3 (3 February 2031)", "| 1.2.3 | 3 Feb 2031 |", "version 1.2.30", "version 1.2.3.1"):
+                     "## 1.2.3 (3 February 2031)", "| 1.2.3 | 3 Feb 2031 |", "version 1.2.30", "version 1.2.3.1",
+                     "cff-version: 1.2.3"):
             self.assertEqual(b.bump_text(text, "1.2.3", "1.2.4"), (text, 0), text)
 
     def test_main_on_a_copy_changes_version_and_dates(self):
@@ -44,6 +45,7 @@ class BumpVersion(unittest.TestCase):
                 b.REPO = saved
             cff = (root / "CITATION.cff").read_text(encoding="utf-8")
             self.assertIn('version: "9.8.7"', cff)
+            self.assertIn("cff-version: 1.2.0\n", cff)   # the version of the citation file format
             self.assertRegex(cff, r'date-released:\s*"?2031-02-03')
             self.assertIn('released: "2031-02-03"', (root / "tools/SKILL.template.md").read_text(encoding="utf-8"))
             inst = (root / "docs/install.md").read_text(encoding="utf-8")
