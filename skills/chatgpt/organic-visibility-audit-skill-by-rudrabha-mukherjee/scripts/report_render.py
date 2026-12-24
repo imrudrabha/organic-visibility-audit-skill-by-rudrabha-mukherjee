@@ -150,7 +150,7 @@ OPEN_REASON = {
     "LIVE-SEARCH": ("live searches, some by hand", "Search for your site and note what shows"),
     "MODEL-REVIEW": ("a reading of your pages, or facts only you know", "Run the page review, or share the facts"),
     "RENDER": ("a test in a real browser", "Open the pages in a browser and note what shows"),
-    "FIELD-DATA": ("real-visitor speed data", "Try the official speed test again later"),
+    "FIELD-DATA": ("real-visitor speed data", "Share a Search Console Core Web Vitals or PageSpeed Insights real-user report"),
     "SCRIPT-HTML": ("the automatic scan", "Run the scan again"),
     "SCRIPT-HTTP": ("the automatic scan, with network access", "Run the scan again with network access"),
     "SCRIPT-CRAWL": ("the automatic scan of several pages", "Run the scan again with a page crawl"),
@@ -163,7 +163,7 @@ TRIED_REASON = {
     "LIVE-SEARCH": ("search results that this audit could not see", "Search by hand and note what shows"),
     "MODEL-REVIEW": ("facts that the public pages do not show", "Share the facts"),
     "RENDER": ("a browser test that was not possible here", "Open the pages in a browser and note what shows"),
-    "FIELD-DATA": ("speed data from real visitors, which is not public for this site", "Try the official speed test again later"),
+    "FIELD-DATA": ("speed data from real visitors, which is not public for this site", "Share a Search Console Core Web Vitals or PageSpeed Insights real-user report"),
     "SCRIPT-HTML": ("facts that the page code does not show", "Share the facts"),
     "SCRIPT-HTTP": ("records or keys that only you have", "Share the record that is named"),
     "SCRIPT-CRAWL": ("pages that this audit did not read", "Run the scan again with a larger page crawl"),
@@ -343,7 +343,7 @@ def reader(model):
         chips.append("No account data connected")
     chips.append(SNAPSHOT_CHIP)
 
-    # ---- things to fix: FAIL first, then WARN; findings with the same job text become one job
+    # ---- things to fix: severity first, then FAIL before WARN; findings with the same job text become one job
     issues = sorted([f for f in model["findings"] if f["status"] in ("FAIL", "WARN")], key=em.issue_rank)
     items = {}
     for f in issues:
@@ -397,11 +397,20 @@ def reader(model):
         headline = "The website could not be read in this run, so nothing is known about it yet."
         sub = "It refused the request or could not be reached. This is not a fault found on the site."
     else:
-        headline = f"{total - open_n} of {total} checks done. {_n(n_fix, 'thing', 'things')} to fix."
-        sub = f"This audit covers {total} possible checks."
+        checked_n = by["PASS"] + n_fix
+        notes_n = by["INFO"]
+        na_n = by["NOT-APPLICABLE"]
+        headline = f"{checked_n} of {total} checks gave a pass or fix result. {_n(n_fix, 'thing', 'things')} to fix."
+        parts = [f"{by['PASS']} passed", f"{n_fix} need work"]
+        if notes_n:
+            parts.append(_n(notes_n, "info note", "info notes"))
+        if na_n:
+            parts.append(f"{na_n} did not apply")
+        parts.append(f"{open_n} still open")
+        sub = f"Of {total} website factors: " + ", ".join(parts) + "."
         if open_by.get("OWNER-DATA"):
             sub += (f" {open_by['OWNER-DATA']} of the {open_n} open checks need data that only you have, such as "
-                    "Search Console or Bing reports.")
+                    "Search Console, Bing or analytics reports.")
         sub += " Open checks are not known to be fine."
         if man["run_state"] == "partial":
             sub += " The run did not finish, so these numbers are partial."
@@ -581,9 +590,21 @@ def outline(model, detail="full"):
     B.append(("p", f"Automatic scan: started {_plain_time(man['started_at'], man['generated_at'])}, finished "
                    f"{_plain_time(man['finished_at'], man['generated_at']) if man['finished_at'] else 'not recorded (the run did not finish)'}. "
                    f"Report made {_plain_time(man['generated_at'])}."))
+    if man["run_state"] == "blocked":
+        state_text = "Scan state: blocked" + (f" ({man['run_state_reason']})" if man.get("run_state_reason") else "") + "."
+    elif man["run_state"] == "partial":
+        state_text = ("Scan state: partial"
+                      + (f" ({man['run_state_reason']})" if man.get("run_state_reason") else "")
+                      + f". Audit coverage: partial ({web['assessed']} of {web['total']} website factors have a status; "
+                      f"{web['unassessed']} unassessed).")
+    elif web["unassessed"] > 0:
+        state_text = (f"Scan state: finished. Audit coverage: partial ({web['assessed']} of {web['total']} website "
+                      f"factors have a status; {web['unassessed']} unassessed).")
+    else:
+        state_text = (f"Scan state: finished. Audit coverage: complete (all {web['total']} website factors have a "
+                      "recorded status; 0 unassessed).")
     B.append(("p", f"Method: {em.TOOL_NAME} {man['tool_version']}, catalogue {man['catalogue']['id']} "
-                   f"v{man['catalogue']['version']}. Run state: {man['run_state']}"
-                   + (f" ({man['run_state_reason']})" if man.get("run_state_reason") else "") + "."))
+                   f"v{man['catalogue']['version']}. {state_text}"))
     B.append(("p", f"Observations recorded: {summ['observations']}. Audit defects: {summ['audit_defects']}."))
     B.append(("note", summ["no_ranking_promise"]))
     if man.get("untrusted_data_notice"):
