@@ -386,7 +386,7 @@ class SeoAlignment(unittest.TestCase):
         r = results(html, headers={}, headers_available=False)
         self.assertEqual(r["F046"]["status"], "NOT-VERIFIABLE")
         self.assertNotIn("html_lang", r["F046"]["evidence"])
-        self.assertEqual(r["F297"]["status"], "FAIL")
+        self.assertEqual(r["F297"]["status"], "WARN")
         self.assertIn("WCAG", r["F297"]["note"])
         r = results(html, headers=HEADERS)
         self.assertEqual(r["F046"]["status"], "PASS")

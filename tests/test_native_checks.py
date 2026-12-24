@@ -582,5 +582,33 @@ class WholeScan(unittest.TestCase):
         self.assertNotIn("ERROR", {r["status"] for r in rep["results"]})
 
 
+class PriorityUrlsAndStartBlocks(unittest.TestCase):
+    def test_start_page_text_blocks_included_in_boilerplate(self):
+        shared = "".join(f"<p>Boilerplate line number {i} appears on every page.</p>" for i in range(6))
+        home_html = (f"<html><head><title>Home</title></head><body><h1>Home</h1>{shared}"
+                     "<p>Unique intro.</p></body></html>")
+        p1 = page("One", "One", text(60, "one")).replace(b"</body>", shared.encode() + b"</body>")
+        p2 = page("Two", "Two", text(60, "two")).replace(b"</body>", shared.encode() + b"</body>")
+        routes = {O + "/p1": (200, HTML, p1), O + "/p2": (200, HTML, p2)}
+        start_stats = {"title": "Home", "h1": "Home", "noindex": False, "canonical_elsewhere": False,
+                       "text_blocks": s.text_blocks(home_html)}
+        out = by_id(run_crawl(routes, [O + "/p1", O + "/p2"], limit=2, start_stats=start_stats))
+        self.assertEqual(out["F236"]["evidence"]["pages_compared"], 3)
+        self.assertEqual(out["F236"]["status"], "WARN")
+
+    def test_priority_urls_fetched_first_and_off_origin_skipped(self):
+        calls = []
+        routes = {O + "/sign-up": (200, HTML, page("Sign up", "Sign up", text(40, "su"))),
+                  O + "/checkout": (200, HTML, page("Checkout", "Checkout", text(40, "co"))),
+                  O + "/about": (200, HTML, page("About", "About", text(40, "ab")))}
+        g, _ = s.parse_robots("User-agent: *\nAllow: /\n")
+        with mock.patch.object(s, "_one_request", server(routes, calls)), mock.patch.object(s, "DELAY", 0):
+            s.crawl(O + "/", [O + "/about"], 2, g, "ok",
+                    priority_urls=[O + "/sign-up", O + "/checkout", "https://other.test/secret"])
+        fetched = [u for u, _m, _e in calls]
+        self.assertEqual(fetched, [O + "/sign-up", O + "/checkout"])
+        self.assertFalse([u for u in fetched if "other.test" in u])
+
+
 if __name__ == "__main__":
     unittest.main()

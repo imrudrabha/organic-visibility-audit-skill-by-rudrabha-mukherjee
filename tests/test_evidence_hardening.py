@@ -153,5 +153,22 @@ class Coverage(unittest.TestCase):
             self.assertEqual(code, 0, method)
 
 
+    def test_plan_blocks_field_data_and_reclassified_owner_factors(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "plan.json")
+            r = subprocess.run([sys.executable, "-I", self.cc, "plan", "--have", "network,search", "--out", p],
+                               capture_output=True, text=True, timeout=120)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            plan = json.loads(Path(p).read_text(encoding="utf-8"))
+        blocked = {x["method"]: x["count"] for x in plan["blocked"]}
+        self.assertEqual(blocked["OWNER-DATA"], 78)
+        self.assertEqual(blocked["FIELD-DATA"], 5)
+        for fid in ("F178", "F097", "F243", "F255", "F276", "F404"):
+            finding = {"id": fid, "status": "PASS", "evidence_class": "Observed", "confidence": "high",
+                       "evidence": "Seen on https://example.com/x on 2026-12-24"}
+            code, _rep = self.verify(findings=[finding], plan=plan)
+            self.assertEqual(code, 2, fid)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -328,5 +328,82 @@ class ResponseTime(unittest.TestCase):
         self.assertEqual(r["status"], "INFO")                  # one sample alone never becomes a job
 
 
+class SitemapIndexAndFallbacks(unittest.TestCase):
+    NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
+
+    def _index(self, locs):
+        return (f'<sitemapindex xmlns="{self.NS}">'
+                + "".join(f"<sitemap><loc>{u}</loc></sitemap>" for u in locs)
+                + "</sitemapindex>").encode()
+
+    def _urlset(self, locs, extra_ns="", item_extra=""):
+        return (f'<urlset xmlns="{self.NS}" {extra_ns}>'
+                + "".join(f"<url><loc>{u}</loc>{item_extra}</url>" for u in locs)
+                + "</urlset>").encode()
+
+    def test_index_reads_same_origin_children_and_merges_extensions(self):
+        O, calls = "https://e.test", []
+        routes = {
+            O + "/sitemap.xml": (200, {"content-type": "application/xml"},
+                                 self._index([O + "/s1.xml", O + "/s2.xml"])),
+            O + "/s1.xml": (200, {"content-type": "application/xml"},
+                            self._urlset([O + "/", O + "/a"],
+                                         'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"',
+                                         "<image:image><image:loc>https://e.test/i.png</image:loc></image:image>")),
+            O + "/s2.xml": (200, {"content-type": "application/xml"},
+                            self._urlset([O + "/b"],
+                                         'xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"',
+                                         "<video:video><video:title>V</video:title></video:video>")),
+        }
+        with mock.patch.object(s, "_one_request", fake_server(routes)), mock.patch.object(s, "DELAY", 0):
+            orig = s._one_request
+            def rec(url, method, max_bytes):
+                calls.append(url)
+                return orig(url, method, max_bytes)
+            with mock.patch.object(s, "_one_request", rec):
+                res, extra = s.analyse_site(O, "/")
+        by = {r["id"]: r for r in res}
+        self.assertEqual(by["F107"]["evidence"]["child_sitemaps_read"], 2)
+        self.assertEqual(by["F107"]["evidence"]["child_sitemaps_total"], 2)
+        self.assertTrue(by["F113"]["evidence"]["image_ext"])
+        self.assertTrue(by["F113"]["evidence"]["video_ext"])
+        self.assertEqual(extra["sitemap_locs"], [O + "/", O + "/a", O + "/b"])
+        self.assertTrue(extra["sitemap_complete"])
+        self.assertIn(O + "/s1.xml", calls)
+        self.assertIn(O + "/s2.xml", calls)
+
+    def test_index_caps_children_at_5_and_skips_off_origin(self):
+        O, calls = "https://e.test", []
+        children = [O + f"/s{i}.xml" for i in range(1, 8)] + ["https://cdn.other.test/ext.xml"]
+        routes = {O + "/sitemap.xml": (200, {"content-type": "application/xml"}, self._index(children))}
+        for i in range(1, 8):
+            routes[O + f"/s{i}.xml"] = (200, {"content-type": "application/xml"}, self._urlset([O + f"/p{i}"]))
+        base = fake_server(routes)
+        def rec(url, method, max_bytes):
+            calls.append(url)
+            return base(url, method, max_bytes)
+        with mock.patch.object(s, "_one_request", rec), mock.patch.object(s, "DELAY", 0):
+            res, extra = s.analyse_site(O, "/")
+        fetched = [c for c in calls if "/s" in c and c.endswith(".xml") and not c.endswith("sitemap.xml")]
+        self.assertEqual(len(fetched), 5)
+        self.assertFalse([c for c in calls if "other.test" in c])
+        self.assertFalse(extra["sitemap_complete"])
+        f409 = {r["id"]: r for r in s._sitemap_link_results(
+            extra, {O + "/p1": {"noindex": False, "canonical_elsewhere": False, "url": O + "/p1"}},
+            {O + "/p1": 1}, {}, True, s.same_origin_scope(O + "/"), s._crawl_norm)}["F409"]
+        self.assertEqual(f409["status"], "NOT-VERIFIABLE")
+        self.assertEqual({r["id"]: r for r in res}["F107"]["evidence"]["child_sitemaps_read"], 5)
+
+    def test_fallback_probes_sitemap_index_and_wp_sitemap(self):
+        O = "https://e.test"
+        routes = {O + "/wp-sitemap.xml": (200, {"content-type": "application/xml"}, self._urlset([O + "/"]))}
+        with mock.patch.object(s, "_one_request", fake_server(routes)), mock.patch.object(s, "DELAY", 0):
+            res, extra = s.analyse_site(O, "/")
+        f107 = {r["id"]: r for r in res}["F107"]
+        self.assertEqual(f107["status"], "PASS")
+        self.assertEqual(f107["evidence"]["sitemap_url"], O + "/wp-sitemap.xml")
+        self.assertEqual(extra["sitemap_locs"], [O + "/"])
+
+
 if __name__ == "__main__":
     unittest.main()

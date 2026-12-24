@@ -14,7 +14,7 @@ if os.name == "nt" and not str(ROOT).startswith("\\\\?\\"):
     ROOT = Path("\\\\?\\" + str(ROOT))  # allow long paths where the system limits them to 260 characters
 SHARED, OUT, ZIPS = ROOT / "shared", ROOT / "skills", ROOT / "dist"  # unpacked skills / release zips
 NAME = "organic-visibility-audit-skill-by-rudrabha-mukherjee"
-VERSION = "1.2.1"
+VERSION = "1.3.0"
 REPO_BASE = "https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee"
 POLICY_URL = f"{REPO_BASE}/blob/v{VERSION}/shared/policies/"
 CHANGELOG_URL = f"{REPO_BASE}/blob/v{VERSION}/shared/records/CHANGELOG.md"
@@ -48,7 +48,7 @@ NOTES = {
 OPENAI_YAML = """interface:
   display_name: "Organic Visibility Audit Skill by Rudrabha Mukherjee"
   short_description: "Website organic visibility audit (SEO, AEO, GEO): 411-factor catalogue, labelled vs cited coverage"
-  default_prompt: "Run a full SEO audit of this URL with the Organic Visibility Audit Skill by Rudrabha Mukherjee:"
+  default_prompt: "Run an organic visibility audit of this URL with the Organic Visibility Audit Skill by Rudrabha Mukherjee:"
 policy:
   allow_implicit_invocation: false   # start only when the user asks for it
 """
@@ -117,9 +117,10 @@ SCRIPT_FREE_SKILL_LINES = (
      "search or browser tools where it has them."),
     ("- Never open the scripts' source code", "- Ask for all the files you need in one message, and read each one once."),
     ("- Never read `references/parameters.csv`",
-     "- Never read `references/parameters.csv` or `references/sources.csv` in full at once. Work one category at a time: "
-     "take only the rows of that category (the `category` column) and of the check method you are working on (the "
-     "`check_method` column)."),
+     "- Keep the conversation small: review and report one category (the `category` column of "
+     "`references/parameters.csv`) at a time instead of quoting or dumping the tables into the chat. Where the app "
+     "cannot slice a CSV file, finish Critical and High checks for the page first and list any unreviewed categories "
+     "as open."),
     ("- Use a browser only for what the scan cannot cover",
      "- Use a browser only for what the provided files cannot show (RENDER factors, and the page text for the model "
      "review), and keep one short extract per page."),
@@ -130,8 +131,9 @@ SCRIPT_FREE_SKILL_LINES = (
      "browser, LIVE-SEARCH with web search, FIELD-DATA and OWNER-DATA only from data the user provides. The rest become "
      "NOT-VERIFIABLE with their resolver."),
     ("3. **Collect",
-     "3. **Collect (by reading).** Ask the user for the page source (HTML) and response headers of the page, and for "
-     "`/robots.txt`, `/llms.txt` and the sitemap. Check the SCRIPT factors by reading these yourself, and report each one "
+     "3. **Collect (by reading).** Ask the user for the page source (HTML) and response headers of the page, "
+     "`/robots.txt`, `/llms.txt` and the sitemap, plus any optional free owner exports they want to include "
+     "(`references/blind-spots.md`). Check the SCRIPT factors by reading these yourself, and report each one "
      "as labelled, never as auto-checked. HTTP status codes, redirects, host variants and the crawl need a full package: "
      "mark them NOT-VERIFIABLE unless the user provides that evidence. Never ask for passwords or API keys."),
     ("4. **Check currency.**",

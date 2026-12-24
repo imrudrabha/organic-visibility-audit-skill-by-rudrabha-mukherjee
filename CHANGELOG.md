@@ -4,6 +4,18 @@
 
 A fuller record (document control and version history) ships inside the skill zips as [records/CHANGELOG.md](shared/records/CHANGELOG.md).
 
+## 1.3.0 (24 December 2026)
+
+Optional goal intake, owner export guide and audit accuracy fixes.
+
+- **Optional quick intake:** the skill asks once for site type, main goal and visitor action, target country and language, priority URLs and optional free owner exports, with a "skip" option for an immediate public-surface audit.
+- **Owner export guide:** `blind-spots.md` now lists the free screens and exports to share from Google Search Console, Bing Webmaster Tools, analytics, Google Business Profile, PageSpeed Insights / CrUX and server logs, with no logins or API keys.
+- **Priority order:** issues now sort by severity first (so critical indexing blockers outrank minor metadata or language notes), and missing `<html lang>` (`F297`) is now a warning rather than a fail.
+- **Owner-only and speed checks:** real-user speed checks (`FIELD-DATA`) and 14 owner-only factors (crawler logs, backlink exports, referral traffic, EXIF/IPTC, Yandex region, product feeds and local listings) now stay blocked until owner data is provided.
+- **Honest coverage wording:** the report headline counts pass and fix verdicts separately from notes and not-applicable checks, and partial runs never print "complete" in the audit summary.
+- **Sitemaps and priority URLs:** the scanner now checks `/sitemap_index.xml` and `/wp-sitemap.xml` when `/sitemap.xml` returns 404, reads up to 5 same-origin child sitemaps from a sitemap index, includes the start page in boilerplate checks, and accepts optional `--urls` priority pages.
+- **Script-free and ChatGPT notes:** removed the "full SEO audit" claim from the ChatGPT settings file and replaced the contradictory CSV rule in the script-free editions.
+
 ## 1.2.1 (18 December 2026)
 
 Clearer advice and a feedback answer.

@@ -698,5 +698,70 @@ class FixturesAreSynthetic(unittest.TestCase):
                 self.assertTrue(host.endswith(".test"), (f.name, host))
 
 
+class RankingAndCoverageHonesty(unittest.TestCase):
+    def test_critical_warn_outranks_high_fail_and_low_warn(self):
+        scan = {"tool": "seo_scan.py", "version": em.tool_version(), "mode": "url",
+                "input_url": "https://example.test/", "started_utc": "2026-12-24T10:00:00Z",
+                "finished_utc": "2026-12-24T10:00:05Z", "limitations": [],
+                "results": [{"id": "F038", "status": "FAIL", "evidence": {}, "note": "missing title"},
+                            {"id": "F116", "status": "WARN", "evidence": {}, "note": "noindex found"},
+                            {"id": "F297", "status": "WARN", "evidence": {}, "note": "missing lang"}]}
+        findings = [{"id": "F116", "status": "WARN", "severity": "critical", "evidence_class": "observed",
+                     "confidence": "high", "evidence": "https://example.test/ read 2026-12-24: noindex tag."}]
+        m = em.build_model(scan=scan, findings=findings, run_id=RUN_ID, now=NOW)
+        ordered = [f["factor_id"] for f in sorted(
+            [f for f in m["findings"] if f["status"] in ("FAIL", "WARN")], key=em.issue_rank)]
+        self.assertEqual(ordered, ["F116", "F038", "F297"])
+        first_action = m["actions"][0]
+        self.assertEqual((first_action["bucket"], first_action["factor_ids"]), ("fix-first", ["F116"]))
+        self.assertEqual([j["title"] for j in rr.reader(m)["jobs"]][0], em.plain_words("F116", em.load_catalogue())["fix"])
+
+    def test_scanner_only_noindex_outranks_metadata_and_lang(self):
+        scan = {"tool": "seo_scan.py", "version": em.tool_version(), "mode": "url",
+                "input_url": "https://example.test/", "started_utc": "2026-12-24T10:00:00Z",
+                "finished_utc": "2026-12-24T10:00:05Z", "limitations": [],
+                "results": [{"id": "F049", "status": "WARN", "evidence": {}, "note": "missing og"},
+                            {"id": "F051", "status": "WARN", "evidence": {}, "note": "missing favicon"},
+                            {"id": "F116", "status": "WARN", "evidence": {}, "note": "noindex found"},
+                            {"id": "F297", "status": "WARN", "evidence": {}, "note": "missing lang"}]}
+        m = em.build_model(scan=scan, run_id=RUN_ID, now=NOW)
+        ordered = [f["factor_id"] for f in sorted(
+            [f for f in m["findings"] if f["status"] in ("FAIL", "WARN")], key=em.issue_rank)]
+        self.assertEqual(ordered[0], "F116")
+        self.assertEqual(ordered[-1], "F297")
+
+    def test_partial_coverage_never_says_complete_in_about_section(self):
+        m = model_for("clean")
+        self.assertEqual(m["manifest"]["audit_coverage_state"], "partial")
+        for text in (rr.render_markdown(m).decode("utf-8"), html_text(rr.render_html(m))):
+            about = text[text.index("About this audit"):]
+            self.assertNotIn("complete", about.lower())
+            self.assertIn("Audit coverage: partial", about)
+
+    def test_full_411_coverage_says_complete_in_about_section(self):
+        cat = em.load_catalogue()["website"]
+        rows = [{"id": fid, "status": "INFO", "note": "reviewed with dated evidence"} for fid in cat]
+        m = em.build_model(findings=rows, run_id=RUN_ID, now=NOW)
+        self.assertEqual(m["manifest"]["audit_coverage_state"], "complete")
+        md = rr.render_markdown(m).decode("utf-8")
+        about = md[md.index("About this audit"):]
+        self.assertIn("Audit coverage: complete", about)
+
+    def test_hero_headline_counts_only_verdicts_not_info_or_na(self):
+        rows = [{"id": "F001", "status": "PASS", "evidence_class": "observed", "confidence": "high",
+                 "evidence": "https://example.test/ read 2026-12-24: clear purpose."},
+                {"id": "F002", "status": "WARN", "evidence_class": "observed", "confidence": "medium",
+                 "evidence": "https://example.test/ read 2026-12-24: unclear action."},
+                {"id": "F003", "status": "INFO", "note": "background note for this page"},
+                {"id": "F212", "status": "NOT-APPLICABLE", "note": "this site has no recipes"}]
+        m = em.build_model(findings=rows, run_id=RUN_ID, now=NOW)
+        hero = rr.reader(m)["hero"]
+        self.assertEqual(hero["headline"], "2 of 411 checks gave a pass or fix result. 1 thing to fix.")
+        self.assertIn("1 passed, 1 need work, 1 info note, 1 did not apply, 407 still open", hero["sub"])
+        self.assertIsNone(re.search(r"\bF\d{3}\b", hero["headline"] + " " + hero["sub"]))
+        for word in ("PASS", "WARN", "FAIL", "NOT-VERIFIABLE", "NOT-APPLICABLE"):
+            self.assertNotIn(word, hero["headline"] + " " + hero["sub"])
+
+
 if __name__ == "__main__":
     unittest.main()
