@@ -27,3 +27,21 @@ Check every row at every audit. Write down only the rows that apply: put the row
 | B19 | Model knowledge age | The model's built-in knowledge may be out of date. | Rule 4 of the method: verify live. |
 | B20 | Scanner limits | The scanner checks patterns, not meaning. Two known patterns are not faults: links to `/cdn-cgi/l/email-protection` (Cloudflare's e-mail obfuscation answers 404 to tools without JavaScript, by design) and a heading or link that holds several language versions in separate `lang` elements (a language switch, not glued text or hidden-text spam). 32 field checks marked `SCRIPT-*` are not implemented in the scanner yet; some scanner factors give only NOT-VERIFIABLE from outside (F105, and F104 without the owner's key) or a SAMPLE (crawl checks). | MODEL-REVIEW confirms meaning for every scanner WARN or FAIL before it becomes High severity. Review the unimplemented `SCRIPT-*` field checks or mark them not verifiable. |
 | B21 | Topic-level source links | Every factor links to an official page or standard, but the link is topic-level: the page may not state the factor's exact wording. | Open the linked page and cite its exact words with the date, or label the claim "unverified" (method rule 4). |
+
+## Optional owner export guide (free, no logins or API keys)
+
+Without owner exports, an audit is a **public-surface audit**: 78 `OWNER-DATA` checks and 5 `FIELD-DATA` checks stay open (`NOT-VERIFIABLE`). Sharing free exports closes them without any login, OAuth token or API key.
+
+| Platform | Free screens or exports to share | Checks closed |
+|---|---|---|
+| Google Search Console | Performance (Queries and Pages CSV), Indexing (Pages and Video pages CSV), Sitemaps status, Core Web Vitals report, Manual actions and Security issues screenshots, Links export, Crawl stats, URL Inspection screenshots for priority pages | Index coverage, queries and clicks, cannibalisation, video indexing, manual actions, backlinks, crawl stats |
+| Bing Webmaster Tools | Search Performance CSV, Site Explorer or Index status, Sitemaps, Backlinks export, URL Inspection, AI Performance or Copilot grounding reports | Bing indexing, Bing video feeds, Copilot and AI grounding preferences, backlinks |
+| Web analytics (GA4 or equivalent) | Organic landing pages and sessions, key events or conversions by landing page, referral and channel breakdown (including AI referrers), consent and tracking setup notes | Clicks vs sessions, conversions, business outcomes, referral traffic, channel attribution |
+| Google Business Profile (local businesses only) | Listing summary or screenshot: business name, categories, address or service area, opening hours, website link, reviews summary, performance summary | Local listing accuracy, eligibility, hours, reviews and local visibility checks |
+| PageSpeed Insights / CrUX | Mobile and desktop real-user Core Web Vitals summary (LCP, INP, CLS) for key page templates | The 5 `FIELD-DATA` real-visitor speed checks |
+| Server, CDN, WAF, Merchant Center and Yandex Webmaster | Sample crawler access logs with bot verification, WAF or rate-limit rules, IndexNow publishing log, Merchant Center product feed diagnostics (shops only), Yandex Webmaster region setting (if targeting Russia) | Verified crawler access, bot blocks, IndexNow activity, product feed consistency, regional settings |
+
+**Privacy before sharing:** remove customer names, e-mail addresses, phone numbers, IP addresses, order IDs and secret tokens first (see `../policies/PRIVACY.md`). Never share passwords or API keys.
+
+**How to cite an export:** name each file with the date it was saved or read, for example `file:gsc-queries.csv 2026-12-24`.
+
