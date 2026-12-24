@@ -10,7 +10,7 @@ The audit-time list of blind spots, with how to resolve each one, is in [`shared
 
 | Limit | What it means | What the skill does |
 |---|---|---|
-| Scripts check only part of the catalogue | The scanner can give a status to at most 129 website factor IDs. Some give only NOT-VERIFIABLE without the owner's data or `--crawl`. The rest need the AI model's review, a browser, live search or the owner's data. | The coverage check reports factors labelled, auto-checked and cited separately, and lists every open factor. A status alone is not proof that a factor was checked. |
+| Scripts check only part of the catalogue | The scanner can give a status to at most 129 website factor IDs. Some give only NOT-VERIFIABLE without the owner's data or `--crawl`. The rest need the AI model's review, a browser, live search or the owner's data. The 41 field checks have no script evaluator yet and are counted apart from the 411 website factors. | The coverage check reports factors labelled, auto-checked and cited separately, and lists every open factor. A status alone is not proof that a factor was checked. |
 | No ranking weights | The cited official sources do not give a complete set of ranking weights that an audit could apply. | Severity and confidence, never scores. |
 | Dates | The scanner compares the dates that a page declares with the dates in its text and in the sitemap. It cannot tell an old notice from a normal archive date. | It reports them as first signals; the review decides. |
 | Pages that need JavaScript | The scanner does not run page JavaScript. | RENDER factors need a browser tool; without one they are marked NOT-VERIFIABLE, with the resolver. |
@@ -35,7 +35,7 @@ The audit-time list of blind spots, with how to resolve each one, is in [`shared
 
 | Limit | What it means |
 |---|---|
-| **`robots.txt` governs only the crawl** | The page itself, `/robots.txt`, `/llms.txt`, the sitemap, 4 host variants, the "page not found" test and the IndexNow key file are requested before or without `robots.txt` rules. Only the optional `--crawl` follows them. |
+| **`robots.txt` governs only the crawl** | The page itself, `/robots.txt`, `/llms.txt`, the sitemap (including `/sitemap_index.xml` and `/wp-sitemap.xml` fallbacks when `/sitemap.xml` returns 404, and up to 5 same-origin child sitemaps from a sitemap index), 4 host variants, the "page not found" test and the IndexNow key file are requested before or without `robots.txt` rules. Only the optional `--crawl` follows them. Optional `--urls` priority pages also follow `robots.txt` and the page limit. |
 | **GET is not always harmless** | Read-only requests can still trigger actions on badly built sites. The scanner never submits forms, but audit only sites you own or may audit. Stop live requests if the site rate-limits the scan, appears disrupted or asks you to stop. The scanner stops by itself when a site answers 429 or 503 ("too many requests" or "busy"), and a `--crawl` stops when a page answers 401, 403, 429 or 503. |
 | **Sharing findings** | Share findings privately with an authorised recipient unless you have permission or another lawful basis to publish them. |
 | **Reports as evidence** | A report is not a certified record. If an audit record may be needed as evidence, preserve the original file, timestamps and collection details where lawful. Seek advice on admissibility, certification and retention before submitting it. |

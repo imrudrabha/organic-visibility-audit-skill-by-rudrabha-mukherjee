@@ -944,7 +944,7 @@ def analyse_html(html, base_url, headers, headers_available=None):
             R.append(result("F299", "INFO" if self_ref else "WARN", {"self_reference": self_ref, "return_links_checked": False},
                             ("Google: each language version must list itself and all other versions. "
                              if not self_ref else "") + "Return links on the other pages are not checked here (needs fetching them)."))
-    R.append(result("F297", "PASS" if p.html_lang else "FAIL", {"html_lang": mask(p.html_lang, 40)},
+    R.append(result("F297", "PASS" if p.html_lang else "WARN", {"html_lang": mask(p.html_lang, 40)},
                     "" if p.html_lang else "Accessibility requirement (WCAG 2, success criterion 3.1.1, level A). Google "
                     "says it does not use code-level language attributes; other engines and screen readers may."))
     # --- performance hints and third parties

@@ -101,5 +101,33 @@ class LocalPathsAndCredit(unittest.TestCase):
         self.assertEqual(b.unshipped_refs(b.package_texts(pkg), shipped, True), [])
 
 
+class IntakeAndOpenaiPromptChecks(unittest.TestCase):
+    def test_script_free_editions_have_intake_export_guide_and_no_contradictory_csv_rule(self):
+        pkg = REPO / "skills" / "gemini-app" / "organic-visibility-audit-skill-by-rudrabha-mukherjee"
+        if not pkg.is_dir():
+            self.skipTest("unpacked Gemini app skill not present")
+        texts = [(pkg / "SKILL.md").read_text(encoding="utf-8")]
+        guide = (pkg / "references" / "blind-spots.md").read_text(encoding="utf-8")
+        single = sorted((REPO / "dist").glob("*-single-file-v*.md"))
+        if single:
+            texts.append(single[-1].read_text(encoding="utf-8"))
+        for body in texts:
+            self.assertIn("Scope and quick intake (optional).", body)
+            self.assertNotIn("Never read `references/parameters.csv` or `references/sources.csv` in full at once", body)
+        self.assertIn("Optional owner export guide", guide)
+        self.assertIn("Google Search Console", guide)
+        self.assertIn("Bing Webmaster Tools", guide)
+        self.assertIn("Google Business Profile", guide)
+        self.assertIn("PageSpeed Insights / CrUX", guide)
+
+    def test_openai_yaml_avoids_full_seo_audit_claim(self):
+        p = REPO / "skills" / "chatgpt" / "organic-visibility-audit-skill-by-rudrabha-mukherjee" / "agents" / "openai.yaml"
+        if not p.is_file():
+            self.skipTest("unpacked chatgpt skill not present")
+        body = p.read_text(encoding="utf-8")
+        self.assertNotIn("full SEO audit", body)
+        self.assertIn("Run an organic visibility audit of this URL", body)
+
+
 if __name__ == "__main__":
     unittest.main()

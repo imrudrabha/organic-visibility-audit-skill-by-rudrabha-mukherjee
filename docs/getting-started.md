@@ -16,11 +16,12 @@
 1. Install the skill ([install guide](install.md)).
 2. Ask: *"Audit the organic visibility of https://example.org"*.
 3. The assistant:
+   - asks once for an optional 5-question intake (site type, main goal and visitor action, target country and language, priority URLs, and optional free Search Console, Bing, analytics, Business Profile or PageSpeed/CrUX exports — say "skip" to run a public-surface audit immediately, leaving owner-data checks open);
    - runs the scanner (a plain script that calls no AI model);
    - checks the official guidance live, with dates;
    - reviews the content;
    - counts the factors that have a status, lists those still unassessed, and reports separately how many cite dated evidence;
-   - replies with a short plain report: how many checks are done, the real counts and the top three jobs, then the short credit line;
+   - replies with a short plain report: how many checks gave a pass or fix result, the real counts and the top three jobs, then the short credit line;
    - offers the report as a file (PDF, Word, Markdown or web page) and makes it only if you say yes. You get two files: a short report to share, and a full report with every check.
 4. For a YouTube channel, ask: *"Give me the YouTube owner checklist for my channel @handle"* (section 5).
 
@@ -31,7 +32,7 @@ You need Python 3.8 or newer. Nothing else.
 First get a copy of this repository: on its GitHub page click the green **Code** button, then **Download ZIP**, unzip it and open a terminal in that folder. On macOS and Linux, type `python3` where the commands below say `python`, if `python` is not found.
 
 ```bash
-# Website evidence
+# Website evidence (optional: add --urls https://example.org/pricing,https://example.org/contact for priority pages)
 python shared/scripts/seo_scan.py --url https://example.org --crawl 10 --out scan.json
 
 # Which factors can run with your tools, cheapest first

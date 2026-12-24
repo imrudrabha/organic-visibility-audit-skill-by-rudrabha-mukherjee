@@ -46,7 +46,7 @@ from collections import Counter, defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 PARAMS = os.path.join(HERE, "..", "references", "parameters.csv")
 NEEDS = {"SCRIPT-HTML": {"html"}, "SCRIPT-HTTP": {"network"}, "SCRIPT-CRAWL": {"network"}, "RENDER": {"browser"},
-         "FIELD-DATA": {"network"}, "MODEL-REVIEW": {"html"}, "LIVE-SEARCH": {"search"}, "OWNER-DATA": {"owner-data"},
+         "FIELD-DATA": {"owner-data"}, "MODEL-REVIEW": {"html"}, "LIVE-SEARCH": {"search"}, "OWNER-DATA": {"owner-data"},
          "REFERENCE": set()}
 TOOL_NAMES = set().union(*NEEDS.values())   # html, network, browser, search, owner-data
 ORDER = ["REFERENCE", "SCRIPT-HTML", "SCRIPT-HTTP", "SCRIPT-CRAWL", "MODEL-REVIEW", "FIELD-DATA", "RENDER",
@@ -111,7 +111,7 @@ NO_TOOL = {
     "OWNER-DATA": "Not available in this audit: it needs data that only the site owner has, such as Search Console, Bing or server records.",
     "RENDER": "No browser tool was available in this audit.",
     "LIVE-SEARCH": "No web search tool was available in this audit.",
-    "FIELD-DATA": "No network access was available in this audit to read real-visitor speed data.",
+    "FIELD-DATA": "Not available in this audit: real-visitor speed data (Core Web Vitals / CrUX) needs an owner export or a public PageSpeed Insights / CrUX report.",
 }
 
 

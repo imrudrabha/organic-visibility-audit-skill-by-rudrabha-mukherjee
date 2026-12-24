@@ -7,10 +7,10 @@
 | Title | Organic Visibility Audit Skill by Rudrabha Mukherjee |
 | Purpose | End-to-end, evidence-based organic visibility audit (SEO, AEO, GEO) of any website from a catalogue of 411 factors and 41 field checks, for AI assistants that read Agent Skills |
 | Document ID | organic-visibility-audit-skill-by-rudrabha-mukherjee |
-| Current version | 1.2.1 |
-| Status | v1.2.1 (18 December 2026): clearer advice and a feedback answer. See the changelog below |
+| Current version | 1.3.0 |
+| Status | v1.3.0 (24 December 2026): optional goal intake, owner export guide and audit accuracy fixes. See the changelog below |
 | Created | 11 December 2026 |
-| Last updated | 18 December 2026 |
+| Last updated | 24 December 2026 |
 | Conceived, designed and owned by | Rudrabha Mukherjee |
 | Copyright | Copyright 2026 Rudrabha Mukherjee. Code Apache-2.0; documents and catalogues CC BY 4.0. See policies/NOTICE.md |
 | Source catalogue | RM-SEO-001 v1.0.0, 11 December 2026 |
@@ -21,6 +21,7 @@
 
 | Version | Date | Summary |
 |---|---|---|
+| 1.3.0 | 24 Dec 2026 | Optional 5-question goal intake and free owner export guide; severity-first priority ranking; stricter owner-data and field-data gating; honest partial coverage wording; bounded child-sitemap reading and priority URLs |
 | 1.2.1 | 18 Dec 2026 | Clearer advice for menus and links; the FAQ says how to report a mistake or suggest an improvement |
 | 1.2.0 | 18 Dec 2026 | A short report to share and a full report with every check; one set of totals; better page choice in a crawl; first signals for old or disagreeing dates; answer time measured three times; a starter file for the answers |
 | 1.1.0 | 17 Dec 2026 | A simpler report: real counts, top three jobs, 17 areas and one checklist; plain words for all 411 factors; QR code for the project page |
@@ -28,6 +29,18 @@
 | 1.0.0 | 11 Dec 2026 | First release: website audit (411 factors, 41 field checks), YouTube owner checklist (66 factors), scripts, source register, notice, privacy and records |
 
 ## Changelog
+
+### 1.3.0 (24 December 2026)
+
+Optional goal intake, owner export guide and audit accuracy fixes.
+
+- **Optional quick intake:** the skill asks once for site type, main goal and visitor action, target country and language, priority URLs and optional free owner exports, with a "skip" option for an immediate public-surface audit.
+- **Owner export guide:** `blind-spots.md` now lists the free screens and exports to share from Google Search Console, Bing Webmaster Tools, analytics, Google Business Profile, PageSpeed Insights / CrUX and server logs, with no logins or API keys.
+- **Priority order:** issues now sort by severity first (so critical indexing blockers outrank minor metadata or language notes), and missing `<html lang>` (`F297`) is now a warning rather than a fail.
+- **Owner-only and speed checks:** real-user speed checks (`FIELD-DATA`) and 14 owner-only factors (crawler logs, backlink exports, referral traffic, EXIF/IPTC, Yandex region, product feeds and local listings) now stay blocked until owner data is provided.
+- **Honest coverage wording:** the report headline counts pass and fix verdicts separately from notes and not-applicable checks, and partial runs never print "complete" in the audit summary.
+- **Sitemaps and priority URLs:** the scanner now checks `/sitemap_index.xml` and `/wp-sitemap.xml` when `/sitemap.xml` returns 404, reads up to 5 same-origin child sitemaps from a sitemap index, includes the start page in boilerplate checks, and accepts optional `--urls` priority pages.
+- **Script-free and ChatGPT notes:** removed the "full SEO audit" claim from the ChatGPT settings file and replaced the contradictory CSV rule in the script-free editions.
 
 ### 1.2.1 (18 December 2026)
 
