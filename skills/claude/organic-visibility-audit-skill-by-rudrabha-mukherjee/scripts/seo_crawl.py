@@ -182,7 +182,8 @@ def _crawl_delay(groups):
     return max(vals) if vals else None
 
 
-def crawl(start_url, internal_urls, limit, groups=None, state=None, start_links=None, site=None, start_stats=None):
+def crawl(start_url, internal_urls, limit, groups=None, state=None, start_links=None, site=None, start_stats=None,
+          priority_urls=None):
     """Same as _crawl, but honours a Crawl-delay for this tool while it runs (at least 1 second); a delay over
     MAX_CRAWL_DELAY skips the crawl."""
     import seo_fetch
@@ -200,22 +201,26 @@ def crawl(start_url, internal_urls, limit, groups=None, state=None, start_links=
     if d:
         seo_fetch.DELAY = max(old, d)
     try:
-        return _crawl(start_url, internal_urls, limit, groups, state, start_links, site, start_stats)
+        return _crawl(start_url, internal_urls, limit, groups, state, start_links, site, start_stats,
+                      priority_urls=priority_urls)
     finally:
         seo_fetch.DELAY = old
 
 
-def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links=None, site=None, start_stats=None):
+def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links=None, site=None, start_stats=None,
+           priority_urls=None):
     """Bounded same-site sample. Only the start page's own host (with or without www.) is fetched.
     If robots.txt is unreachable, nothing is crawled (RFC 9309: treat as disallow).
     Pages are counted by their final URL after redirects, so several URLs that redirect to one page
     are one page, not duplicates.
 
-    The queue is internal_urls (in order), then links found on fetched pages, never more than `limit` fetches.
-    Language versions come first; _next_page() then chooses, so that a small sample holds menu pages and content.
+    The queue is priority_urls (same origin only), language versions, internal_urls (in order), then links found on
+    fetched pages, never more than `limit` fetches. _next_page() then chooses, so that a small sample holds menu
+    pages and content.
     start_links: the start page's own links (click depth 1); by default internal_urls.
     site: the `extra` dict of analyse_site (sitemap URLs, completeness and lastmod values), or None.
-    start_stats: analyse_html stats of the start page (its hreflang links), or None.
+    start_stats: analyse_html stats of the start page (its hreflang links and optional text_blocks), or None.
+    priority_urls: optional owner-supplied URLs to sample first (still subject to exact origin, robots.txt and limit).
     Besides F032, F029 and F162, the sample gives F022, F030, F031, F409, F127, F128, F226, F236, F237, F021, F024
     and F027, and "merge" entries for F299, F110 and F139 (a 204 seen) that merge_crawl_results() joins with the
     start page's own results. start_stats may carry "link_facts" (seo_links.page_link_checks) for the start page."""
@@ -236,21 +241,29 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
     seen, pages, titles, skipped_other_host, cf_email = {start_n}, [], {}, 0, 0
     seen_final = {start_n}
     start_links = list(internal_urls) if start_links is None else list(start_links)
+    priority = []
+    for pu in priority_urls or ():
+        if in_origin(pu) is None:
+            priority.append(pu)
+        else:
+            skipped_other_host += 1
     alternates = [u for _, u in (start_stats or {}).get("hreflang", []) if in_origin(u) is None]
-    queue = list(dict.fromkeys(alternates + list(internal_urls)))
+    head = list(dict.fromkeys(priority + alternates))
+    queue = list(dict.fromkeys(head + list(internal_urls)))
     queued = {norm(u) for u in queue}
-    first, menu = len(alternates), {norm(u) for u in (start_stats or {}).get("menu_urls") or []}
+    first, menu = len(head), {norm(u) for u in (start_stats or {}).get("menu_urls") or []}
     sections, turn, dated = collections.Counter(), 0, []
     graph = {start_n: {norm(u) for u in start_links if in_origin(u) is None}}
     all_links = list(start_links)
     alias, info, statuses, seen_204 = {}, {}, {}, []
     if start_stats and "title" in start_stats:
         # The start page was read by the caller (analyse_html): it takes part in the cross-page checks (F032, F226,
-        # F409, F128, F110) with its real title, first heading and noindex. Its text blocks are not known here.
+        # F236, F237, F409, F128, F110) with its real title, first heading, noindex and text blocks when provided.
         titles.setdefault(start_stats.get("title"), []).append(start_n)
         info[start_n] = {"url": start_url, "title": start_stats.get("title"), "h1": start_stats.get("h1"),
                          "noindex": bool(start_stats.get("noindex")),
-                         "canonical_elsewhere": bool(start_stats.get("canonical_elsewhere")), "blocks": None,
+                         "canonical_elsewhere": bool(start_stats.get("canonical_elsewhere")),
+                         "blocks": start_stats.get("text_blocks"),
                          "hreflang": start_stats.get("hreflang", []), "date_modified": start_stats.get("date_modified"),
                          "facts": start_stats.get("link_facts")}
     while queue and len(pages) < limit:
@@ -438,7 +451,7 @@ def _hierarchy_result(info, depth):
 def _sitemap_link_results(site, info, depth, alias, complete, in_origin, norm):
     locs = site.get("sitemap_locs")
     if not locs:
-        why = ("Only a sitemap index was read (child sitemaps are not fetched), so the page list is unknown."
+        why = ("A sitemap index was read, but no same-origin child sitemap URLs could be read, so the page list is unknown."
                if site.get("sitemap_is_index") else "No URL sitemap was read, so there is no page list to compare.")
         return [result(fid, "NOT-VERIFIABLE", {"sitemap_urls": 0}, why) for fid in ("F030", "F031", "F409")]
     sm = {alias.get(norm(l), norm(l)) for l in locs if in_origin(l) is None}
