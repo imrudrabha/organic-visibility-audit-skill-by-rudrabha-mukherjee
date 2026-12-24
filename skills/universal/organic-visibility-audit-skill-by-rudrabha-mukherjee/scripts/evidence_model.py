@@ -62,6 +62,17 @@ SCAN_STATUSES = RUN_STATUSES + ("ERROR",)
 VERDICTS = ("PASS", "WARN", "FAIL")
 SEVERITIES = ("critical", "high", "medium", "low", "opportunity", "informational")
 DEFAULT_SEVERITY = {"FAIL": "high", "WARN": "medium", "INFO": "informational"}
+FACTOR_DEFAULT_SEVERITY = {
+    "F092": {"FAIL": "critical", "WARN": "high"},
+    "F116": {"FAIL": "critical", "WARN": "high"},
+    "F138": {"FAIL": "critical", "WARN": "high"},
+    "F139": {"FAIL": "critical", "WARN": "high"},
+    "F297": {"WARN": "low"},
+}
+
+
+def _default_severity(fid, status):
+    return FACTOR_DEFAULT_SEVERITY.get(fid, {}).get(status) or DEFAULT_SEVERITY.get(status)
 RUN_STATES = ("complete", "partial", "blocked")
 RENDER_STATES = ("raw", "rendered", "not-applicable")
 EVIDENCE_CLASSES = ("observed", "derived", "estimated", "inferred", "verified")
@@ -562,7 +573,7 @@ def build_model(scan=None, coverage=None, findings=None, catalogue=None, run_id=
         resolver = row.get("fallback") or None
         collectors = sorted({o["collector"] for o in group})
         sev = next((o.get("_severity") for o in group if o.get("_severity")), None)
-        severity = sev or DEFAULT_SEVERITY.get(status)
+        severity = sev or _default_severity(fid, status)
         fix = next((o.get("_fix") for o in group if o.get("_fix")), None) or _fix_text(status, title, fid, resolver, cat)
         # When the auditor confirms the scanner's verdict, the auditor's own words describe it.
         told = deciding if deciding["kind"] == "model-finding" else next(
@@ -692,6 +703,9 @@ def build_model(scan=None, coverage=None, findings=None, catalogue=None, run_id=
         collectors.append({"name": "coverage_check.py verify", "version": tool_v, "mode": "verify"})
     if findings is not None:
         collectors.append({"name": "findings.json", "version": None, "mode": "model findings"})
+    audit_coverage_state = ("blocked" if run_state == "blocked"
+                            else "complete" if run_state == "complete" and coverage_block["website"]["unassessed"] == 0
+                            else "partial")
     model = {
         "schema": SCHEMA, "schema_version": SCHEMA_VERSION,
         "manifest": {
@@ -699,6 +713,7 @@ def build_model(scan=None, coverage=None, findings=None, catalogue=None, run_id=
             "catalogue": {"id": cat["id"], "version": cat["version"], "parameters_sha256": cat["parameters_sha256"]},
             "started_at": started_at, "finished_at": finished_at, "generated_at": generated_at,
             "run_state": run_state, "run_state_reason": reason,
+            "audit_coverage_state": audit_coverage_state,
             "inputs": {"target": target, "mode": (scan or {}).get("mode") or "findings",
                        "files": list(input_files or [])},
             "collectors": collectors, "limitations": limitations, "audit_defects": defects,
@@ -718,14 +733,14 @@ KEY_ONLY_FACTORS = {"F104", "F105"}
 
 
 def issue_rank(f):
-    """Order of the things to fix: FAIL before WARN, then severity, then findings that the review confirmed before
-    those that only the scanner saw, then the factor ID."""
-    return (0 if f["status"] == "FAIL" else 1, SEVERITY_WEIGHT.get(f["severity"], 9),
+    """Order of the things to fix: severity first (critical before high, medium, low), then FAIL before WARN,
+    then findings that the review confirmed before those that only the scanner saw, then the factor ID."""
+    return (SEVERITY_WEIGHT.get(f["severity"], 9), 0 if f["status"] == "FAIL" else 1,
             0 if "model" in f["source"] else 1, f["factor_id"])
 
 
 def select_actions(model):
-    """At most MAX_ACTIONS actions. Fixes come from FAIL then WARN findings (severity next, factor ID last);
+    """At most MAX_ACTIONS actions. Fixes come from highest severity first, then FAIL before WARN (factor ID last);
     checks come from blocked or partial runs, audit defects, contradictions and NOT-VERIFIABLE gaps.
     At least one check is kept when there is one, so open questions are never crowded out."""
     findings = {f["finding_id"]: f for f in model["findings"]}
@@ -742,7 +757,7 @@ def select_actions(model):
     n_fix = min(len(fixes), MAX_ACTIONS - n_checks)
     actions = []
     for f in fixes[:n_fix]:
-        bucket = "fix-first" if f["status"] == "FAIL" and sum(a["bucket"] == "fix-first" for a in actions) < 3 else "fix-next"
+        bucket = "fix-first" if (f["status"] == "FAIL" or f["severity"] == "critical") and sum(a["bucket"] == "fix-first" for a in actions) < 3 else "fix-next"
         actions.append({
             "bucket": bucket, "finding_ids": [f["finding_id"]], "gap_ids": [], "factor_ids": [f["factor_id"]],
             "action": f"Fix: {f['title']} ({f['factor_id']})", "why": f["what_we_saw"], "detail": f["fix"],
