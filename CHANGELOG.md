@@ -4,6 +4,15 @@
 
 A fuller record (document control and version history) ships inside the skill zips as [records/CHANGELOG.md](shared/records/CHANGELOG.md).
 
+## 1.3.2 (25 December 2026)
+
+Small corrections to error-page checks, empty sitemaps, page encoding and documentation wording.
+
+- **Error start pages:** when the start page answers 400 or higher, the HTML size check (`F166`) is marked not verifiable instead of judging the error body.
+- **Empty sitemaps:** a valid sitemap with zero addresses now gives a warning (`F107`) saying it has no addresses (0 entries).
+- **Page encoding:** when a page declares a character encoding and contains an invalid byte, the scanner keeps that declared encoding with replacement characters instead of falling back to Latin-1.
+- **Documentation wording:** real-user speed (`F178` to `F182`) fallback guidance matches the owner-data requirement, `known-limitations.md` aligns `--crawl` and `--urls` wording, `SKILL.md` privacy notes reflect up to 5 declared or fallback sitemaps and up to 5 child sitemaps, and `docs/install.md` keeps only current source-install wording.
+
 ## 1.3.1 (25 December 2026)
 
 Corrections to verdicts, sitemaps, priority pages and report wording.

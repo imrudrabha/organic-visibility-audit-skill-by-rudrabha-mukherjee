@@ -10,19 +10,19 @@ Each release has seven package files and two checksum lists (`SHA256SUMS.txt` fo
 
 | File | For |
 |---|---|
-| `organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.3.1.zip` | Claude Code and the Claude apps |
-| `organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.3.1.skill` | Claude tools that ask for a `.skill` file (the same bytes as the Claude zip; if your app asks for a zip, use the zip) |
-| `organic-visibility-audit-skill-by-rudrabha-mukherjee-chatgpt-v1.3.1.zip` | Codex and ChatGPT (includes `agents/openai.yaml`) |
-| `organic-visibility-audit-skill-by-rudrabha-mukherjee-gemini-v1.3.1.zip` | Antigravity and Gemini CLI |
-| `organic-visibility-audit-skill-by-rudrabha-mukherjee-gemini-app-v1.3.1.zip` | The Gemini app (no scripts) |
-| `organic-visibility-audit-skill-by-rudrabha-mukherjee-universal-v1.3.1.zip` | Any other tool that reads Agent Skills |
-| `organic-visibility-audit-skill-by-rudrabha-mukherjee-single-file-v1.3.1.md` | One file without scripts, for apps that accept a single skill file |
+| `organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.3.2.zip` | Claude Code and the Claude apps |
+| `organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.3.2.skill` | Claude tools that ask for a `.skill` file (the same bytes as the Claude zip; if your app asks for a zip, use the zip) |
+| `organic-visibility-audit-skill-by-rudrabha-mukherjee-chatgpt-v1.3.2.zip` | Codex and ChatGPT (includes `agents/openai.yaml`) |
+| `organic-visibility-audit-skill-by-rudrabha-mukherjee-gemini-v1.3.2.zip` | Antigravity and Gemini CLI |
+| `organic-visibility-audit-skill-by-rudrabha-mukherjee-gemini-app-v1.3.2.zip` | The Gemini app (no scripts) |
+| `organic-visibility-audit-skill-by-rudrabha-mukherjee-universal-v1.3.2.zip` | Any other tool that reads Agent Skills |
+| `organic-visibility-audit-skill-by-rudrabha-mukherjee-single-file-v1.3.2.md` | One file without scripts, for apps that accept a single skill file |
 
 The Claude, ChatGPT, Gemini and universal packages share the same core; only the platform notes in `SKILL.md` differ, and the ChatGPT package also has `agents/openai.yaml`. The Gemini app and single-file editions have no scripts: they work from page source and headers that you paste or upload.
 
 Menus in apps change often. If a step below differs, follow your app's own help page.
 
-Before the first release, or from a copy of the source code: copy the whole folder `skills/<edition>/organic-visibility-audit-skill-by-rudrabha-mukherjee/` into the skills folder named below. Upload-based apps need the release zip.
+From a copy of the source code: copy the whole folder `skills/<edition>/organic-visibility-audit-skill-by-rudrabha-mukherjee/` into the skills folder named below. Upload-based apps need the release zip.
 
 `~` means your home folder (on Windows `C:\Users\<your name>`). Folders whose names start with a dot are hidden; create them if they are missing. After unzipping, the file must sit at `<skills folder>/organic-visibility-audit-skill-by-rudrabha-mukherjee/SKILL.md`. On Windows, **Extract All** suggests an extra folder named after the zip: remove that name from the path first.
 
@@ -56,7 +56,7 @@ Unzip the universal zip into the skills folder that your tool's help page names.
 
 ## Check it works
 
-Start a new chat or session. Where your app has a skill list, check that the skill is in it. Then ask: *"Which skill audits organic visibility, what is its version, and which file in it describes the method?"* It should name **organic-visibility-audit-skill-by-rudrabha-mukherjee**, version **1.3.1**, and the file `references/methodology.md`.
+Start a new chat or session. Where your app has a skill list, check that the skill is in it. Then ask: *"Which skill audits organic visibility, what is its version, and which file in it describes the method?"* It should name **organic-visibility-audit-skill-by-rudrabha-mukherjee**, version **1.3.2**, and the file `references/methodology.md`.
 
 ## Build the packages yourself
 

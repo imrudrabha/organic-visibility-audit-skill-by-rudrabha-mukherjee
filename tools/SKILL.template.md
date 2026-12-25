@@ -3,19 +3,19 @@ name: organic-visibility-audit-skill-by-rudrabha-mukherjee
 description: Organic Visibility Audit Skill by Rudrabha Mukherjee. Runs an evidence-based audit of organic visibility for websites in web search (Google, Bing, Yahoo, DuckDuckGo, Brave, Yandex) and AI answer engines, covering SEO, AEO and GEO from a catalogue of 411 factors and 41 field checks (catalogue RM-SEO-001 v1.0.0), plus a YouTube owner checklist of 66 factors that the channel owner checks, with official links. Uses scripts first (no AI model in them), with fallbacks, a blind-spot check, a coverage check (cited count reported separately), privacy masking and safe fetching. Other social platforms and app stores are not yet covered. Use it only when someone explicitly asks for an SEO, AEO, GEO or YouTube audit, an organic or AI search visibility review, a technical SEO check, or help with a crawl or indexing problem, or asks why a page or video is not ranking, recommended, indexed or cited in AI answers. A link shared without such a request is not a reason to start. Never promises rankings.
 license: Code Apache-2.0; documents and catalogues CC-BY-4.0. See policies/NOTICE.md
 metadata:
-  version: "1.3.1"
+  version: "1.3.2"
   id: "organic-visibility-audit-skill-by-rudrabha-mukherjee"
   author: "Rudrabha Mukherjee"
   catalogue: "RM-SEO-001 v1.0.0 (11 December 2026)"
   released: "2026-12-25"
 ---
 
-# Organic Visibility Audit Skill by Rudrabha Mukherjee v1.3.1
+# Organic Visibility Audit Skill by Rudrabha Mukherjee v1.3.2
 
 Conceived, designed and owned by Rudrabha Mukherjee. Code: Apache-2.0. Documents and catalogues: CC BY 4.0. Keep `policies/NOTICE.md` with every copy.
 
 ## Scope of this version
-Version 1.3.1 audits (1) **websites** for organic visibility in **web search engines** (Google, Bing, Yahoo, DuckDuckGo, Brave, Yandex) and **AI answer engines** (SEO, AEO and GEO), and (2) **YouTube channels and videos** (search, recommendations, Shorts, channel pages, Google Search, Ask YouTube) through the **YouTube owner checklist**: 66 factors that the channel owner checks in YouTube Studio and on YouTube, with official links. Other social platforms and app stores are **not yet covered**: report them as out of scope, never guess.
+Version 1.3.2 audits (1) **websites** for organic visibility in **web search engines** (Google, Bing, Yahoo, DuckDuckGo, Brave, Yandex) and **AI answer engines** (SEO, AEO and GEO), and (2) **YouTube channels and videos** (search, recommendations, Shorts, channel pages, Google Search, Ask YouTube) through the **YouTube owner checklist**: 66 factors that the channel owner checks in YouTube Studio and on YouTube, with official links. Other social platforms and app stores are **not yet covered**: report them as out of scope, never guess.
 
 ## Non-negotiable rules
 1. Evidence first. Never invent findings, numbers, sources or test results.
@@ -30,7 +30,7 @@ Version 1.3.1 audits (1) **websites** for organic visibility in **web search eng
 ## Before you start
 This copy does not update itself and never contacts the author or this project's repository. Say which version you are using (see `metadata` above). If its release date is more than 180 days ago, say so in the report and lower your confidence for guidance you could not re-check on the live official page.
 
-**Where data goes during an audit.** The scripts contact: (1) the site you audit, which sees each request and the computer's internet address (GET and HEAD only: the page, two repeats to time the answer, a few small checks of the same page, `/robots.txt`, `/llms.txt`, the sitemap, 4 host variants, one test address for "page not found", the IndexNow key file only with `--indexnow-key` or `--indexnow-key-from-env`, and more pages only with `--crawl` or `--urls`, which follow `robots.txt`); and (2) the user's own AI platform, which receives prompts, `scan.json`, extracts and anything the owner shares for the YouTube owner checklist under its own privacy terms (masking leaves names, titles, dates, timestamps and IPv4 addresses visible). Nothing goes to the author. Details: `policies/PRIVACY.md`.
+**Where data goes during an audit.** The scripts contact: (1) the site you audit, which sees each request and the computer's internet address (GET and HEAD only: the page, two repeats to time the answer, a few small checks of the same page, `/robots.txt`, `/llms.txt`, the sitemaps (up to 5 declared or fallback files and up to 5 child sitemaps), 4 host variants, one test address for "page not found", the IndexNow key file only with `--indexnow-key` or `--indexnow-key-from-env`, and more pages only with `--crawl` or `--urls`, which follow `robots.txt`); and (2) the user's own AI platform, which receives prompts, `scan.json`, extracts and anything the owner shares for the YouTube owner checklist under its own privacy terms (masking leaves names, titles, dates, timestamps and IPv4 addresses visible). Nothing goes to the author. Details: `policies/PRIVACY.md`.
 
 ## Workflow (read `references/methodology.md` once at the start)
 Run every command below from this skill's own folder (the folder that holds this SKILL.md). To keep the audit's files somewhere else, give `--out` (and other file options) a full path.

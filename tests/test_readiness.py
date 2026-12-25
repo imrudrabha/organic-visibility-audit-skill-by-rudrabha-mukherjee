@@ -69,7 +69,7 @@ class ExactOrigin(unittest.TestCase):
     def test_robots_txt_governs_only_the_crawl(self):
         text = (REPO / "docs" / "known-limitations.md").read_text(encoding="utf-8")
         self.assertIn("4 host variants", text)
-        self.assertIn("Only the optional `--crawl` follows them.", text)
+        self.assertIn("Only the optional `--crawl` and `--urls` priority pages follow them", text)
 
 
 class OneMonotonicBudget(unittest.TestCase):

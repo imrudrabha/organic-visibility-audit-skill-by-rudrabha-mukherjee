@@ -383,9 +383,16 @@ def _sitemap_checks(origin, declared, scope):
         note = (f"{len(failed)} of {len(every)} sitemap files could not be used. For example, one "
                 f"{_sitemap_answer((faults or failed)[0])}.")
     elif good:
-        status, note = "PASS", " ".join(
-            ([f"Only the first {MAX_DECLARED_SITEMAPS} sitemaps in robots.txt were read."] if len(own) > MAX_DECLARED_SITEMAPS else [])
-            + (["A sitemap on another host was named and not read."] if foreign else []))
+        empty_files = [f for f in good if not f["info"].get("entries")]
+        notes = []
+        if empty_files:
+            notes.append("The sitemap has no addresses (0 entries)." if len(good) == 1
+                         else f"{len(empty_files)} sitemap file(s) had no addresses (0 entries).")
+        if len(own) > MAX_DECLARED_SITEMAPS:
+            notes.append(f"Only the first {MAX_DECLARED_SITEMAPS} sitemaps in robots.txt were read.")
+        if foreign:
+            notes.append("A sitemap on another host was named and not read.")
+        status, note = ("WARN" if empty_files else "PASS"), " ".join(notes)
     elif main["state"] == "unread":
         status, note = "NOT-VERIFIABLE", (f"The sitemap {_sitemap_answer(main)}, so it could not be checked. Open its "
                                           "address in a browser, or check it in Search Console.")
@@ -733,7 +740,11 @@ def analyse_http(resp):
     size = len(resp["body"] or b"")
     is_html = "html" in str(h.get("content-type") or "").lower()
     ev166 = {"response_bytes_read": size, "content_type_is_html": is_html, "truncated_by_scanner": bool(resp.get("truncated"))}
-    if resp.get("truncated") or not is_html:
+    if (resp.get("status") or 0) >= 400:
+        R.append(result("F166", "NOT-VERIFIABLE", ev166, "The page answered an error status, so the real page's HTML "
+                        "size was not checked. Limits differ by crawler and file type: check the current limits in "
+                        "the source register."))
+    elif resp.get("truncated") or not is_html:
         R.append(result("F166", "NOT-VERIFIABLE", ev166, "The full size of this HTML page is not known (the read was cut "
                         "short, or the answer is not HTML). Limits differ by crawler and file type: check the current "
                         "limits in the source register."))
