@@ -106,8 +106,9 @@ class _FactsParser(HTMLParser):
 def parse_facts(html):
     p = _FactsParser()
     try:
-        p.feed(html or "")
-        p.close()
+        # Not followed by close(): on broken markup, some Python versions then read the rest again for every "<", which
+        # takes minutes on a large page. The space lets the parser hand over text that ends in "&".
+        p.feed((html or "") + " ")
     except Exception:
         return None
     if p._anchor is not None:

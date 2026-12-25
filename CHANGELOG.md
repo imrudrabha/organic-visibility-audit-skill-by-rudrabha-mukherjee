@@ -4,6 +4,21 @@
 
 A fuller record (document control and version history) ships inside the skill zips as [records/CHANGELOG.md](shared/records/CHANGELOG.md).
 
+## 1.3.1 (25 December 2026)
+
+Corrections to verdicts, sitemaps, priority pages and report wording.
+
+- **Hidden pages come first:** a page that tells search engines not to show it (`noindex`, `F116`) is now a critical finding at the top of the jobs, and the report asks you to confirm whether hiding it is intentional.
+- **Blocked pages are named as blocked:** when the start page answers 401, 403, 429 or 503, the first screen says "Blocked: page not read". The refusal is not reported as a fault of the site.
+- **Error pages:** when the start page answers 404, 410 or another error, the report keeps the status and the site checks and does not judge the content of the error page.
+- **Sitemaps:** the scanner reads up to 5 sitemaps named in `robots.txt`. Child sitemaps get the same address checks. A sitemap that cannot be read is reported with its real answer, and the checks for unlinked or missing pages (`F030`, `F409`) stay open when the sitemaps were not read completely.
+- **robots.txt:** when the file cannot be reached, the sitemap line check (`F095`) stays open. A `Sitemap:` line without a full address gets a clear message.
+- **Priority pages:** `--urls` without `--crawl` reads only the pages you name, and the report says which of them were not read and why.
+- **Text and addresses:** pages that name their encoding in a `<meta>` tag are read with it, and addresses such as `/café` and `/caf%C3%A9` count as one page, in any language.
+- **Page title:** a `<title>` inside an inline SVG image is not taken for the page title.
+- **Speed:** pages with badly broken HTML are read quickly on every supported Python version.
+- **Clearer words:** the reasons in the report are full sentences. The privacy note, the architecture page and the blind-spot list describe what the scanner requests and what the speed checks need.
+
 ## 1.3.0 (24 December 2026)
 
 Optional goal intake, owner export guide and audit accuracy fixes.
@@ -14,7 +29,7 @@ Optional goal intake, owner export guide and audit accuracy fixes.
 - **Owner-only and speed checks:** real-user speed checks (`FIELD-DATA`) and 14 owner-only factors (crawler logs, backlink exports, referral traffic, EXIF/IPTC, Yandex region, product feeds and local listings) now stay blocked until owner data is provided.
 - **Honest coverage wording:** the report headline counts pass and fix verdicts separately from notes and not-applicable checks, and partial runs never print "complete" in the audit summary.
 - **Sitemaps and priority URLs:** the scanner now checks `/sitemap_index.xml` and `/wp-sitemap.xml` when `/sitemap.xml` returns 404, reads up to 5 same-origin child sitemaps from a sitemap index, includes the start page in boilerplate checks, and accepts optional `--urls` priority pages.
-- **Script-free and ChatGPT notes:** removed the "full SEO audit" claim from the ChatGPT settings file and replaced the contradictory CSV rule in the script-free editions.
+- **Script-free and ChatGPT notes:** the ChatGPT settings file describes a website audit with labelled and cited coverage, and the script-free editions review the catalogue one category at a time.
 
 ## 1.2.1 (18 December 2026)
 
@@ -49,7 +64,7 @@ A simpler report.
 
 ## 1.0.1 (11 December 2026)
 
-Fixes after an independent review.
+More careful verdicts and updated install notes.
 
 - **More careful verdicts:** checks that could not be completed (because the site blocked or rate-limited the scan, or too few pages could be read) are now marked not verifiable instead of passed: duplicate titles, host variants and their redirects, the missing-page test and the cache-validator test.
 - **Stops sooner:** the scanner now stops on every 429 or 503 answer, and a crawl stops at the first page that answers 401, 403, 429 or 503.

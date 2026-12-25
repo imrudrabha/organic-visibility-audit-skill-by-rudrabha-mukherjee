@@ -111,7 +111,7 @@ NO_TOOL = {
     "OWNER-DATA": "Not available in this audit: it needs data that only the site owner has, such as Search Console, Bing or server records.",
     "RENDER": "No browser tool was available in this audit.",
     "LIVE-SEARCH": "No web search tool was available in this audit.",
-    "FIELD-DATA": "Not available in this audit: real-visitor speed data (Core Web Vitals / CrUX) needs an owner export or a public PageSpeed Insights / CrUX report.",
+    "FIELD-DATA": "Not available in this audit: real-visitor speed data (Core Web Vitals / CrUX) needs a report that the site owner shares.",
 }
 
 
@@ -321,6 +321,8 @@ def fill(args):
         new = {k: v for k, v in dict(old, **a).items() if k not in ("check", "method", "scanner_signal") and v != ""}
         if a["status"] not in VERDICTS and "evidence" not in a:
             new.pop("evidence_class", None)
+            if old.get("status") in VERDICTS:      # the old proof belonged to the old verdict
+                new.pop("evidence", None)
         elif a["status"] in VERDICTS:
             new.setdefault("evidence_class", "observed")
         if a["id"] in by:

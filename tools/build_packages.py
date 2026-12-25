@@ -14,7 +14,7 @@ if os.name == "nt" and not str(ROOT).startswith("\\\\?\\"):
     ROOT = Path("\\\\?\\" + str(ROOT))  # allow long paths where the system limits them to 260 characters
 SHARED, OUT, ZIPS = ROOT / "shared", ROOT / "skills", ROOT / "dist"  # unpacked skills / release zips
 NAME = "organic-visibility-audit-skill-by-rudrabha-mukherjee"
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 REPO_BASE = "https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee"
 POLICY_URL = f"{REPO_BASE}/blob/v{VERSION}/shared/policies/"
 CHANGELOG_URL = f"{REPO_BASE}/blob/v{VERSION}/shared/records/CHANGELOG.md"

@@ -16,7 +16,7 @@ from html.parser import HTMLParser
 from seo_privacy import mask
 from seo_fetch import UA, decode, fetch, safe_split, same_origin_scope
 from seo_page import TRACKING_PARAMS, analyse_html, result, shown
-from seo_robots import parse_robots, path_and_query, product_token, robots_allows, robots_state
+from seo_robots import parse_robots, path_and_query, product_token, robots_allows, robots_canon, robots_state
 from seo_links import link_facts, parse_facts, structure_results
 from seo_http import status_204_check
 
@@ -100,8 +100,7 @@ def text_blocks(html):
     """{block hash: characters} for the visible text blocks of a page, or None if the markup cannot be read."""
     bp = _BlockParser()
     try:
-        bp.feed(html or "")
-        bp.close()
+        bp.feed((html or "") + " ")    # no close(): see seo_links.parse_facts
     except Exception:
         return None
     bp._flush()
@@ -109,12 +108,14 @@ def text_blocks(html):
 
 
 def _crawl_norm(u):
-    """Compare form used by the crawl: lower-case host, no fragment. '/a' and '/a/' stay different addresses: a
-    site may serve different pages or a redirect at each, so both can be sampled."""
+    """Compare form used by the crawl: lower-case host, no fragment, and one form for letters outside ASCII (RFC 3986,
+    section 6.2.2: '/café' and '/caf%C3%A9' are one address). '/a' and '/a/' stay different addresses: a site may
+    serve different pages or a redirect at each, so both can be sampled."""
     s = safe_split((u or "").split("#")[0])
     if s is None:
         return u
-    return urllib.parse.urlunsplit((s.scheme, (s.hostname or "").lower(), s.path or "/", s.query, ""))
+    return urllib.parse.urlunsplit((s.scheme, (s.hostname or "").lower(), robots_canon(s.path or "/"),
+                                    robots_canon(s.query), ""))
 
 
 # Addresses that are files or feeds, not pages.
@@ -183,7 +184,7 @@ def _crawl_delay(groups):
 
 
 def crawl(start_url, internal_urls, limit, groups=None, state=None, start_links=None, site=None, start_stats=None,
-          priority_urls=None):
+          priority_urls=None, only_priority=False):
     """Same as _crawl, but honours a Crawl-delay for this tool while it runs (at least 1 second); a delay over
     MAX_CRAWL_DELAY skips the crawl."""
     import seo_fetch
@@ -195,20 +196,21 @@ def crawl(start_url, internal_urls, limit, groups=None, state=None, start_links=
     old = seo_fetch.DELAY
     d = _crawl_delay(groups)
     if d and d > MAX_CRAWL_DELAY:
-        return [result("F162", "NOT-VERIFIABLE", {"sample": [], "crawl_delay_seconds": d},
+        return [result("F162", "NOT-VERIFIABLE", dict({"sample": [], "crawl_delay_seconds": d}, **_priority_not_crawled(
+                           priority_urls, "robots.txt asks for a longer wait than this tool allows")),
                        f"Crawl skipped: robots.txt asks for {d:g} seconds between requests, more than this tool waits "
                        f"({MAX_CRAWL_DELAY:g} s). Check the pages by hand or with the owner's own tools.")]
     if d:
         seo_fetch.DELAY = max(old, d)
     try:
         return _crawl(start_url, internal_urls, limit, groups, state, start_links, site, start_stats,
-                      priority_urls=priority_urls)
+                      priority_urls=priority_urls, only_priority=only_priority)
     finally:
         seo_fetch.DELAY = old
 
 
 def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links=None, site=None, start_stats=None,
-           priority_urls=None):
+           priority_urls=None, only_priority=False):
     """Bounded same-site sample. Only the start page's own host (with or without www.) is fetched.
     If robots.txt is unreachable, nothing is crawled (RFC 9309: treat as disallow).
     Pages are counted by their final URL after redirects, so several URLs that redirect to one page
@@ -220,7 +222,8 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
     start_links: the start page's own links (click depth 1); by default internal_urls.
     site: the `extra` dict of analyse_site (sitemap URLs, completeness and lastmod values), or None.
     start_stats: analyse_html stats of the start page (its hreflang links and optional text_blocks), or None.
-    priority_urls: optional owner-supplied URLs to sample first (still subject to exact origin, robots.txt and limit).
+    priority_urls: optional owner-supplied URLs to sample first (still subject to exact origin, robots.txt and limit);
+    F162 gives the outcome of each one. only_priority: read those and no other page.
     Besides F032, F029 and F162, the sample gives F022, F030, F031, F409, F127, F128, F226, F236, F237, F021, F024
     and F027, and "merge" entries for F299, F110 and F139 (a 204 seen) that merge_crawl_results() joins with the
     start page's own results. start_stats may carry "link_facts" (seo_links.page_link_checks) for the start page."""
@@ -231,7 +234,8 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
         state = robots_state(rb)
         groups, _ = parse_robots(decode(rb["body"], rb["headers"]) if state == "ok" else "")
     if state == "unreachable":
-        return [result("F162", "NOT-VERIFIABLE", {"sample": [], "robots_state": state},
+        return [result("F162", "NOT-VERIFIABLE", dict({"sample": [], "robots_state": state}, **_priority_not_crawled(
+                           priority_urls, "robots.txt could not be read")),
                        "Crawl skipped: robots.txt is unreachable, which crawlers must treat as a full disallow.")]
     site = site or {}
     in_origin = same_origin_scope(start_url)   # the robots.txt rules belong to this exact origin
@@ -241,21 +245,32 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
     seen, pages, titles, skipped_other_host, cf_email = {start_n}, [], {}, 0, 0
     seen_final = {start_n}
     start_links = list(internal_urls) if start_links is None else list(start_links)
-    priority = []
-    for pu in priority_urls or ():
-        if in_origin(pu) is None:
-            priority.append(pu)
-        else:
+    start_read = not (start_stats or {}).get("not_read")
+    outcome = {}           # what happened to each address given with --urls
+    for pu in dict.fromkeys(priority_urls or ()):
+        sp = safe_split(pu)
+        if sp is None or sp.scheme.lower() not in ("http", "https") or not sp.hostname:
+            outcome[pu] = "not read: not a full web address"
+        elif in_origin(pu) is not None:
+            outcome[pu] = "not read: it is on another host"
             skipped_other_host += 1
+        elif norm(pu) == start_n:
+            outcome[pu] = "read: it is the start page" if start_read else "not read: it is the start page, which could not be read"
+        elif sp.path.startswith(CF_EMAIL_PATH) or _FILE_EXT.search(sp.path):
+            outcome[pu] = "not read: it is a file, not a page"
+        elif not robots_allows(groups, UA, path_and_query(pu)):
+            outcome[pu] = "not read: robots.txt does not allow it"
+    priority = [pu for pu in dict.fromkeys(priority_urls or ()) if pu not in outcome]
     alternates = [u for _, u in (start_stats or {}).get("hreflang", []) if in_origin(u) is None]
-    head = list(dict.fromkeys(priority + alternates))
-    queue = list(dict.fromkeys(head + list(internal_urls)))
+    head = priority if only_priority else list(dict.fromkeys(priority + alternates))
+    queue = list(dict.fromkeys(head + ([] if only_priority else list(internal_urls))))
     queued = {norm(u) for u in queue}
     first, menu = len(head), {norm(u) for u in (start_stats or {}).get("menu_urls") or []}
     sections, turn, dated = collections.Counter(), 0, []
     graph = {start_n: {norm(u) for u in start_links if in_origin(u) is None}}
     all_links = list(start_links)
     alias, info, statuses, seen_204 = {}, {}, {}, []
+    answers, stopped = {}, False
     if start_stats and "title" in start_stats:
         # The start page was read by the caller (analyse_html): it takes part in the cross-page checks (F032, F226,
         # F236, F237, F409, F128, F110) with its real title, first heading, noindex and text blocks when provided.
@@ -291,8 +306,10 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
         sections[_section(u)] += 1
         turn += 1
         r = fetch(u, allow=allow)
+        answers[norm(u)] = _answer_words(r)
         if r["status"] in (401, 403, 429, 503):   # refused, blocked or rate-limited: stop crawling (methodology)
             pages.append({"url": mask(u, 150), "status": r["status"], "crawl_stopped_here": True})
+            stopped = True
             break
         if r.get("out_of_scope"):
             pages.append({"url": mask(u, 150), "status": None, "not_fetched": mask(r["error"], 120),
@@ -326,7 +343,7 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
                        "canonical_elsewhere": f121.get("status") == "INFO" and f121.get("evidence", {}).get("count", 0) > 0,
                        "blocks": text_blocks(html), "hreflang": st.get("hreflang", []),
                        "date_modified": st.get("date_modified"), "facts": link_facts(parse_facts(html), r["final_url"])}
-        for l in links:
+        for l in links if not only_priority else ():
             if len(queued) < _QUEUE_MAX and norm(l) not in queued:
                 queued.add(norm(l))
                 queue.append(l)
@@ -351,7 +368,7 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
         sp = safe_split(t)
         return (sp is not None and not _FILE_EXT.search(sp.path) and not sp.path.startswith(CF_EMAIL_PATH)
                 and robots_allows(groups, UA, path_and_query(t)))
-    complete = not any(crawlable(t) for t in pending)
+    complete = start_read and not any(crawlable(t) for t in pending)
     sampled_info = {f: i for f, i in info.items() if f != start_n}   # click depth is measured from the start page
     out.append(_depth_result(sampled_info, depth, pages, complete, start_url))
     out.append(_hierarchy_result(sampled_info, depth))
@@ -378,10 +395,42 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
     lm = _lastmod_vs_page_dates(site, info, alias, norm)
     if lm:
         out.append(lm)
-    out.append(result("F162", "INFO", dict({"sample": pages[:limit], "skipped_other_host_entries": skipped_other_host},
+    for pu in priority:
+        outcome[pu] = answers.get(norm(pu)) or ("not read: the site refused an earlier page, so the crawl stopped" if stopped
+                                                else f"not read: over the limit of {limit} pages")
+    asked = {"priority_pages": [{"url": mask(pu, 150), "outcome": outcome[pu]} for pu in dict.fromkeys(priority_urls)]
+             } if priority_urls else {}
+    out.append(result("F162", "INFO", dict({"sample": pages[:limit], "skipped_other_host_entries": skipped_other_host}, **asked,
                                            **({"cloudflare_email_links_not_fetched": cf_email} if cf_email else {})),
                       CF_EMAIL_NOTE if cf_email else ""))
     return out
+
+
+def _answer_words(r):
+    """What a requested page answered, in plain words for the --urls list."""
+    if r.get("out_of_scope"):
+        return "not read: it redirects to an address that this scan does not open"
+    if r["status"] is None:
+        return "not read: no usable answer"
+    if r["status"] != 200:
+        return f"not read: it answered {r['status']}"
+    return "read" if "html" in str(r["headers"].get("content-type", "")).lower() else "not read: it is not an HTML page"
+
+
+def _priority_not_crawled(priority_urls, why):
+    return {"priority_pages": [{"url": mask(pu, 150), "outcome": "not read: " + why} for pu in dict.fromkeys(priority_urls)]
+            } if priority_urls else {}
+
+
+def priority_limitation(results):
+    """One line for the report when pages given with --urls were not read, with the reason for each."""
+    asked = [p for r in results if r["id"] == "F162" for p in r["evidence"].get("priority_pages", [])]
+    left = [p for p in asked if not p["outcome"].startswith("read")]
+    if not left:
+        return []
+    shown_left = "; ".join(f"{p['url']} ({p['outcome'][len('not read: '):]})" for p in left[:5])
+    return [f"{len(left)} of {len(asked)} priority pages were not read: {shown_left}"
+            + (f"; and {len(left) - 5} more, listed in the scan file." if len(left) > 5 else ".")]
 
 
 def _link_depths(graph, start, alias):
@@ -423,7 +472,7 @@ def _depth_result(info, depth, pages, complete, start_url):
                       "clicks. " + ("" if complete else _SAMPLE_NOTE))
     if no_path:
         return result("F029", "INFO", ev, base + "Some sampled pages came only from the sitemap and no fetched page "
-                      "links to them (see F030 and F031). " + ("" if complete else _SAMPLE_NOTE))
+                      "links to them. " + ("" if complete else _SAMPLE_NOTE))
     return result("F029", "PASS", ev, base + "Every sampled page has a known link path of at most 3 clicks. "
                   + ("" if complete else _SAMPLE_NOTE))
 
@@ -460,7 +509,12 @@ def _sitemap_link_results(site, info, depth, alias, complete, in_origin, norm):
     ev30 = {"sitemap_urls_on_this_origin": len(sm), "sitemap_urls_with_a_known_link": len(sm & linked),
             "orphan_candidates": len(orphans), "examples": [mask(u, 150) for u in orphans[:5]],
             "link_graph_complete": complete}
-    if not orphans:
+    if not sm:
+        r30 = result("F030", "NOT-VERIFIABLE", ev30, "The sitemap lists no address on this site, so there is nothing to compare.")
+    elif not orphans and not site.get("sitemap_complete"):
+        r30 = result("F030", "NOT-VERIFIABLE", ev30, "The sitemap was not read completely. The part that was read is linked "
+                                                     "from the site, but pages in the rest are not known.")
+    elif not orphans:
         r30 = result("F030", "PASS", ev30, "Every sitemap URL on this origin is linked from a page the sample read.")
     elif complete:
         r30 = result("F030", "WARN", ev30,
@@ -493,6 +547,8 @@ def _sitemap_link_results(site, info, depth, alias, complete, in_origin, norm):
     elif not site.get("sitemap_complete"):
         r409 = result("F409", "NOT-VERIFIABLE", ev409, "The sitemap was not read completely, so a missing page "
                                                        "cannot be told from a page beyond the part read.")
+    elif not sm:
+        r409 = result("F409", "NOT-VERIFIABLE", ev409, "The sitemap lists no address on this site, so there is nothing to compare.")
     elif missing:
         r409 = result("F409", "WARN", ev409,
                       "Indexable pages found through links are missing from the sitemap. A sitemap should list every "
@@ -551,7 +607,7 @@ def _url_form_result(links):
                       "separate URL for crawlers and splits signals; link the preferred form and canonicalise or "
                       "redirect the others (Google, canonicalisation). " + _SAMPLE_NOTE)
     return result("F127", "PASS", ev, "Internal links in the sample use one protocol and host form, without tracking "
-                                      "parameters, session IDs or index file names. Host variants are checked under F157.")
+                                      "parameters, session IDs or index file names. Host variants (www, http and https) are a separate check.")
 
 
 def _parameter_page_result(links, info, alias, groups, norm):

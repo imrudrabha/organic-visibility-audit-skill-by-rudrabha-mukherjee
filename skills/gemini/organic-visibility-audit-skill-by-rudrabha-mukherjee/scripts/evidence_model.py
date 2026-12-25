@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Rudrabha Mukherjee
 # Part of "Organic Visibility Audit Skill by Rudrabha Mukherjee". See ../policies/NOTICE.md.
-"""Versioned evidence contract (schema "organic-visibility-audit-skill-by-rudrabha-mukherjee/report-model", schema_version "1.0").
+"""Versioned evidence contract (schema "organic-visibility-audit-skill-by-rudrabha-mukherjee/report-model", schema_version "1.1").
 
 One report model holds everything a report needs, so every export (HTML, PDF, DOCX, Markdown, JSON, CSV) is made
 from the same data. The model is built by an adapter from the files the other scripts write; the adapter only reads those
@@ -64,11 +64,15 @@ SEVERITIES = ("critical", "high", "medium", "low", "opportunity", "informational
 DEFAULT_SEVERITY = {"FAIL": "high", "WARN": "medium", "INFO": "informational"}
 FACTOR_DEFAULT_SEVERITY = {
     "F092": {"FAIL": "critical", "WARN": "high"},
-    "F116": {"FAIL": "critical", "WARN": "high"},
+    "F116": {"FAIL": "critical", "WARN": "critical"},
     "F138": {"FAIL": "critical", "WARN": "high"},
     "F139": {"FAIL": "critical", "WARN": "high"},
     "F297": {"WARN": "low"},
 }
+
+
+# The limitation that seo_scan.py records when the start page itself refuses the scan.
+_START_REFUSED = re.compile(r"The site answered (?:401|403|429|503) .*The scan stopped here", re.S)
 
 
 def _default_severity(fid, status):
@@ -617,8 +621,15 @@ def build_model(scan=None, coverage=None, findings=None, catalogue=None, run_id=
     limitations = list((scan or {}).get("limitations") or [])
     denied = [x for x in limitations if x.startswith(("Fetch failed", "Refused for safety"))
               or "redirects outside the audited site" in x]
-    if denied and not [f for f in out_findings if f["catalogue"] == "website"]:
-        run_state, reason = "blocked", denied[0]
+    refused = [x for x in limitations if _START_REFUSED.match(x)]
+    answered = [f for f in out_findings if f["catalogue"] == "website" and f["status"] in VERDICTS
+                and (denied or "model" in f["source"])]       # a refused start page proves nothing about the site
+    if (denied or refused) and not answered:
+        run_state, reason = "blocked", (denied + refused)[0]
+        denied = denied + refused
+    elif denied or refused:
+        run_state, reason = "partial", (denied + refused)[0]
+        denied = denied + refused
     elif scan is not None and not scan.get("finished_utc"):
         run_state, reason = "partial", "The scan did not record a finish time: it was interrupted, so some checks did not run."
     else:

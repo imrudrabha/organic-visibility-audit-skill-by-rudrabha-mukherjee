@@ -7,10 +7,10 @@
 | Title | Organic Visibility Audit Skill by Rudrabha Mukherjee |
 | Purpose | End-to-end, evidence-based organic visibility audit (SEO, AEO, GEO) of any website from a catalogue of 411 factors and 41 field checks, for AI assistants that read Agent Skills |
 | Document ID | organic-visibility-audit-skill-by-rudrabha-mukherjee |
-| Current version | 1.3.0 |
-| Status | v1.3.0 (24 December 2026): optional goal intake, owner export guide and audit accuracy fixes. See the changelog below |
+| Current version | 1.3.1 |
+| Status | v1.3.1 (25 December 2026): corrections to verdicts, sitemaps, priority pages and report wording. See the changelog below |
 | Created | 11 December 2026 |
-| Last updated | 24 December 2026 |
+| Last updated | 25 December 2026 |
 | Conceived, designed and owned by | Rudrabha Mukherjee |
 | Copyright | Copyright 2026 Rudrabha Mukherjee. Code Apache-2.0; documents and catalogues CC BY 4.0. See policies/NOTICE.md |
 | Source catalogue | RM-SEO-001 v1.0.0, 11 December 2026 |
@@ -21,14 +21,30 @@
 
 | Version | Date | Summary |
 |---|---|---|
+| 1.3.1 | 25 Dec 2026 | Hidden (`noindex`) pages ranked first; blocked and error start pages reported as such; several sitemaps and their child files checked; priority pages with a stated outcome; page encoding and address forms read correctly; clearer report wording |
 | 1.3.0 | 24 Dec 2026 | Optional 5-question goal intake and free owner export guide; severity-first priority ranking; stricter owner-data and field-data gating; honest partial coverage wording; bounded child-sitemap reading and priority URLs |
 | 1.2.1 | 18 Dec 2026 | Clearer advice for menus and links; the FAQ says how to report a mistake or suggest an improvement |
 | 1.2.0 | 18 Dec 2026 | A short report to share and a full report with every check; one set of totals; better page choice in a crawl; first signals for old or disagreeing dates; answer time measured three times; a starter file for the answers |
 | 1.1.0 | 17 Dec 2026 | A simpler report: real counts, top three jobs, 17 areas and one checklist; plain words for all 411 factors; QR code for the project page |
-| 1.0.1 | 11 Dec 2026 | Fixes after an independent review: more careful verdicts when a site blocks or rate-limits the scan, stops on every 429 or 503, every robots tag read, IPv6 address hosts, updated install notes |
+| 1.0.1 | 11 Dec 2026 | More careful verdicts when a site blocks or rate-limits the scan, stops on every 429 or 503, every robots tag read, IPv6 address hosts, updated install notes |
 | 1.0.0 | 11 Dec 2026 | First release: website audit (411 factors, 41 field checks), YouTube owner checklist (66 factors), scripts, source register, notice, privacy and records |
 
 ## Changelog
+
+### 1.3.1 (25 December 2026)
+
+Corrections to verdicts, sitemaps, priority pages and report wording.
+
+- **Hidden pages come first:** a page that tells search engines not to show it (`noindex`, `F116`) is now a critical finding at the top of the jobs, and the report asks you to confirm whether hiding it is intentional.
+- **Blocked pages are named as blocked:** when the start page answers 401, 403, 429 or 503, the first screen says "Blocked: page not read". The refusal is not reported as a fault of the site.
+- **Error pages:** when the start page answers 404, 410 or another error, the report keeps the status and the site checks and does not judge the content of the error page.
+- **Sitemaps:** the scanner reads up to 5 sitemaps named in `robots.txt`. Child sitemaps get the same address checks. A sitemap that cannot be read is reported with its real answer, and the checks for unlinked or missing pages (`F030`, `F409`) stay open when the sitemaps were not read completely.
+- **robots.txt:** when the file cannot be reached, the sitemap line check (`F095`) stays open. A `Sitemap:` line without a full address gets a clear message.
+- **Priority pages:** `--urls` without `--crawl` reads only the pages you name, and the report says which of them were not read and why.
+- **Text and addresses:** pages that name their encoding in a `<meta>` tag are read with it, and addresses such as `/café` and `/caf%C3%A9` count as one page, in any language.
+- **Page title:** a `<title>` inside an inline SVG image is not taken for the page title.
+- **Speed:** pages with badly broken HTML are read quickly on every supported Python version.
+- **Clearer words:** the reasons in the report are full sentences. The privacy note, the architecture page and the blind-spot list describe what the scanner requests and what the speed checks need.
 
 ### 1.3.0 (24 December 2026)
 
@@ -40,7 +56,7 @@ Optional goal intake, owner export guide and audit accuracy fixes.
 - **Owner-only and speed checks:** real-user speed checks (`FIELD-DATA`) and 14 owner-only factors (crawler logs, backlink exports, referral traffic, EXIF/IPTC, Yandex region, product feeds and local listings) now stay blocked until owner data is provided.
 - **Honest coverage wording:** the report headline counts pass and fix verdicts separately from notes and not-applicable checks, and partial runs never print "complete" in the audit summary.
 - **Sitemaps and priority URLs:** the scanner now checks `/sitemap_index.xml` and `/wp-sitemap.xml` when `/sitemap.xml` returns 404, reads up to 5 same-origin child sitemaps from a sitemap index, includes the start page in boilerplate checks, and accepts optional `--urls` priority pages.
-- **Script-free and ChatGPT notes:** removed the "full SEO audit" claim from the ChatGPT settings file and replaced the contradictory CSV rule in the script-free editions.
+- **Script-free and ChatGPT notes:** the ChatGPT settings file describes a website audit with labelled and cited coverage, and the script-free editions review the catalogue one category at a time.
 
 ### 1.2.1 (18 December 2026)
 
@@ -75,7 +91,7 @@ A simpler report.
 
 ### 1.0.1 (11 December 2026)
 
-Fixes after an independent review.
+More careful verdicts and updated install notes.
 
 - **More careful verdicts:** checks that could not be completed (because the site blocked or rate-limited the scan, or too few pages could be read) are now marked not verifiable instead of passed: duplicate titles, host variants and their redirects, the missing-page test and the cache-validator test.
 - **Stops sooner:** the scanner now stops on every 429 or 503 answer, and a crawl stops at the first page that answers 401, 403, 429 or 503.

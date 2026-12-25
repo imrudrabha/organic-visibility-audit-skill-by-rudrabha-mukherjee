@@ -184,6 +184,9 @@ RETEST_ONCE = "After a fix, run the audit again: the same check should then read
 SCOPE_CHIP = "SEO · AEO · GEO · Local · Image · Video"
 SNAPSHOT_CHIP = "A snapshot of today, not a ranking promise"
 NO_SCORE = "No score or grade. Real counts only."
+BLOCKED_NEXT = ("There is no job list yet, because the page could not be read. Ask the site owner to allow the scan, or save "
+                "the page in a browser and audit the saved file. Do not try to get around the block.")
+BLOCKED_NONE = "Not known yet: the page could not be read, so its checks did not run."
 NOTHING_FLAGGED_NOTE = ("\"Nothing flagged\" means no problem in the checks that ran; the open checks are still "
                         "unknown.")
 CLOSING_TITLE = "Made with Organic Visibility Audit Skill by Rudrabha Mukherjee"
@@ -285,10 +288,19 @@ def _first_sentences(text, limit=MAX_WHY):
     return out or text[:limit].rsplit(" ", 1)[0] + "\u2026"
 
 
+def _without_pointers(text):
+    """The sentences that do not point to another check by its ID ("... is checked under F149."): without the ID,
+    such a sentence would end in the middle. IDs in round brackets are taken out later and do no harm."""
+    parts = re.split(r"(?<=[.!?])\s+", text)
+    return " ".join(p for p in parts if not _ID_BARE.search(_ID_GROUP.sub("", p)))
+
+
 def _why(f, plain):
     if plain.get("why"):
         return _first_sentences(_plain_text(plain["why"]))
     saw = _SOURCE_FIRST.sub("", (f.get("what_we_saw") or "").strip())
+    if f["source"] == "scanner" and not saw.startswith(("{", "[")):
+        saw = _without_pointers(saw)
     if saw and not saw.startswith(("{", "[")):
         return _first_sentences(_plain_text(saw))
     return plain.get("check") or _plain_text(f["title"])
@@ -310,6 +322,18 @@ def _methods_used(model):
             if o.get("raw_status") in REAL_RESULTS:
                 used.add("scan" if o["kind"] == "scanner-result" else dict(METHODS_USED).get(f["method"], "page review"))
     return [label for label in ("scan",) + tuple(v for _k, v in METHODS_USED) if label in used]
+
+
+_ANSWERED = re.compile(r"The site answered ([0-9]{3})")
+
+
+def _hero_numbers(man, n_fix, problems, improve):
+    """(big text, line under it, small line) for the first box of the report."""
+    if man["run_state"] == "blocked":
+        return ("Blocked" if _ANSWERED.match(man.get("run_state_reason") or "") else "Not read", "page not read",
+                "no result about the site")
+    return (str(n_fix), ("thing" if n_fix == 1 else "things") + " to fix",
+            f"{_n(problems, 'problem', 'problems')} · {improve} to improve")
 
 
 def reader(model):
@@ -377,6 +401,7 @@ def reader(model):
         bad, work, ok, notes = st.count("FAIL"), st.count("WARN"), st.count("PASS"), st.count("INFO")
         still = T - len(st) + st.count("NOT-VERIFIABLE")
         state = "bad" if bad else "work" if work else "pass" if (ok or notes) else "open"
+        state = "open" if man["run_state"] == "blocked" else state
         bits = ([_n(bad, "problem", "problems")] if bad else []) + ([f"{work} to fix"] if work else []) \
             + ([f"{ok} passed"] if ok else []) + ([_n(notes, "note", "notes")] if notes else []) \
             + [f"{still} of {T} still open"]
@@ -393,8 +418,12 @@ def reader(model):
     n_fix, problems = by["WARN"] + by["FAIL"], by["FAIL"]
     target = man["inputs"].get("target") or ""
     host = re.sub(r"^https?://", "", target).split("/", 1)[0] or "Website not recorded"
-    if man["run_state"] == "blocked":
-        headline = "The website could not be read in this run, so nothing is known about it yet."
+    blocked = man["run_state"] == "blocked"
+    if blocked:
+        code = _ANSWERED.match(man.get("run_state_reason") or "")
+        headline = (f"The page could not be read: the website answered {code.group(1)}, so the scan stopped. Nothing "
+                    "is known about it yet." if code else
+                    "The website could not be read in this run, so nothing is known about it yet.")
         sub = "It refused the request or could not be reached. This is not a fault found on the site."
     else:
         checked_n = by["PASS"] + n_fix
@@ -416,7 +445,9 @@ def reader(model):
             sub += " The run did not finish, so these numbers are partial."
     return {
         "meta": f"{host} · {_plain_time(man['generated_at'])}", "chips": chips,
-        "hero": {"fix": n_fix, "problems": problems, "improve": by["WARN"], "open": open_n, "total": total,
+        "blocked": blocked,
+        "hero": {"blocked": blocked, "kpi": _hero_numbers(man, n_fix, problems, by["WARN"]), "fix": n_fix,
+                 "problems": problems, "improve": by["WARN"], "open": open_n, "total": total,
                  "headline": headline, "sub": sub, "cited": _cited_line(model),
                  "segments": [("pass", "Passed", by["PASS"]), ("work", "Need work", n_fix), ("info", "Notes", by["INFO"]),
                               ("na", "Do not apply", by["NOT-APPLICABLE"]), ("open", "Still open", open_n)]},
@@ -436,7 +467,8 @@ def _short_details(B, model):
                   [[f"{f['factor_id']} {f['title']}", f["status"], f["severity"] or "-", _saw(f, obs, 700),
                     f["fix"]] for f in issues], [0.18, 0.08, 0.11, 0.36, 0.27]))
     else:
-        B.append(("p", "Nothing to fix from the checks that ran."))
+        B.append(("p", BLOCKED_NONE if model["manifest"]["run_state"] == "blocked" else
+                  "Nothing to fix from the checks that ran."))
     limits = [_short(g["text"], 300) for g in model["gaps"] if g["kind"] not in ("not-verifiable", "unassessed")]
     if limits:
         B.append(("h3", "Limits of this run"))
@@ -529,18 +561,19 @@ def outline(model, detail="full"):
     if top:
         B.append(("jobs", top))
     else:
-        B.append(("p", "No job is needed from the checks that ran. The open checks are not known to be fine."))
+        B.append(("p", BLOCKED_NEXT if R["blocked"] else
+                  "No job is needed from the checks that ran. The open checks are not known to be fine."))
     B.append(("h2", f"{len(AREAS)} areas", "areas"))
     B.append(("areas", R["areas"]))
     B.append(("note", NOTHING_FLAGGED_NOTE))
     B.append(("h2", "Your checklist", "checklist"))
-    B.append(("h3", f"Things to fix ({_n(R['findings_to_fix'], 'finding', 'findings')} in "
-                    f"{_n(len(jobs), 'job', 'jobs')})"))
+    B.append(("h3", "Things to fix (not known yet)" if R["blocked"] and not jobs else
+              f"Things to fix ({_n(R['findings_to_fix'], 'finding', 'findings')} in {_n(len(jobs), 'job', 'jobs')})"))
     if jobs:
         B.append(("checks", [dict(j, top=n < TOP_JOBS, say_done=n < TOP_JOBS or j["done_when"] != DONE_DEFAULT)
                              for n, j in enumerate(jobs)]))
     else:
-        B.append(("p", "Nothing to fix from the checks that ran."))
+        B.append(("p", BLOCKED_NONE if R["blocked"] else "Nothing to fix from the checks that ran."))
     B.append(("h3", f"Still open ({R['open']})"))
     if R["open_groups"]:
         rows = [[str(n), need, how] for n, need, how in R["open_groups"]] + [[str(R["open"]), "Total still open", ""]]
@@ -677,7 +710,7 @@ CSS = f"""
 .card{{background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(17,24,39,.08),0 6px 18px rgba(17,24,39,.05);padding:22px 26px;margin:16px 0}}
 h2{{font-size:20px;margin:0 0 14px}}h3{{font-size:16px;margin:20px 0 6px}}p{{margin:6px 0}}.i{{width:20px;height:20px;flex:none;vertical-align:-4px}}
 .hero{{display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap}}.kpi{{border-radius:12px;padding:16px 20px;min-width:200px}}
-.kpi .n{{font-size:54px;font-weight:800;line-height:1}}.kpi .t{{font-size:15px;font-weight:600;margin-top:4px}}.kpi .s{{font-size:13px;font-weight:400}}
+.kpi .n{{font-size:54px;font-weight:800;line-height:1}}.kpi .w{{font-size:36px}}.kpi .t{{font-size:15px;font-weight:600;margin-top:4px}}.kpi .s{{font-size:13px;font-weight:400}}
 .k1{{background:#fff7ed;border:2px solid {AMBER};color:{AMBER}}}.k2{{background:#f9fafb;border:2px dashed {MUTED}}}
 .lead{{flex:1;min-width:280px}}.lead .h{{font-size:17px;font-weight:600}}
 .bar{{display:flex;height:22px;border-radius:6px;overflow:hidden;border:1px solid #9ca3af;margin:12px 0 8px}}.bar span{{display:block;height:100%}}
@@ -761,8 +794,8 @@ def _html_reader(kind, data, e):
         bar = "".join(f'<span class="s-{k}" style="width:{100.0 * n / total:.2f}%"></span>' for k, _l, n in h["segments"] if n)
         label = "; ".join(f"{lab} {n}" for _k, lab, n in h["segments"])
         return ('<div class="hero">'
-                f'<div class="kpi k1"><div class="n">{h["fix"]}</div><div class="t">{"thing" if h["fix"] == 1 else "things"} to fix<br>'
-                f'<span class="s">{_n(h["problems"], "problem", "problems")} · {h["improve"]} to improve</span></div></div>'
+                f'<div class="kpi k1"><div class="{"n w" if h["blocked"] else "n"}">{e(h["kpi"][0])}</div><div class="t">{e(h["kpi"][1])}<br>'
+                f'<span class="s">{e(h["kpi"][2])}</span></div></div>'
                 f'<div class="kpi k2"><div class="n">{h["open"]}</div><div class="t">of {h["total"]} checks still open</div></div>'
                 f'<div class="lead"><p class="h">{e(h["headline"])}</p><p>{e(h["sub"])}</p>'
                 f'<div class="bar" role="img" aria-label="{e("Results of " + str(h["total"]) + " checks: " + label)}">{bar}</div>'
@@ -1117,8 +1150,7 @@ def _pdf_reader(L, kind, data):
         L.ensure(150)
         top = L.y
         for n, (big, line1, line2, style) in enumerate((
-                (str(h["fix"]), ("thing" if h["fix"] == 1 else "things") + " to fix",
-                 f"{_n(h['problems'], 'problem', 'problems')} · {h['improve']} to improve", "k1"),
+                h["kpi"] + ("k1",),
                 (str(h["open"]), f"of {h['total']} checks", "still open", "k2"))):
             x = MARGIN + n * 128
             if style == "k1":
@@ -1128,7 +1160,7 @@ def _pdf_reader(L, kind, data):
                 L.ops.append(_fill("#f9fafb") + b" " + _stroke(MUTED) + b" 1.5 w [3 2] 0 d " + _round_rect(x, top - 82, 118, 78, 8)
                              + b" B [] 0 d 0 G 0 g")
                 colour = INK
-            L.text(x + 10, top - 40, big, 30, True, colour)
+            L.text(x + 10, top - 40, big, 30 if len(big) < 6 else 22, True, colour)
             L.text(x + 10, top - 56, line1, 9, True, colour)
             L.text(x + 10, top - 68, line2, 7.5, False, colour)
         x0, width = MARGIN + 262, BODY - 262
@@ -1562,9 +1594,8 @@ def _docx_reader(kind, data):
             _grid([[_cell([_p([], after=0)], W, fill=SAFFRON)]], [W], style=None, height=80)
     if kind == "hero":
         h = data
-        k1 = [_p([_run(str(h["fix"]), True, 56, AMBER)], after=0),
-              _p([_run(("thing" if h["fix"] == 1 else "things") + " to fix", True, 20, AMBER)], after=0),
-              _p([_run(f"{_n(h['problems'], 'problem', 'problems')} · {h['improve']} to improve", size=17, colour=AMBER)])]
+        k1 = [_p([_run(h["kpi"][0], True, 56, AMBER)], after=0), _p([_run(h["kpi"][1], True, 20, AMBER)], after=0),
+              _p([_run(h["kpi"][2], size=17, colour=AMBER)])]
         k2 = [_p([_run(str(h["open"]), True, 56)], after=0), _p([_run(f"of {h['total']} checks still open", True, 20)])]
         out = [_grid([[_cell(k1, W // 2, fill="#fff7ed", left=AMBER), _cell(k2, W - W // 2, fill="#f9fafb", left=MUTED)]],
                      [W // 2, W - W // 2]),
@@ -1693,8 +1724,7 @@ def _md_reader(kind, data):
     if kind == "hero":
         h = data
         return "\n\n".join([
-            f"**{h['fix']} {'thing' if h['fix'] == 1 else 'things'} to fix** ({_n(h['problems'], 'problem', 'problems')} · "
-            f"{h['improve']} to improve) · **{h['open']} of {h['total']} checks still open**",
+            f"**{h['kpi'][0]}{': ' if h['blocked'] else ' '}{h['kpi'][1]}** ({h['kpi'][2]}) · **{h['open']} of {h['total']} checks still open**",
             f"**{t(h['headline'])}** {t(h['sub'])}",
             "| " + " | ".join(t(lab) for _k, lab, _n2 in h["segments"]) + " |\n|" + "---|" * len(h["segments"])
             + "\n| " + " | ".join(str(n) for _k, _l, n in h["segments"]) + " |",
