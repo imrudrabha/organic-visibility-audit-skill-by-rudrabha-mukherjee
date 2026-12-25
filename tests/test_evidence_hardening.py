@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Rudrabha Mukherjee
 # SPDX-License-Identifier: Apache-2.0
 """Tests for source watch and coverage evidence. Synthetic data only, no network."""
-import json, os, subprocess, sys, tempfile, time, unittest, warnings
+import csv, json, os, subprocess, sys, tempfile, time, unittest, warnings
 from pathlib import Path
 
 warnings.simplefilter("ignore", ResourceWarning)
@@ -168,6 +168,18 @@ class Coverage(unittest.TestCase):
                        "evidence": "Seen on https://example.com/x on 2026-12-24"}
             code, _rep = self.verify(findings=[finding], plan=plan)
             self.assertEqual(code, 2, fid)
+
+    def test_field_data_fallbacks_require_owner_data(self):
+        with open(Path(__file__).resolve().parent.parent / "shared" / "references" / "parameters.csv",
+                  encoding="utf-8") as fh:
+            rows = {r["id"]: r for r in csv.DictReader(fh)}
+        for fid in ("F178", "F179", "F180", "F181", "F182"):
+            row = rows[fid]
+            self.assertEqual(row["check_method"], "FIELD-DATA", fid)
+            fb = row["fallback"].lower()
+            self.assertIn("owner", fb, fid)
+            self.assertNotIn("public field-data", fb, fid)
+            self.assertNotIn("lab estimate", fb, fid)
 
 
 if __name__ == "__main__":

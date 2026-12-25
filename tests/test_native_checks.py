@@ -870,6 +870,30 @@ class PageEncoding(unittest.TestCase):
                     b"<meta name='description' content='charset=windows-1251'>"):
             self.assertIn("caf\u00e9", s.decode(tag + "caf\u00e9".encode("utf-8"), {}), tag)
 
+    def test_bad_byte_in_declared_encoding_uses_replacement(self):
+        body = (f"<html><head><meta charset='windows-1251'><title>{self.TITLE}</title></head>"
+                "<body>").encode("cp1251") + b"\x98</body></html>"
+        out = s.decode(body, {"content-type": "text/html"})
+        self.assertIn(self.TITLE, out)
+        self.assertIn("\ufffd", out)
+
+
+class EmptySitemapAndErrorSize(unittest.TestCase):
+    def test_empty_xml_sitemap_warns_in_f107(self):
+        empty = b'<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>'
+        r = small_site(**{"/sitemap.xml": (200, {"content-type": "application/xml"}, empty)})
+        got = by_id(scan_site(r)["results"])
+        self.assertEqual(got["F107"]["status"], "WARN")
+        self.assertIn("0 entries", got["F107"]["note"])
+        self.assertEqual(got["F112"]["status"], "PASS")
+
+    def test_error_start_page_marks_f166_not_verifiable(self):
+        for status in (404, 500):
+            r = small_site(**{"/": (status, HTML, b"<html><title>Err</title><body>Error</body></html>")})
+            got = by_id(scan_site(r)["results"])
+            self.assertEqual(got["F166"]["status"], "NOT-VERIFIABLE", status)
+            self.assertEqual(got["F138"]["status"], "FAIL", status)
+
 
 class TitlesInsideImages(unittest.TestCase):
     def title(self, html):

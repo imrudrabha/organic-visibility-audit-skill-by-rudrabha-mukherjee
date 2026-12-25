@@ -280,7 +280,7 @@ class Sitemaps(unittest.TestCase):
                                                                          problem="stopped: total time limit reached")}))
         self.assertEqual(r["F108"]["status"], "NOT-VERIFIABLE")
         r = site(base_site(**{"https://www.example.com/robots.txt": mk(200, b"User-agent: *\nAllow: /\nSitemap: https://www.example.com/feed.xml"),
-                              "https://www.example.com/feed.xml": mk(200, b'<rss version="2.0"><channel></channel></rss>')}))
+                              "https://www.example.com/feed.xml": mk(200, b'<rss version="2.0"><channel><item><link>https://www.example.com/a</link></item></channel></rss>')}))
         self.assertEqual(r["F107"]["status"], "PASS")
         r = site(base_site(**{"https://www.example.com/sitemap.xml": mk(200, sm_apex)}))
         self.assertEqual(r["F106"]["status"], "WARN")
