@@ -34,7 +34,7 @@ shared/  ──>  tools/build_packages.py  ──>  skills/claude/     (SKILL.md
 |---|---|---|
 | 0. Scope | Page, site or full; date, market and the tools available | Tiny |
 | 1. Plan | `coverage_check.py plan` sorts the factors cheapest first and lists what is blocked | Tiny |
-| 2. Collect | `seo_scan.py` and its parts: the page, `/robots.txt`, `/llms.txt`, the sitemap, 4 host variants, a "page not found" test, the IndexNow key file (only with the owner's key) and an optional `robots.txt`-governed crawl | Tiny |
+| 2. Collect | `seo_scan.py` and its parts: the page, `/robots.txt`, `/llms.txt`, the sitemaps (up to 5 that `robots.txt` names, or `/sitemap.xml` with `/sitemap_index.xml` and `/wp-sitemap.xml` as fallbacks, and up to 5 child sitemaps), 4 host variants, a "page not found" test, the IndexNow key file (only with the owner's key), and an optional crawl (`--crawl`) and priority pages (`--urls`), both governed by `robots.txt` | Tiny |
 | 3. Currency | The official source for each guideline family is opened live and dated | Small |
 | 4. Model review | Judgement factors, one category at a time, from short extracts | Main cost |
 | 5. Optional | Browser rendering, dated live searches, field data, owner exports | Medium |

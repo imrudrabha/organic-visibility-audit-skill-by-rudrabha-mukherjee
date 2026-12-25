@@ -11,7 +11,7 @@ Python 3.8+ standard library only.
 import base64, html as html_lib, json, re, sys, unicodedata, urllib.parse
 from html.parser import HTMLParser
 from seo_privacy import TEXT_DATE, _FORMAT_CHARS, mask, nfkc
-from seo_fetch import bare_host, safe_host, safe_join, safe_split
+from seo_fetch import bare_host, link_header_canonicals, robots_canon, safe_host, safe_join, safe_split
 
 # ---------------------------------------------------------------- HTML extraction
 def short_type(value):
@@ -65,6 +65,7 @@ class PageParser(HTMLParser):
         self.iframe_srcs, self.hidden_blocks, self._hidden, self._body_started = [], 0, [], False
         self._h1_seen = False   # set when the first h1 is complete (no scan of all headings per tag)
         self._zones, self.times, self.date_props, self.text_dates = [], [], {}, []   # places on the page, and dates
+        self._foreign, self._head_over = 0, False   # inside svg or math; the head ended (a page title is only in the head)
         self.h1_langs = []   # lang values of elements inside the first h1 (a language switch, not joined text)
 
     def handle_starttag(self, tag, attrs):
@@ -80,6 +81,8 @@ class PageParser(HTMLParser):
                 self.date_props.setdefault(prop, set()).add((a.get("datetime") or a["content"])[:40])
         if tag not in _VOID_TAGS:
             self._in.append(tag)
+        if tag in ("svg", "math"):
+            self._foreign += 1
         if "itemscope" in a or "itemtype" in a:
             self.microdata += 1
             self.md_types.update(short_type(v) for v in a.get("itemtype", "").split())
@@ -111,8 +114,8 @@ class PageParser(HTMLParser):
         if tag == "html":
             self.html_lang = a.get("lang")
         elif tag == "body":
-            self._body_started = True
-        elif tag == "title" and self.title is None:
+            self._body_started = self._head_over = True
+        elif tag == "title" and self.title is None and not self._foreign and not self._head_over:
             self._title_buf = ""
         elif tag == "meta":
             self.metas.append(a)
@@ -179,8 +182,10 @@ class PageParser(HTMLParser):
                 block = self._hidden.pop()
                 if block[1] >= 40:
                     self.hidden_blocks += 1
+        if tag in ("svg", "math"):
+            self._foreign = max(0, self._foreign - 1)
         if tag == "head":
-            self._body_started = True
+            self._body_started = self._head_over = True
         if tag == "title" and self._title_buf is not None and self.title is None:
             self.title, self._title_buf = self._title_buf.strip(), None
         elif tag == "a" and self._cur_anchor is not None:
@@ -366,7 +371,7 @@ _INJECTION_BRANCHES = [
 ]
 _INJECTION_RXS = [re.compile(unicodedata.normalize("NFKC", re.escape(w) + rest))
                   for words, rest in _INJECTION_BRANCHES for w in words.split()]
-# One combined, case-insensitive pattern for other scripts that search short texts directly (self_update.py uses it
+# One combined, case-insensitive pattern for tests that search short texts directly (they use it
 # together with instruction_like(), which also normalises the text first).
 INJECTION_RX = re.compile("|".join(unicodedata.normalize("NFKC", "(?:" + "|".join(map(re.escape, words.split())) + ")" + rest)
                                    for words, rest in _INJECTION_BRANCHES), re.I)
@@ -487,9 +492,10 @@ _VIDEO_HOSTS = ("youtube.com", "youtube-nocookie.com", "youtu.be", "vimeo.com", 
 TRACKING_PARAMS = re.compile(r"^(utm_[a-z]+|gclid|gbraid|wbraid|dclid|fbclid|msclkid|yclid|igshid|mc_cid|mc_eid|_ga|_gl)$", re.I)
 
 
-def norm_url(u, drop_tracking=False):
+def norm_url(u, drop_tracking=False, keep_encoding=False):
     """Compare-ready URL: scheme and host in lower case, default port removed, empty path as '/', no fragment.
-    The path is compared exactly ('/page' and '/page/' are different URLs)."""
+    '/page' and '/page/' are different URLs; '/café' and '/caf%C3%A9' are the same one (RFC 3986, section 6.2.2)
+    unless keep_encoding is set."""
     s = safe_split((u or "").strip())
     if s is None:
         return (u or "").strip()   # an address that cannot be read is compared as written
@@ -503,17 +509,8 @@ def norm_url(u, drop_tracking=False):
     query = s.query
     if drop_tracking and query:
         query = "&".join(q for q in query.split("&") if not TRACKING_PARAMS.match(q.split("=", 1)[0]))
-    return urllib.parse.urlunsplit((scheme, host, s.path or "/", query, ""))
-
-
-def link_header_canonicals(value):
-    """URLs from rel="canonical" entries of HTTP Link headers (Google supports this for any file type)."""
-    out = []
-    for m in re.finditer(r"<([^<>]*)>([^<]*)", value or ""):   # [^<>]: many '<' cannot make the search slow
-        rel = re.search(r"\brel\s*=\s*\"?([^\";,]*)", m.group(2), re.I)
-        if rel and "canonical" in rel.group(1).lower().split():
-            out.append(m.group(1).strip())
-    return out
+    same = str if keep_encoding else robots_canon
+    return urllib.parse.urlunsplit((scheme, host, same(s.path or "/"), same(query), ""))
 
 
 def _same_site(h, host):
@@ -561,7 +558,7 @@ def url_variant_groups(urls):
     """Links that differ only in letter case of the path, a trailing slash, percent-encoding or the order of
     query parameters (F160). Returns lists of two or more distinct URLs."""
     groups = {}
-    for u in dict.fromkeys(norm_url(x) for x in urls):
+    for u in dict.fromkeys(norm_url(x, keep_encoding=True) for x in urls):
         s = safe_split(u)
         if s is None:
             continue                               # an address that cannot be read is not compared
@@ -617,7 +614,8 @@ def analyse_html(html, base_url, headers, headers_available=None):
                          "headings (SEO Starter Guide).")
     # --- on-page basics
     R.append(result("F038", "PASS" if p.title else "FAIL", {"title": shown(p.title, 120, "title"), "length_chars": len(p.title or "")},
-                    "Length is informational only; no fixed limit is a ranking rule (see F406)."))
+                    "The page has a title. Its length is given for information; no fixed limit is a ranking rule." if p.title
+                    else "The page has no title in its head. The title is the main text that search results show for a page."))
     f039_ev = {"h1_count": len(h1), "h1": [shown(t, 80, "heading") for t in h1[:3]]}
     f039_note = "" if h1 else heuristic_heading + " Elements with role=heading and aria-level=1 are counted."
     if len(set(p.h1_langs)) > 1:
@@ -657,7 +655,7 @@ def analyse_html(html, base_url, headers, headers_available=None):
         f046 = "PASS" if charset else "WARN"
     R.append(result("F046", f046, {"viewport": mask(vp, 80),
                                    "charset_declared": charset if charset is not None else "not verifiable (no HTTP headers)"},
-                    "Viewport and character encoding only; the html lang attribute is reported once, under F297. "
+                    "The page needs a viewport setting, so that it fits a phone screen, and a stated text encoding. "
                     + ("The encoding may be sent in the HTTP Content-Type header, which saved HTML does not include."
                        if charset is None else "")))
     og = {k: meta_get(metas, k, "property") for k in ("og:title", "og:description", "og:image", "og:url", "og:type")}
@@ -687,6 +685,8 @@ def analyse_html(html, base_url, headers, headers_available=None):
     R.append(result("F194", "FAIL" if ld_errors else ("WARN" if bad_type else ("PASS" if ld_objs else "INFO")),
                     {"jsonld_blocks": len(p.jsonld), "jsonld_parse_errors": ld_errors, "objects_with_invalid_type": bad_type,
                      "types": types[:30]},
+                    "The structured data has a syntax error or an invalid type, so search engines may ignore it."
+                    if ld_errors or bad_type else
                     "Syntax only. Feature eligibility must be checked against the engine's current documentation."))
     R.append(result("F195", "INFO", {"json_ld": len(p.jsonld), "microdata_items": p.microdata, "rdfa_nodes": p.rdfa}))
     md_types = sorted({shown(t, TEXT_CAP, "type") for t in p.md_types if t})
@@ -735,9 +735,9 @@ def analyse_html(html, base_url, headers, headers_available=None):
                "directives_seen": [f"{src}: {mask(v, 80)}" for src, v in directives][:10]}
     if blocking:
         R.append(result("F116", "WARN", f116_ev,
-                        "A noindex in any robots meta tag (generic or for one crawler) or any X-Robots-Tag header line "
-                        "keeps the page out of that engine's index. Confirm intent before acting: noindex can be "
-                        "deliberate (thank-you, test or private pages)."))
+                        "This page tells search engines not to show it (noindex). Confirm intent first: is "
+                        "hiding it intentional? That is right for thank-you, test or private pages, and a serious fault on a page "
+                        "that people should find. Any robots meta tag or X-Robots-Tag header line can carry it."))
     elif not headers_available:
         R.append(result("F116", "NOT-VERIFIABLE", dict(f116_ev, x_robots_tag_header="not seen (saved HTML)"),
                         "No noindex in the robots meta tags, but the X-Robots-Tag HTTP header was not available, "
@@ -776,7 +776,7 @@ def analyse_html(html, base_url, headers, headers_available=None):
         R.append(result("F121", st, ev, note))
         canon_elsewhere = st == "INFO" and bool(cands)
     R.append(result("F159", "INFO", {"base_href": any(True for _ in re.finditer(r"<base\s", html[:20000], re.I))}))
-    # --- HTML refresh and script redirects (F150). Server redirects are reported under F151 and F142.
+    # --- HTML refresh and script redirects (F150). Server redirects have their own checks (F151 and F142).
     refresh = [m.get("content") or "" for m in metas if (m.get("http-equiv") or "").lower() == "refresh"]
     if headers.get("refresh"):
         refresh.append(headers["refresh"])
@@ -850,7 +850,7 @@ def analyse_html(html, base_url, headers, headers_available=None):
                         "rel=nofollow tells Google you would rather it not crawl the linked page from this one or "
                         "associate your site with it (Google, qualifying outbound links). On links to the site's own "
                         "pages this is rarely intended; a page-level nofollow covers every link on the page. Confirm "
-                        "intent before acting. Counts of sponsored, ugc and nofollow on all links are under F249."))
+                        "intent before acting."))
     else:
         R.append(result("F119", "PASS" if headers_available else "INFO",
                         dict(f119_ev, **({} if headers_available else {"x_robots_tag_header": "not seen (saved HTML)"}))))
