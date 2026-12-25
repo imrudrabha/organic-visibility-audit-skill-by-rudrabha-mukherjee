@@ -13,7 +13,7 @@ Check every row at every audit. Write down only the rows that apply: put the row
 | B05 | Logged-in, consent or paywall gates | Content behind gates may be invisible to crawlers. | Check F174, F220, F344. Never log in or bypass a paywall. Ask the owner what crawlers should see. |
 | B06 | Sample size | A 10-page sample cannot prove site-wide health. | Say "in the sample". Ask the owner for a full crawl export or sitemap counts. |
 | B07 | Index state vs live state | A page can be live but not indexed, or indexed in an older form. | Owner data: URL Inspection (Google), URL Inspection (Bing). |
-| B08 | Field performance data | One lab sample is not real-user data. | Use a public field-data source if one exists for the URL; otherwise label Estimated. |
+| B08 | Field performance data | One lab sample is not real-user data. | Owner data: a Search Console Core Web Vitals report or a PageSpeed Insights real-user report that the owner shares. Without it, the 5 speed checks stay open (NOT-VERIFIABLE). |
 | B09 | Off-site signals | Links, mentions and reviews are not visible from the site itself. | LIVE-SEARCH with dated queries; owner's link exports. Never buy or fake signals. |
 | B10 | Engine-specific features | Features differ by market, language and device (F057, F310). | State the market tested. Recommend checks per market. |
 | B11 | Changing guidelines | Rules change; this catalogue is dated 11 Dec 2026. | Re-check official pages in `sources.csv` at every audit; note dates. |

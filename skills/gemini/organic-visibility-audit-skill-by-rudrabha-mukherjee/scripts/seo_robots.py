@@ -8,9 +8,9 @@ Parsing, RFC 9309 group choice and rule matching (longest match, Allow wins a ti
 normalisation, case-sensitive paths), and the robots.txt factor checks F091, F093, F094 and F363 to F368.
 Python 3.8+ standard library only.
 """
-import collections, functools, re, urllib.parse
+import collections, re, urllib.parse
 from seo_privacy import mask
-from seo_fetch import safe_split
+from seo_fetch import robots_canon, safe_split
 from seo_page import result
 
 
@@ -101,35 +101,6 @@ def robots_rule_matches(rule, path):
         tail_start = len(path) - len(tail)
         return tail_start >= cursor and path[tail_start:] == tail
     return tail == "" or path.find(tail, cursor) != -1
-
-
-_UNRESERVED = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
-
-
-_HEXDIGITS = frozenset("0123456789abcdefABCDEF")
-
-
-@functools.lru_cache(maxsize=8192)
-def robots_canon(text):
-    """Comparison form of a robots.txt path pattern or a URL path (RFC 9309, section 2.2.2): characters outside
-    printable ASCII (and spaces) are percent-encoded as UTF-8, percent-encoded unreserved characters
-    (letters, digits, '-', '.', '_', '~') are decoded, and other percent-encodings keep their meaning with the hex
-    digits in upper case (so '%2F' never becomes '/'). Letter case is kept: matching is case-sensitive.
-    Linear time."""
-    out, i, n = [], 0, len(text)
-    while i < n:
-        ch = text[i]
-        if ch == "%" and i + 2 < n and text[i + 1] in _HEXDIGITS and text[i + 2] in _HEXDIGITS:
-            c = chr(int(text[i + 1:i + 3], 16))
-            out.append(c if c in _UNRESERVED else "%" + text[i + 1:i + 3].upper())
-            i += 3
-            continue
-        if " " < ch <= "~":
-            out.append(ch)
-        else:
-            out.append("".join("%%%02X" % b for b in ch.encode("utf-8", "surrogatepass")))
-        i += 1
-    return "".join(out)
 
 
 def robots_decision(groups, agent, path, use_star=True, fallback=None):

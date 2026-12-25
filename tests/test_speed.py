@@ -88,6 +88,25 @@ class StarterFile(unittest.TestCase):
             self.assertNotIn("F001", {x["factor_id"] for x in m["findings"]})
             self.assertIn("F001", m["coverage"]["website"]["unassessed_ids"])
 
+    def test_a_verdict_that_becomes_open_gives_up_its_evidence(self):
+        with tempfile.TemporaryDirectory() as d:
+            f, a = pathlib.Path(d) / "findings.json", pathlib.Path(d) / "answers.json"
+            old = {"id": "F061", "status": "PASS", "evidence_class": "observed", "confidence": "medium",
+                   "evidence": "https://example.test/ read 2026-12-18: it has its own survey"}
+            for extra, kept in (({}, None), ({"evidence": "the page asks for a login"}, "the page asks for a login")):
+                f.write_text(json.dumps([old]), encoding="utf-8")
+                a.write_text(json.dumps([dict({"id": "F061", "status": "NOT-VERIFIABLE", "note": "the page asks for a login"},
+                                              **extra)]), encoding="utf-8")
+                self.run_cc("fill", "--findings", f, "--answers", a)
+                got = json.loads(f.read_text(encoding="utf-8"))[0]
+                self.assertEqual((got["status"], got.get("evidence")), ("NOT-VERIFIABLE", kept))
+
+    def test_real_visitor_speed_needs_owner_data_everywhere(self):
+        row = next(x for x in (REPO / "shared" / "references" / "blind-spots.md").read_text(encoding="utf-8").splitlines()
+                   if x.startswith("| B08 |"))
+        self.assertIn("Owner data:", row)
+        self.assertNotIn("Estimated", row)
+
     def test_wrong_answers_change_nothing(self):
         with tempfile.TemporaryDirectory() as d:
             self.start(d)

@@ -16,7 +16,7 @@
 1. Install the skill ([install guide](install.md)).
 2. Ask: *"Audit the organic visibility of https://example.org"*.
 3. The assistant:
-   - asks once for an optional 5-question intake (site type, main goal and visitor action, target country and language, priority URLs, and optional free Search Console, Bing, analytics, Business Profile or PageSpeed/CrUX exports — say "skip" to run a public-surface audit immediately, leaving owner-data checks open);
+   - asks once for an optional 5-question intake (site type, main goal and visitor action, target country and language, priority URLs, and optional free Search Console, Bing, analytics, Business Profile or PageSpeed/CrUX exports; say "skip" to run a public-surface audit immediately, leaving owner-data checks open);
    - runs the scanner (a plain script that calls no AI model);
    - checks the official guidance live, with dates;
    - reviews the content;

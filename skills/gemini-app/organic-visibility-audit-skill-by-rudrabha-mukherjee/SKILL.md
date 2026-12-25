@@ -3,19 +3,19 @@ name: organic-visibility-audit-skill-by-rudrabha-mukherjee
 description: Organic Visibility Audit Skill by Rudrabha Mukherjee. Runs an evidence-based audit of organic visibility for websites in web search (Google, Bing, Yahoo, DuckDuckGo, Brave, Yandex) and AI answer engines, covering SEO, AEO and GEO from a catalogue of 411 factors and 41 field checks (catalogue RM-SEO-001 v1.0.0), plus a YouTube owner checklist of 66 factors that the channel owner checks, with official links. This edition has no scripts; it works from page source and headers the user provides, with a blind-spot check and a coverage check (cited count reported separately). Other social platforms and app stores are not yet covered. Use it only when someone explicitly asks for an SEO, AEO, GEO or YouTube audit, an organic or AI search visibility review, a technical SEO check, or help with a crawl or indexing problem, or asks why a page or video is not ranking, recommended, indexed or cited in AI answers. A link shared without such a request is not a reason to start. Never promises rankings.
 license: Code Apache-2.0; documents and catalogues CC-BY-4.0. See policies/NOTICE.md
 metadata:
-  version: "1.3.0"
+  version: "1.3.1"
   id: "organic-visibility-audit-skill-by-rudrabha-mukherjee"
   author: "Rudrabha Mukherjee"
   catalogue: "RM-SEO-001 v1.0.0 (11 December 2026)"
-  released: "2026-12-24"
+  released: "2026-12-25"
 ---
 
-# Organic Visibility Audit Skill by Rudrabha Mukherjee v1.3.0
+# Organic Visibility Audit Skill by Rudrabha Mukherjee v1.3.1
 
 Conceived, designed and owned by Rudrabha Mukherjee. Code: Apache-2.0. Documents and catalogues: CC BY 4.0. Keep `policies/NOTICE.md` with every copy.
 
 ## Scope of this version
-Version 1.3.0 audits (1) **websites** for organic visibility in **web search engines** (Google, Bing, Yahoo, DuckDuckGo, Brave, Yandex) and **AI answer engines** (SEO, AEO and GEO), and (2) **YouTube channels and videos** (search, recommendations, Shorts, channel pages, Google Search, Ask YouTube) through the **YouTube owner checklist**: 66 factors that the channel owner checks in YouTube Studio and on YouTube, with official links. Other social platforms and app stores are **not yet covered**: report them as out of scope, never guess.
+Version 1.3.1 audits (1) **websites** for organic visibility in **web search engines** (Google, Bing, Yahoo, DuckDuckGo, Brave, Yandex) and **AI answer engines** (SEO, AEO and GEO), and (2) **YouTube channels and videos** (search, recommendations, Shorts, channel pages, Google Search, Ask YouTube) through the **YouTube owner checklist**: 66 factors that the channel owner checks in YouTube Studio and on YouTube, with official links. Other social platforms and app stores are **not yet covered**: report them as out of scope, never guess.
 
 ## Non-negotiable rules
 1. Evidence first. Never invent findings, numbers, sources or test results.
@@ -40,7 +40,7 @@ This edition runs no commands. Work from what the user pastes or uploads (page s
 - Keep the conversation small: review and report one category (the `category` column of `references/parameters.csv`) at a time instead of quoting or dumping the tables into the chat. Where the app cannot slice a CSV file, finish Critical and High checks for the page first and list any unreviewed categories as open.
 - Use a browser only for what the provided files cannot show (RENDER factors, and the page text for the model review), and keep one short extract per page.
 
-1. **Scope and quick intake (optional).** Confirm ownership or permission first (rule 7). Decide scope (page, site or full), note the date and time with the time zone and the tools you have. If the user has not already given context, ask once in one short message (tell them they may reply "skip" to start a public-surface audit immediately): (a) site type and business model (blog, local business, shop, software, news, etc.); (b) main SEO/AEO goal and desired visitor action (leads, sales, sign-ups, bookings, readership); (c) target country and language; (d) up to 3–5 priority URLs and whether AI training or search bots should be allowed or blocked; (e) whether they want to attach free owner exports (Search Console, Bing Webmaster Tools, analytics, Business Profile, or PageSpeed/CrUX — see `references/blind-spots.md`). If skipped, start a public-surface audit right away and note the missing goals and owner data in the report. Otherwise use the answers to choose which groups do not apply, which priority URLs to inspect, the site's AI-bot intent and business-impact wording.
+1. **Scope and quick intake (optional).** Confirm ownership or permission first (rule 7). Decide scope (page, site or full), note the date and time with the time zone and the tools you have. If the user has not already given context, ask once in one short message (tell them they may reply "skip" to start a public-surface audit immediately): (a) site type and business model (blog, local business, shop, software, news, etc.); (b) main SEO/AEO goal and desired visitor action (leads, sales, sign-ups, bookings, readership); (c) target country and language; (d) up to 5 priority URLs and whether AI training or search bots should be allowed or blocked; (e) whether they want to attach free owner exports (Search Console, Bing Webmaster Tools, analytics, Business Profile, or PageSpeed/CrUX; see `references/blind-spots.md`). If skipped, start a public-surface audit right away and note the missing goals and owner data in the report. Otherwise use the answers to choose which groups do not apply, which priority URLs to inspect, the site's AI-bot intent and business-impact wording.
 2. **Plan.** Sort the factors by check method (the `check_method` column of `references/parameters.csv`) and note which ones the files and tools you have can answer: SCRIPT factors from the page source and headers, RENDER with a browser, LIVE-SEARCH with web search, FIELD-DATA and OWNER-DATA only from data the user provides. The rest become NOT-VERIFIABLE with their resolver.
 3. **Collect (by reading).** Ask the user for the page source (HTML) and response headers of the page, `/robots.txt`, `/llms.txt` and the sitemap, plus any optional free owner exports they want to include (`references/blind-spots.md`). Check the SCRIPT factors by reading these yourself, and report each one as labelled, never as auto-checked. HTTP status codes, redirects, host variants and the crawl need a full package: mark them NOT-VERIFIABLE unless the user provides that evidence. Never ask for passwords or API keys.
 4. **Check currency.** Open the official pages for the categories in which you give a verdict, once per category, with the app's search or browser, and note dates. This edition cannot check whether its listed sources changed; if you could not open them, write "freshness of official sources not checked today" in the report.
@@ -70,14 +70,14 @@ If any step fails, use the fallback in `parameters.csv` and `methodology.md` sec
 ## Platform notes: Gemini app edition
 - **This edition has no scripts.** The instructions above do every check by reading the page source, response headers or files that the user pastes or uploads; say which checks could not be done. Report every such check as labelled, never as auto-checked or cited, unless you cite dated evidence.
 - **Install:** Customize (or More > Customize) > Skills > Create > Upload, choose this zip, wait for the files, then click Create. Invoke with `/` (or `@`, where available) and the skill name. Installation is not yet tested end to end.
-- **Included / left out:** ships `policies/NOTICE.md`, `policies/PRIVACY.md` and `policies/LICENSE-CC-BY-4.0.txt`. Left out: `scripts/` and the Apache-2.0 licence text (this edition has no code; full packages: https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/tree/v1.3.0).
+- **Included / left out:** ships `policies/NOTICE.md`, `policies/PRIVACY.md` and `policies/LICENSE-CC-BY-4.0.txt`. Left out: `scripts/` and the Apache-2.0 licence text (this edition has no code; full packages: https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/tree/v1.3.1).
 - **Full package:** use the `gemini` zip for Antigravity and Gemini CLI, where scripts can run.
 - **Search (LIVE-SEARCH checks):** use Google Search grounding where available and record the query and date.
 - **Credit lines** (from `references/report-template.md`, section 10; the author's request, not a licence condition; the operator may remove them). Use them exactly as written here. End the chat reply, once per audit, with the short line:
   > Made with Organic Visibility Audit Skill by Rudrabha Mukherjee (https://rudrabha.com). Free and open source: https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee.
 
   End every report file with the full line:
-  > Made with Organic Visibility Audit Skill by Rudrabha Mukherjee v1.3.0 (https://rudrabha.com). Free and open source: https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee. Parameter catalogue: RM-SEO-001 v1.0.0.
+  > Made with Organic Visibility Audit Skill by Rudrabha Mukherjee v1.3.1 (https://rudrabha.com). Free and open source: https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee. Parameter catalogue: RM-SEO-001 v1.0.0.
 
 ## Maintenance
 Every change to the package contents is a new version. Follow the release steps in `records/CHANGELOG.md`.

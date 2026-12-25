@@ -4,7 +4,7 @@
 check, and the F114 parser. Each check is tested with a problem found, no problem found, not enough data
 (NOT-VERIFIABLE or NOT-APPLICABLE) and an edge case. Synthetic pages and fake responses only; no network.
 Crawler tokens are read from the scanner's own table."""
-import csv, json, os, re, subprocess, sys, tempfile, unittest
+import csv, json, os, re, subprocess, sys, tempfile, time, unittest
 from pathlib import Path
 from unittest import mock
 
@@ -12,6 +12,7 @@ REPO = Path(__file__).resolve().parent.parent
 SCRIPTS = REPO / "shared" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 import seo_scan as s   # noqa: E402
+import evidence_model, report_render, seo_links   # noqa: E402
 
 O = "https://example.test"
 HTML = {"content-type": "text/html; charset=utf-8"}
@@ -608,6 +609,308 @@ class PriorityUrlsAndStartBlocks(unittest.TestCase):
         fetched = [u for u, _m, _e in calls]
         self.assertEqual(fetched, [O + "/sign-up", O + "/checkout"])
         self.assertFalse([u for u in fetched if "other.test" in u])
+
+# ---------------------------------------------------------------- whole runs, from the scan to the report
+SMAP = "http://www.sitemaps.org/schemas/sitemap/0.9"
+
+
+def smap(urls, index=False):
+    outer, inner = ("sitemapindex", "sitemap") if index else ("urlset", "url")
+    body = "".join(f"<{inner}><loc>{u}</loc></{inner}>" for u in urls)
+    return 200, {"content-type": "application/xml"}, f'<{outer} xmlns="{SMAP}">{body}</{outer}>'.encode()
+
+
+def small_site(**over):
+    """Three linked pages, a robots.txt that names the sitemap, and the sitemap itself."""
+    links = ["/a", "/b"]
+    r = dict(robots("User-agent: *\nAllow: /\nSitemap: " + O + "/sitemap.xml\n"),
+             **{O + "/": (200, HTML, page("Home", "Home", text(60, "h"), links)),
+                O + "/a": (200, HTML, page("Alpha", "Alpha", text(60, "a"), links)),
+                O + "/b": (200, HTML, page("Beta", "Beta", text(60, "b"), links)),
+                O + "/sitemap.xml": smap([O + "/", O + "/a", O + "/b"])})
+    r.update({O + k: v for k, v in over.items()})
+    return r
+
+
+def scan_site(routes, *args, calls=None):
+    with tempfile.TemporaryDirectory() as d, \
+            mock.patch.object(s, "_one_request", server(routes, calls)), mock.patch.object(s, "DELAY", 0), \
+            mock.patch.object(sys, "argv", ["seo_scan.py", "--url", O + "/", "--out", os.path.join(d, "o.json")] + list(args)):
+        try:
+            s.main()
+        finally:
+            s.STOPPED.clear()         # the stop state belongs to one run
+        return json.loads(Path(d, "o.json").read_text(encoding="utf-8"))
+
+
+def reports(rep, findings=None):
+    """The rendered text of the short and the full report, in Markdown and HTML."""
+    model = evidence_model.build_model(scan=rep, findings=findings)
+    out = []
+    for detail in report_render.DETAILS:
+        out += [report_render.render_markdown(model, detail), report_render.render_html(model, detail)]
+    return model, [t.decode("utf-8") if isinstance(t, bytes) else t for t in out]
+
+
+class HiddenPagesFirst(unittest.TestCase):
+    def test_noindex_is_critical_and_the_first_job(self):
+        bare = b"<html><head><meta name='robots' content='noindex'></head><body><p>x</p></body></html>"
+        model, texts = reports(scan_site(small_site(**{"/": (200, HTML, bare)})))
+        f116 = next(f for f in model["findings"] if f["factor_id"] == "F116")
+        self.assertEqual((f116["status"], f116["severity"]), ("WARN", "critical"))
+        self.assertTrue([f for f in model["findings"] if f["status"] == "FAIL" and f["severity"] == "high"])
+        self.assertEqual(model["actions"][0]["factor_ids"], ["F116"])
+        self.assertEqual(model["actions"][0]["bucket"], "fix-first")
+        self.assertIn("hiding it intentional", report_render.reader(model)["jobs"][0]["why"])
+        for t in texts:
+            self.assertIn("hiding it intentional", t)
+
+
+class RefusedStartPage(unittest.TestCase):
+    def test_the_report_says_blocked_and_lists_no_fault(self):
+        for status in (401, 403, 429, 503):
+            for headers in ({}, {"retry-after": "120"}, {"x-robots-tag": "noindex", "content-type": "text/html"}):
+                with self.subTest(status=status, headers=headers):
+                    calls = []
+                    rep = scan_site(small_site(**{"/": (status, headers, b"no")}), calls=calls)
+                    self.assertEqual(len(calls), 1)
+                    self.assertFalse([r["id"] for r in rep["results"] if r["status"] in ("PASS", "WARN", "FAIL")])
+                    model, texts = reports(rep)
+                    self.assertEqual(model["manifest"]["run_state"], "blocked")
+                    for t in texts:
+                        self.assertIn(f"the website answered {status}", t)
+                        self.assertIn("Blocked", t)
+                        for wrong in ("0 things to fix", "things to fix<", "No job is needed", "Nothing to fix"):
+                            self.assertNotIn(wrong, t.replace("0</div>", "0 "))
+
+    def test_a_review_with_a_verdict_makes_the_run_partial(self):
+        rep = scan_site(small_site(**{"/": (403, {}, b"no")}))
+        found = [{"id": "F061", "status": "PASS", "confidence": "medium", "evidence_class": "observed",
+                  "evidence": O + "/ read 2026-12-18: the page gives its own survey figures."}]
+        model, _ = reports(rep, found)
+        self.assertEqual(model["manifest"]["run_state"], "partial")
+
+
+class ErrorStartPage(unittest.TestCase):
+    def test_status_and_site_checks_only(self):
+        for status in (404, 410, 500):
+            with self.subTest(status=status):
+                rep = scan_site(small_site(**{"/": (status, HTML, page("Oops", "Oops"))}), "--crawl", "3")
+                got = by_id(rep["results"])
+                self.assertEqual(got["F138"]["status"], "FAIL")
+                self.assertEqual(got["F107"]["status"], "PASS")
+                for fid in ("F038", "F039", "F041", "F116", "F161"):
+                    self.assertNotIn(fid, got)
+                self.assertNotEqual(got["F030"]["status"], "WARN")     # the start page's links are not known
+                self.assertTrue([x for x in rep["limitations"] if f"answered {status}" in x])
+
+
+class SeveralSitemaps(unittest.TestCase):
+    TWO = "User-agent: *\nAllow: /\nSitemap: " + O + "/sitemap.xml\nSitemap: "
+
+    def test_every_declared_sitemap_is_read(self):
+        r = small_site(**{"/sitemap.xml": smap([O + "/", O + "/a"]), "/two.xml": smap([O + "/b"])})
+        r.update(robots(self.TWO + O + "/two.xml\n"))
+        got = by_id(scan_site(r, "--crawl", "5")["results"])
+        self.assertEqual([got[f]["status"] for f in ("F107", "F030", "F409")], ["PASS"] * 3)
+
+    def test_a_sitemap_that_was_not_read_leaves_the_list_open(self):
+        big = (200, {"content-type": "application/xml"}, smap([O + "/b"])[2])
+        for name, line, answer, f107 in (
+                ("missing", O + "/two.xml", (404, {}, b""), "WARN"), ("refused", O + "/two.xml", (403, {}, b""), "NOT-VERIFIABLE"),
+                ("invalid", O + "/two.xml", (200, HTML, page("x", "x")), "WARN"), ("other host", "https://other.test/s.xml", big, "PASS"),
+                ("no full address", "/two.xml", big, "WARN")):
+            with self.subTest(name):
+                calls = []
+                r = small_site(**{"/sitemap.xml": smap([O + "/", O + "/a"]), "/two.xml": answer})
+                r.update(robots(self.TWO + line + "\n"))
+                got = by_id(scan_site(r, "--crawl", "5", calls=calls)["results"])
+                self.assertEqual(got["F107"]["status"], f107)
+                self.assertEqual([got[f]["status"] for f in ("F030", "F409")], ["NOT-VERIFIABLE"] * 2)
+                self.assertFalse([u for u, _m, _e in calls if "other.test" in u])
+
+    def test_the_number_of_declared_sitemaps_is_bounded(self):
+        calls, n = [], s.MAX_DECLARED_SITEMAPS + 3
+        r = small_site(**{f"/s{i}.xml": smap([O + "/", O + "/a", O + "/b"]) for i in range(n)})
+        r.update(robots("User-agent: *\nAllow: /\n" + "".join(f"Sitemap: {O}/s{i}.xml\n" for i in range(n))))
+        got = by_id(scan_site(r, "--crawl", "5", calls=calls)["results"])
+        self.assertEqual(len({u for u, _m, _e in calls if u.endswith(".xml")}), s.MAX_DECLARED_SITEMAPS)
+        self.assertEqual(got["F409"]["status"], "NOT-VERIFIABLE")
+
+    def test_a_sitemap_without_this_sites_pages_is_no_pass(self):
+        got = by_id(scan_site(small_site(**{"/sitemap.xml": smap(["https://other.test/x"])}), "--crawl", "5")["results"])
+        self.assertEqual([got[f]["status"] for f in ("F030", "F409")], ["NOT-VERIFIABLE"] * 2)
+        site = {"sitemap_locs": [O + "/a"], "sitemap_complete": False}
+        got = by_id(run_crawl(small_site(), [O + "/a", O + "/b"], site=site))
+        self.assertEqual(got["F030"]["status"], "NOT-VERIFIABLE")
+
+
+class ChildSitemaps(unittest.TestCase):
+    def run_index(self, c1, c2):
+        got, extra = run_site(small_site(**{"/sitemap.xml": smap([O + "/c1.xml", O + "/c2.xml"], index=True),
+                                            "/c1.xml": c1, "/c2.xml": c2}))
+        return got, extra
+
+    def test_failed_children_are_no_pass(self):
+        gone, good = (404, {}, b""), smap([O + "/a"])
+        got, _ = self.run_index(gone, gone)
+        self.assertEqual(got["F107"]["status"], "WARN")
+        self.assertIn("2 of 3 sitemap files", got["F107"]["note"])
+        got, extra = self.run_index(good, gone)
+        self.assertEqual((got["F107"]["status"], extra["sitemap_complete"]), ("WARN", False))
+        self.assertIn("answered 404", got["F107"]["note"])
+        self.assertEqual(self.run_index(good, (403, {}, b""))[0]["F107"]["status"], "NOT-VERIFIABLE")
+        self.assertEqual(self.run_index(good, smap([O + "/b"]))[0]["F107"]["status"], "PASS")
+
+    def test_child_addresses_are_checked(self):
+        got, _ = self.run_index(smap([O + "/a", "/relative", "https:///no-host"]), smap(["https://other.test/x"]))
+        ev = got["F106"]["evidence"]
+        self.assertEqual((got["F106"]["status"], ev["relative_urls"], ev["other_host_urls"]), ("WARN", 2, 1))
+        self.assertEqual(self.run_index(smap([O + "/a"]), smap([O + "/b"]))[0]["F106"]["status"], "PASS")
+
+
+class SitemapAndRobotsAnswers(unittest.TestCase):
+    def test_the_real_answer_is_reported(self):
+        for status, verdict in ((403, "NOT-VERIFIABLE"), (500, "WARN")):
+            got, _ = run_site(small_site(**{"/sitemap.xml": (status, {}, b"")}))
+            self.assertEqual(got["F107"]["status"], verdict)
+            self.assertIn(f"answered {status}", got["F107"]["note"])
+            self.assertNotIn("No sitemap found", got["F107"]["note"])
+
+        def slow(method, extra):
+            raise TimeoutError("timed out")
+        got, _ = run_site(small_site(**{"/sitemap.xml": slow}))
+        self.assertEqual(got["F107"]["status"], "NOT-VERIFIABLE")
+        self.assertIn("timed out", got["F107"]["note"])
+
+    def test_a_sitemap_line_needs_a_full_address(self):
+        got, _ = run_site(dict(small_site(), **robots("User-agent: *\nAllow: /\nSitemap: /sitemap.xml\n")))
+        for fid in ("F095", "F107"):
+            self.assertEqual(got[fid]["status"], "WARN")
+            self.assertIn("full address, with http:// or https://", got[fid]["note"])
+
+    def test_an_unreachable_robots_file_leaves_f095_open(self):
+        got, _ = run_site(small_site(**{"/robots.txt": (500, {}, b"")}))
+        self.assertEqual(got["F095"]["status"], "NOT-VERIFIABLE")
+        got, _ = run_site(small_site(**{"/robots.txt": (404, {}, b"")}))
+        self.assertEqual(got["F095"]["status"], "WARN")
+
+
+class PriorityPages(unittest.TestCase):
+    def outcomes(self, rep):
+        return {p["url"].replace(O, ""): p["outcome"] for p in by_id(rep["results"])["F162"]["evidence"]["priority_pages"]}
+
+    def test_only_the_named_pages_are_read_and_each_has_an_outcome(self):
+        calls = []
+        r = small_site(**{"/one": (200, HTML, page("One", "One", text(50, "o"), ["/a", "/b"]))})
+        r.update(robots("User-agent: *\nDisallow: /private\nSitemap: " + O + "/sitemap.xml\n"))
+        rep = scan_site(r, "--urls", "/one,/private/x,https://other.test/y,pricing,/gone,/", calls=calls)
+        got = self.outcomes(rep)
+        self.assertEqual(got["/one"], "read")
+        self.assertIn("robots.txt", got["/private/x"])
+        self.assertIn("another host", got["https://other.test/y"])
+        self.assertIn("not a full web address", got["pricing"])
+        self.assertIn("404", got["/gone"])
+        self.assertIn("start page", got["/"])
+        asked = {u for u, _m, _e in calls}
+        self.assertFalse(asked & {O + "/a", O + "/b", O + "/private/x", "https://other.test/y"})
+        self.assertTrue([x for x in rep["limitations"] if x.startswith("4 of 6 priority pages were not read")])
+
+    def test_pages_over_the_limit_are_named(self):
+        r = small_site(**{f"/p{i}": (200, HTML, page(f"P{i}", f"P{i}", text(50, f"p{i}x"))) for i in range(3)})
+        got = self.outcomes(scan_site(r, "--crawl", "2", "--urls", "/p0,/p1,/p2"))
+        self.assertEqual((got["/p0"], got["/p1"]), ("read", "read"))
+        self.assertIn("over the limit of 2 pages", got["/p2"])
+
+    def test_an_unreachable_robots_file_is_given_as_the_reason(self):
+        got = self.outcomes(scan_site(small_site(**{"/robots.txt": (500, {}, b"")}), "--urls", "/a"))
+        self.assertIn("robots.txt could not be read", got["/a"])
+
+
+class AddressForms(unittest.TestCase):
+    PAIRS = (("/caf\u00e9", "/caf%C3%A9"), ("/caf\u00e9", "/caf%c3%a9"), ("/%7Euser", "/~user"),
+             ("/\u0938\u0947\u0935\u093e?\u0915=\u0916", "/%E0%A4%B8%E0%A5%87%E0%A4%B5%E0%A4%BE?%E0%A4%95=%E0%A4%96"))
+
+    def test_one_form_for_one_address(self):
+        for a, b in self.PAIRS:
+            self.assertEqual(s._crawl_norm(O + a), s._crawl_norm(O + b))
+            self.assertEqual(s.norm_url(O + a), s.norm_url(O + b))
+        self.assertNotEqual(s._crawl_norm(O + "/a%2Fb"), s._crawl_norm(O + "/a/b"))
+        self.assertNotEqual(s._crawl_norm(O + "/A"), s._crawl_norm(O + "/a"))
+
+    def test_linked_and_listed_pages_match_in_a_crawl(self):
+        r = small_site(**{"/": (200, HTML, page("Home", "Home", text(50, "h"), [a for a, _ in self.PAIRS[1:]])),
+                          "/sitemap.xml": smap([O + "/"] + [O + b for _, b in self.PAIRS[1:]])})
+        for n, (a, b) in enumerate(self.PAIRS[1:]):
+            r[O + a] = r[O + b] = (200, HTML, page(f"P{n}", f"P{n}", text(50, f"p{n}x")))
+        got = by_id(scan_site(r, "--crawl", "8")["results"])
+        self.assertEqual([got[f]["status"] for f in ("F030", "F409")], ["PASS", "PASS"])
+
+
+class PageEncoding(unittest.TestCase):
+    TITLE = "\u041f\u0440\u0438\u0432\u0435\u0442"
+
+    def test_meta_tag_names_the_encoding(self):
+        for tag in ("<meta charset='windows-1251'>", '<META CHARSET=windows-1251 />',
+                    '<meta http-equiv="Content-Type" content="text/html; charset=windows-1251">'):
+            body = f"<html><head>{tag}<title>{self.TITLE}</title></head><body></body></html>".encode("cp1251")
+            self.assertIn(self.TITLE, s.decode(body, {"content-type": "text/html"}))
+            with tempfile.TemporaryDirectory() as d:
+                saved, out = Path(d, "p.html"), Path(d, "o.json")
+                saved.write_bytes(body)
+                with mock.patch.object(sys, "argv", ["seo_scan.py", "--html", str(saved), "--base-url", O + "/", "--out", str(out)]):
+                    s.main()
+                got = by_id(json.loads(out.read_text(encoding="utf-8"))["results"])
+            self.assertEqual(got["F038"]["evidence"]["title"], self.TITLE)
+
+    def test_the_header_wins_and_unsafe_names_are_ignored(self):
+        body = "<meta charset='windows-1251'><title>caf\u00e9</title>".encode("utf-8")
+        self.assertIn("caf\u00e9", s.decode(body, {"content-type": "text/html; charset=utf-8"}))
+        for tag in (b"<meta charset='punycode'>", b"<!-- <meta charset='windows-1251'> -->", b"<meta charset='utf-16'>",
+                    b"<meta name='description' content='charset=windows-1251'>"):
+            self.assertIn("caf\u00e9", s.decode(tag + "caf\u00e9".encode("utf-8"), {}), tag)
+
+
+class TitlesInsideImages(unittest.TestCase):
+    def title(self, html):
+        return by_id(s.analyse_html(html, O + "/", {"content-type": "text/html"}, True)[0])["F038"]
+
+    def test_an_svg_title_is_not_the_page_title(self):
+        svg = "<svg><title>Icon</title><path d='M0 0'></svg>"
+        self.assertEqual(self.title(f"<html><head></head><body>{svg}<h1>x</h1></body></html>")["status"], "FAIL")
+        self.assertEqual(self.title(f"<html>{svg}<p>x</p></html>")["status"], "FAIL")
+        got = self.title(f"<html><head><noscript><img src='/x.gif'></noscript><title>Real</title></head><body>{svg}</body></html>")
+        self.assertEqual((got["status"], got["evidence"]["title"]), ("PASS", "Real"))
+
+
+class BrokenMarkupStaysFast(unittest.TestCase):
+    def test_time_grows_with_the_size_of_the_page(self):
+        for unit in ("<a ", "<", "<!--", "</", "<?", "<a b=\"", "&"):
+            for read in (seo_links.parse_facts, s.text_blocks):
+                t0 = time.perf_counter()
+                read(unit * 40000)
+                self.assertLess(time.perf_counter() - t0, 5, unit)
+
+    def test_the_end_of_the_text_is_kept(self):
+        self.assertEqual(len(s.text_blocks("<p>One</p>Fish &amp; chips & tea &")), 2)
+
+
+class PlainReasons(unittest.TestCase):
+    def test_no_reason_ends_in_the_middle(self):
+        plain = {"check": "Is it fine?"}
+        for saw, want in (("Good first part. The rest is checked under F149.", "Good first part."),
+                          ("This is reported once, under F297.", "Is it fine?"), ("No fixed limit (see F406).", "No fixed limit.")):
+            f = {"source": "scanner", "what_we_saw": saw, "title": "T"}
+            self.assertEqual(report_render._why(f, plain), want)
+
+    def test_reasons_of_a_poor_page_are_sentences(self):
+        r = small_site(**{"/": (200, {"content-type": "text/html"}, b"<html><body><script type='application/ld+json'>{</script></body></html>")})
+        model, _ = reports(scan_site(r, "--crawl", "3"))
+        jobs = report_render.reader(model)["jobs"]
+        self.assertGreater(len(jobs), 5)
+        for j in jobs:
+            self.assertRegex(j["why"], r"[.?!\u2026)]$")
+            self.assertNotRegex(j["why"], r"\b(?:under|see|by|with|and|in|of|only)[.,]|^Syntax only|informational only")
 
 
 if __name__ == "__main__":

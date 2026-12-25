@@ -8,10 +8,10 @@ GET and HEAD only, public addresses only (each host looked up once, the connecti
 address), ports 80 and 443, hard limits on time, bytes, decompressed bytes and redirects, a polite delay.
 Python 3.8+ standard library only.
 """
-import codecs, http.client, ipaddress, os, re, socket, ssl, threading, time, urllib.parse, zlib
+import codecs, functools, http.client, ipaddress, os, re, socket, ssl, threading, time, urllib.parse, zlib
 from seo_privacy import mask, mask_url, secret_key
 
-UA = "organic-visibility-audit-skill-by-rudrabha-mukherjee/1.3.0 (+https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee; site audit; GET/HEAD only)"
+UA = "organic-visibility-audit-skill-by-rudrabha-mukherjee/1.3.1 (+https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee; site audit; GET/HEAD only)"
 MAX_BYTES = 5 * 1024 * 1024
 TIMEOUT = 15          # seconds for each connect or read
 TOTAL_TIMEOUT = 30    # seconds for a whole request, including the body
@@ -223,7 +223,7 @@ _CTX = ssl.create_default_context()
 _CTX.minimum_version = ssl.TLSVersion.TLSv1_2   # never accept the old TLS 1.0 or 1.1
 _last_request = [float("-inf")]   # time.monotonic() of the last request
 # Stop rule for a live audit run (seo_scan.py turns it on and clears the state at the start of each run): once
-# any address of the audited site answers 429, or 503 with Retry-After, no further request is sent in this run,
+# any address of the audited site answers 429 or 503, no further request is sent in this run,
 # to any host (the page, its host variants or the crawl).
 STOP_ON_LIMIT = [False]
 STOPPED = {}
@@ -586,11 +586,69 @@ def _web_codec(name):
     return n if _WEB_CODECS.fullmatch(n) else None
 
 
+_HEXDIGITS = frozenset("0123456789abcdefABCDEF")
+_UNRESERVED = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+
+
+@functools.lru_cache(maxsize=8192)
+def robots_canon(text):
+    """Comparison form of a robots.txt path pattern or a URL path (RFC 9309, section 2.2.2): characters outside
+    printable ASCII (and spaces) are percent-encoded as UTF-8, percent-encoded unreserved characters
+    (letters, digits, '-', '.', '_', '~') are decoded, and other percent-encodings keep their meaning with the hex
+    digits in upper case (so '%2F' never becomes '/'). Letter case is kept: matching is case-sensitive.
+    Linear time."""
+    out, i, n = [], 0, len(text)
+    while i < n:
+        ch = text[i]
+        if ch == "%" and i + 2 < n and text[i + 1] in _HEXDIGITS and text[i + 2] in _HEXDIGITS:
+            c = chr(int(text[i + 1:i + 3], 16))
+            out.append(c if c in _UNRESERVED else "%" + text[i + 1:i + 3].upper())
+            i += 3
+            continue
+        if " " < ch <= "~":
+            out.append(ch)
+        else:
+            out.append("".join("%%%02X" % b for b in ch.encode("utf-8", "surrogatepass")))
+        i += 1
+    return "".join(out)
+
+
+def link_header_canonicals(value):
+    """URLs from rel="canonical" entries of HTTP Link headers (Google supports this for any file type)."""
+    out = []
+    for m in re.finditer(r"<([^<>]*)>([^<]*)", value or ""):   # [^<>]: many '<' cannot make the search slow
+        rel = re.search(r"\brel\s*=\s*\"?([^\";,]*)", m.group(2), re.I)
+        if rel and "canonical" in rel.group(1).lower().split():
+            out.append(m.group(1).strip())
+    return out
+
+
+_HTML_COMMENT = re.compile(rb"<!--.*?(?:-->|$)", re.S)
+_META_TAG = re.compile(rb"<meta[\s/][^>]{0,500}>", re.I)
+_META_CHARSET = re.compile(rb"charset\s*=\s*[\"']?\s*([\w.:-]+)", re.I)
+
+
+def meta_codec(body):
+    """The Python codec named by <meta charset> or <meta http-equiv="content-type"> near the top of the page's raw
+    bytes, or None. A page that can be read this way is not UTF-16, so that name means UTF-8 (HTML standard)."""
+    for tag in _META_TAG.findall(_HTML_COMMENT.sub(b"", body[:4096])):
+        m = _META_CHARSET.search(tag)
+        if m and (re.search(rb"[\s/\"']charset\s*=", tag, re.I) and not re.search(rb"[\s/\"']content\s*=", tag, re.I)
+                  or re.search(rb"http-equiv\s*=\s*[\"']?\s*content-type", tag, re.I)):
+            name = _web_codec(m.group(1).decode("ascii", "replace"))
+            if name:
+                return "utf-8" if name.startswith(("utf-16", "utf_16", "utf-32", "utf_32")) else name
+    return None
+
+
 def decode(body, headers):
     ct = headers.get("content-type", "")
     # charset=utf-8 or charset="shift_jis" (RFC 9110, section 5.6.6, allows a quoted value); single quotes are also seen
     m = re.search(r"charset\s*=\s*[\"']?([\w.:-]+)", ct, re.I)
-    for enc in ([_web_codec(m.group(1))] if m and _web_codec(m.group(1)) else []) + ["utf-8", "latin-1"]:
+    named = _web_codec(m.group(1)) if m else None
+    if not named and (not ct or "html" in ct.lower()):      # the HTTP header comes first, then the page's own tag
+        named = meta_codec(body)
+    for enc in ([named] if named else []) + ["utf-8", "latin-1"]:
         try:
             return body.decode(enc)
         except Exception:
