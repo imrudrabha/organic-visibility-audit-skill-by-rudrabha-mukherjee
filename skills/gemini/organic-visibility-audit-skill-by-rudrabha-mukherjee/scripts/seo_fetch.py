@@ -11,7 +11,7 @@ Python 3.8+ standard library only.
 import codecs, functools, http.client, ipaddress, os, re, socket, ssl, threading, time, urllib.parse, zlib
 from seo_privacy import mask, mask_url, secret_key
 
-UA = "organic-visibility-audit-skill-by-rudrabha-mukherjee/1.3.1 (+https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee; site audit; GET/HEAD only)"
+UA = "organic-visibility-audit-skill-by-rudrabha-mukherjee/1.3.2 (+https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee; site audit; GET/HEAD only)"
 MAX_BYTES = 5 * 1024 * 1024
 TIMEOUT = 15          # seconds for each connect or read
 TOTAL_TIMEOUT = 30    # seconds for a whole request, including the body
@@ -648,9 +648,11 @@ def decode(body, headers):
     named = _web_codec(m.group(1)) if m else None
     if not named and (not ct or "html" in ct.lower()):      # the HTTP header comes first, then the page's own tag
         named = meta_codec(body)
-    for enc in ([named] if named else []) + ["utf-8", "latin-1"]:
+    for enc in ([named] if named else []) + ["utf-8"]:
         try:
             return body.decode(enc)
         except Exception:
             continue
-    return body.decode("utf-8", "replace")
+    if named:
+        return body.decode(named, "replace")
+    return body.decode("latin-1")

@@ -64,7 +64,7 @@ A separate section, apart from the website audit, following `platforms/youtube.m
 | Market and language tested | e.g. United Kingdom, English |
 | Owner goals and context | Site type, main goal, priority pages (or "not provided: public-surface audit") |
 | Tools used | browser, web search, owner data, files provided (list) |
-| Method | Organic Visibility Audit Skill by Rudrabha Mukherjee v1.3.1, catalogue RM-SEO-001 v1.0.0 |
+| Method | Organic Visibility Audit Skill by Rudrabha Mukherjee v1.3.2, catalogue RM-SEO-001 v1.0.0 |
 | Coverage | C of 411 factors cited with dated evidence (O citing an official host, S observed on the site or elsewhere; the form of the citation is checked, not whether the source supports the finding); R checked by reading the provided files; L labelled in total; Y not verifiable; 0 unassessed |
 
 ## 9. Sources
@@ -76,6 +76,6 @@ End the chat reply with the short credit line and every report file with the ful
 - Short form (chat reply, once per audit):
   > Made with Organic Visibility Audit Skill by Rudrabha Mukherjee (https://rudrabha.com). Free and open source: https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee.
 - Full form (end of every report file):
-  > Made with Organic Visibility Audit Skill by Rudrabha Mukherjee v1.3.1 (https://rudrabha.com). Free and open source: https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee. Parameter catalogue: RM-SEO-001 v1.0.0.
+  > Made with Organic Visibility Audit Skill by Rudrabha Mukherjee v1.3.2 (https://rudrabha.com). Free and open source: https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee. Parameter catalogue: RM-SEO-001 v1.0.0.
 
 This edition makes no files by itself: add the full line, word for word, at the end of every report file you write, with the version and the two links. It is the author's request, not a licence condition; the operator may remove it.
