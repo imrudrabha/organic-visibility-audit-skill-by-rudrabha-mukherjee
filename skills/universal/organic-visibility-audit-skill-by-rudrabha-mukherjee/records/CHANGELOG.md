@@ -7,8 +7,8 @@
 | Title | Organic Visibility Audit Skill by Rudrabha Mukherjee |
 | Purpose | End-to-end, evidence-based organic visibility audit (SEO, AEO, GEO) of any website from a catalogue of 411 factors and 41 field checks, for AI assistants that read Agent Skills |
 | Document ID | organic-visibility-audit-skill-by-rudrabha-mukherjee |
-| Current version | 1.3.1 |
-| Status | v1.3.1 (25 December 2026): corrections to verdicts, sitemaps, priority pages and report wording. See the changelog below |
+| Current version | 1.3.2 |
+| Status | v1.3.2 (25 December 2026): small corrections to error-page checks, empty sitemaps, page encoding and documentation wording. See the changelog below |
 | Created | 11 December 2026 |
 | Last updated | 25 December 2026 |
 | Conceived, designed and owned by | Rudrabha Mukherjee |
@@ -21,6 +21,7 @@
 
 | Version | Date | Summary |
 |---|---|---|
+| 1.3.2 | 25 Dec 2026 | HTML size check (`F166`) marked not verifiable on error start pages; empty sitemaps warn (`F107`); declared encodings keep replacement characters on bad bytes; speed fallback and doc wording aligned |
 | 1.3.1 | 25 Dec 2026 | Hidden (`noindex`) pages ranked first; blocked and error start pages reported as such; several sitemaps and their child files checked; priority pages with a stated outcome; page encoding and address forms read correctly; clearer report wording |
 | 1.3.0 | 24 Dec 2026 | Optional 5-question goal intake and free owner export guide; severity-first priority ranking; stricter owner-data and field-data gating; honest partial coverage wording; bounded child-sitemap reading and priority URLs |
 | 1.2.1 | 18 Dec 2026 | Clearer advice for menus and links; the FAQ says how to report a mistake or suggest an improvement |
@@ -30,6 +31,15 @@
 | 1.0.0 | 11 Dec 2026 | First release: website audit (411 factors, 41 field checks), YouTube owner checklist (66 factors), scripts, source register, notice, privacy and records |
 
 ## Changelog
+
+### 1.3.2 (25 December 2026)
+
+Small corrections to error-page checks, empty sitemaps, page encoding and documentation wording.
+
+- **Error start pages:** when the start page answers 400 or higher, the HTML size check (`F166`) is marked not verifiable instead of judging the error body.
+- **Empty sitemaps:** a valid sitemap with zero addresses now gives a warning (`F107`) saying it has no addresses (0 entries).
+- **Page encoding:** when a page declares a character encoding and contains an invalid byte, the scanner keeps that declared encoding with replacement characters instead of falling back to Latin-1.
+- **Documentation wording:** real-user speed (`F178` to `F182`) fallback guidance matches the owner-data requirement, `known-limitations.md` aligns `--crawl` and `--urls` wording, `SKILL.md` privacy notes reflect up to 5 declared or fallback sitemaps and up to 5 child sitemaps, and `docs/install.md` keeps only current source-install wording.
 
 ### 1.3.1 (25 December 2026)
 
