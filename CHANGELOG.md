@@ -4,6 +4,13 @@
 
 A fuller record (document control and version history) ships inside the skill zips as [records/CHANGELOG.md](shared/records/CHANGELOG.md).
 
+## 1.4.3 (28 December 2026)
+
+Right page numbers in every check book.
+
+- **Page numbers:** the book is printed again until every page number in its lists is right, also when the list of jobs needs a second page.
+- **File names:** a file that the audit saved is named as "the audit file", so that readers know what it is.
+
 ## 1.4.2 (28 December 2026)
 
 A more careful review, and a scan that keeps its results when the browser stops.

@@ -7,8 +7,8 @@
 | Title | Organic Visibility Audit Skill by Rudrabha Mukherjee |
 | Purpose | End-to-end, evidence-based organic visibility audit (SEO, AEO, GEO) of any website from a catalogue of 411 factors and 41 field checks, for AI assistants that read Agent Skills |
 | Document ID | organic-visibility-audit-skill-by-rudrabha-mukherjee |
-| Current version | 1.4.2 |
-| Status | v1.4.2 (28 December 2026): a more careful review, and a scan that keeps its results when the browser stops. See the changelog below |
+| Current version | 1.4.3 |
+| Status | v1.4.3 (28 December 2026): right page numbers in every check book. See the changelog below |
 | Created | 11 December 2026 |
 | Last updated | 28 December 2026 |
 | Conceived, designed and owned by | Rudrabha Mukherjee |
@@ -21,6 +21,7 @@
 
 | Version | Date | Summary |
 |---|---|---|
+| 1.4.3 | 28 Dec 2026 | Right page numbers in every check book, also with a long list of jobs; saved files are named as audit files |
 | 1.4.2 | 28 Dec 2026 | One text can answer at most 3 checks; a clear rule for passed, note and open; the scan is kept when the browser stops; the AI app, model and time at the start of every report; a check for newer versions that asks first; a tidier check book; a shorter description; Antigravity steps and tested apps |
 | 1.4.1 | 28 Dec 2026 | A clearer check book: each job once, notes without proof say so, an exact last page; help when an app cannot reach a website |
 | 1.4.0 | 27 Dec 2026 | The check book, with one page for each answered check and dated screenshots as proof; browser tests for 18 more checks; pictures of official test tools; links to other websites |
@@ -34,6 +35,13 @@
 | 1.0.0 | 11 Dec 2026 | First release: website audit (411 factors, 41 field checks), YouTube owner checklist (66 factors), scripts, source register, notice, privacy and records |
 
 ## Changelog
+
+### 1.4.3 (28 December 2026)
+
+Right page numbers in every check book.
+
+- **Page numbers:** the book is printed again until every page number in its lists is right, also when the list of jobs needs a second page.
+- **File names:** a file that the audit saved is named as "the audit file", so that readers know what it is.
 
 ### 1.4.2 (28 December 2026)
 
