@@ -333,6 +333,43 @@ class CheckBook(unittest.TestCase):
         self.assertIn('class="cut picpicture001png"', page)
         self.assertEqual(text.count("data:image/png;base64,"), 1)
 
+    def test_one_job_stands_once_in_what_to_improve(self):
+        path = os.path.join(self.dir.name, "findings.json")
+        data = json.loads((FIX / "mixed-defect.findings.json").read_text(encoding="utf-8"))
+        fixes = [f for f in data if f["id"] in ("F001", "F061")]
+        for f in fixes:
+            f.update(status="WARN", severity="low", fix="Rewrite it.", job="Update the page")
+        Path(path).write_text(json.dumps(data), encoding="utf-8")
+        files = [path if x.endswith("findings.json") else x for x in self.files()]
+        self.assertEqual(self.run_main(*files, "--out-dir", self.out, "--formats", "book")[0], 0)
+        text = Path(self.out, "book.html").read_text(encoding="utf-8")
+        part = text[text.index('id="improve"'):text.index('id="tools"')]
+        self.assertEqual(part.count("Update the page"), 1)
+        self.assertIn("checks to fix, in", part)
+        for f in fixes:
+            self.assertIn(f'href="#{f["id"]}"', part)       # every check of the job can still be opened
+
+    def test_book_says_only_what_its_pictures_show(self):
+        self.assertEqual(self.add("--checks", "F039")[0], 0)
+        text = self.book("--proof", self.proof)[0]
+        about = text[text.index('id="about"'):]
+        self.assertNotIn("orange", about)
+        self.assertIn("1 picture, shown as saved.", about)
+        self.assertIn("to 11 December 2026, 10:15 (UTC+01:00)", about)      # the last picture is later than the scan
+        path = Path(self.proof, "proof.json")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["pictures"][0]["marked"] = True
+        path.write_text(json.dumps(data), encoding="utf-8")
+        text = self.book("--proof", self.proof, "--overwrite")[0]
+        self.assertIn("The orange boxes were added", text[text.index('id="about"'):])
+
+    def test_a_note_without_proof_says_so(self):
+        text = self.book()[0]
+        self.assertNotIn("Every check, with its proof", text)
+        for page in re.findall(r"<article .*?</article>", text, re.S):
+            shown = "://" in page[:page.index('<div class="two">')] or 'class="kv"' in page or "<figure" in page
+            self.assertEqual("No picture, test result or page address was recorded" in page, not shown, page[:400])
+
     def test_official_tool_result(self):
         self.assertEqual(self.add("--official-tool", "pagespeed", "--picture-from", "PageSpeed Insights by Google")[0], 0)
         text = self.book("--proof", self.proof)[0]

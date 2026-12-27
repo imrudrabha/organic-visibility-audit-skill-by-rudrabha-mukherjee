@@ -1914,6 +1914,7 @@ table{{width:100%;border-collapse:collapse;font-size:10pt;line-height:1.28;margi
 .two{{display:grid;grid-template-columns:1fr 1fr;gap:6mm;border-top:.5mm solid #0a0a0a;padding-top:2.4mm;font-size:11pt;line-height:1.34;break-inside:avoid}}.two p{{margin-bottom:1mm}}.do p:first-of-type{{font-weight:600}}.ba a{{font-weight:700;display:block;margin-bottom:1mm;overflow-wrap:anywhere}}
 .na{{display:flex;gap:4mm;border-bottom:.3mm solid #999;padding:3mm 0;break-inside:avoid}}.na>div{{flex:1;min-width:0}}.na b{{display:block;font-size:12.5pt;line-height:1.2;margin:.6mm 0}}.na p{{font-size:11pt;overflow-wrap:anywhere}}.na small{{font-size:9pt;color:#444}}
 .rows a{{display:flex;align-items:center;gap:4mm;text-decoration:none;border-bottom:.3mm solid #999;padding:2.6mm 0;font-size:13.5pt;line-height:1.2;font-weight:700;break-inside:avoid}}.rows i{{background:{SAFFRON};border-radius:50%;width:9mm;height:9mm;line-height:9mm;text-align:center;font-style:normal;flex:none}}.rows span{{flex:1}}.rows em,.toc em,.ix em{{font-style:normal;font-weight:400;font-size:10.5pt;white-space:nowrap}}
+.job{{border-bottom:.3mm solid #999;padding-bottom:2.6mm;break-inside:avoid}}.job>a{{border:0;padding-bottom:.6mm}}.job p{{padding-left:13mm;font-size:10.5pt}}.rows p a{{display:inline;border:0;padding:0;font-size:inherit;font-weight:400;text-decoration:underline}}
 .toc a{{display:flex;justify-content:space-between;gap:4mm;text-decoration:none;border-bottom:.25mm solid #bbb;padding:1.7mm 0;font-size:12.5pt}}.toc a.b{{font-weight:700;border-bottom:.6mm solid {SAFFRON};padding-top:3mm}}.toc a.i{{padding-left:6mm}}
 .ix a{{display:flex;gap:2.5mm;text-decoration:none;font-size:9.8pt;line-height:1.25;border-bottom:.2mm solid #ccc;padding:1.1mm 0;break-inside:avoid}}.ix svg.st{{width:4.2mm;height:4.2mm}}.ix b{{width:9mm;flex:none}}.ix span{{flex:1}}.ih{{border-bottom:.7mm solid {SAFFRON};padding:3mm 0 1mm;font-size:13pt;margin:0;break-after:avoid}}
 .ky{{list-style:none;padding:0}}.ky li{{display:flex;gap:3.5mm;align-items:center;padding:1.8mm 0;border-bottom:.25mm solid #bbb}}.ky b{{width:38mm;flex:none}}.wd dt{{font-weight:700;margin-top:2.4mm}}.wd dd{{font-size:11.5pt;border-bottom:.25mm solid #bbb;padding-bottom:1.6mm}}.li li{{margin-bottom:1.8mm}}.num td{{text-align:right}}.num td:first-child,.num th:first-child{{text-align:left;font-weight:600}}.num th{{text-align:right}}.num .z{{color:#999}}.num .w{{background:{SAFFRON};font-weight:700}}.nd{{border-bottom:.3mm solid #999;padding:3mm 0;break-inside:avoid}}.nd b{{font-size:14pt}}.end{{display:flex;gap:6mm;align-items:center;margin-top:8mm;break-inside:avoid}}.end svg{{flex:none}}.end p{{overflow-wrap:anywhere;font-size:10.5pt}}
@@ -2167,6 +2168,8 @@ class _Book:
                 words = source.group(0).strip(" :,.-")
             if words and words != lead:
                 proof += f'<table class="kv"><caption>Where we saw it</caption><tr><td colspan="2">{e(_short(words, 700))}</td></tr></table>'
+        if not proof and "://" not in lead:
+            proof = '<p class="small">This is a note. No picture, test result or page address was recorded for it.</p>'
         why = f'<p class="small">Why it matters: {e(plain["why"])}</p>' if plain.get("why") else ""
         if rule:
             why = f'<p class="small">About this test: {e(rule)}</p>' + why
@@ -2261,15 +2264,31 @@ class _Book:
                        + "".join(f"<tr><td>{a}</td><td>{self.e(b)}</td></tr>" for a, b in rows) + "</table></section>")
         return "".join(out)
 
+    def job(self, n, group):
+        """One job in "What to improve": its name with the page of its first check, then the other checks it settles."""
+        f, plain = group[0], _plain_of(group[0], self.cat)
+        row = (f'<a href="#{f["factor_id"]}"><i>{n}</i><span>{self.e(plain.get("job") or plain.get("fix") or f["title"])}</span>'
+               f'{self.page_of(f["factor_id"])}</a>')
+        if len(group) == 1:
+            return row
+        more = ", ".join(f'<a href="#{x}">check {self.numbers[x]}' + (f" (page {self.pages[x]})" if x in self.pages else "") + "</a>"
+                         for x in (g["factor_id"] for g in group[1:]))
+        return f'<div class="job">{row}<p>The same job also settles {more}.</p></div>'
+
+    def tested_until(self):
+        """The end of the scan, or the time of the last picture when that is later."""
+        times = [self.man["finished_at"]] + [p["taken_at"] for p in self.proof["pictures"]]
+        return max((t for t in times if _known_time(t)), key=datetime.datetime.fromisoformat, default=self.man["finished_at"])
+
     def html(self):
         e, R, man = self.e, self.R, self.man
         issues = sorted([f for f in self.found.values() if f["status"] in ("FAIL", "WARN")], key=em.issue_rank)
         total = {s: sum(1 for i in self.numbers if self.state(i) == s) for s in BOOK_LABEL}
         done = len(self.numbers) - total["OPEN"]
         chapters = "".join(self.chapter(n, code) for n, code in self.order)
-        shots = len(self.proof["pictures"])
+        shots, marked = len(self.proof["pictures"]), any(p.get("marked") for p in self.proof["pictures"])
         cover = (f'<section class="dark cover"><p class="top">{REPORT_TITLE}</p><h1{" class=long" if len(self.host) > 18 else ""}>{e(self.host)}</h1>'
-                 '<p class="sub">The check book.<br>Every check, with its proof.</p><dl>'
+                 '<p class="sub">The check book.<br>Every check, one by one.</p><dl>'
                  f"<div><dt>{len(self.numbers)} checks</dt><dd>{done} answered, {total['OPEN']} still open</dd></div>"
                  f"<div><dt>Pictures</dt><dd>{shots or 'none in this audit'}</dd></div><div><dt>Tested</dt><dd>{e(self.time(man['started_at']))}</dd></div>"
                  f"<div><dt>Book made</dt><dd>{e(self.time(man['generated_at']))}</dd></div></dl><p class=\"by\">Organic Visibility Audit Skill<br>by Rudrabha Mukherjee</p></section>")
@@ -2281,7 +2300,7 @@ class _Book:
         toc = '<nav class="pg toc" id="contents"><h2>Contents</h2>' + "".join(
             f'<a class="{c}" href="#{a}"><span>{e(t)}</span>{self.page_of(a)}</a>' for a, t, c in parts) + "</nav>"
         how = ('<section class="pg" id="how"><h2>How to read this book</h2><p class="lead">Each answered check has its own page, and all pages look the same.</p><ol class="li">'
-               "<li><b>The question</b> we asked.</li><li><b>What we found.</b></li><li><b>The proof:</b> a dated picture, a test result, or the page where we saw it.</li>"
+               "<li><b>The question</b> we asked.</li><li><b>What we found.</b></li><li><b>The proof:</b> a dated picture, a test result, or the page where we saw it. A note without proof says so.</li>"
                "<li><b>What to do,</b> and who does it.</li><li><b>Based on:</b> the official page behind the check.</li></ol><h4 class=\"mt\">The answers</h4><ul class=\"ky\">"
                + "".join(f"<li>{self.icon(s)}<b>{BOOK_LABEL[s]}</b><span>{BOOK_MEANS[s]}</span></li>" for s in BOOK_LABEL) + "</ul></section>")
         head = "".join(f"<th>{BOOK_LABEL[s]}</th>" for s in BOOK_LABEL)
@@ -2294,9 +2313,14 @@ class _Book:
         body += "<tr><td>All chapters</td>" + "".join(f"<td><b>{total[s]}</b></td>" for s in BOOK_LABEL) + "</tr>"
         glance = (f'<section class="pg" id="glance"><h2>The result</h2><p class="lead">{e(R["hero"]["headline"])}</p><table class="num"><tr><th>Chapter</th>{head}</tr>{body}</table>'
                   f'<p class="small">{e(NO_SCORE)} {e(R["hero"]["sub"])}</p></section>')
-        rows = "".join(f'<a href="#{f["factor_id"]}"><i>{n}</i><span>{e(_plain_of(f, self.cat).get("job") or _plain_of(f, self.cat).get("fix") or f["title"])}</span>{self.page_of(f["factor_id"])}</a>'
-                       for n, f in enumerate(issues, 1))
-        improve = (f'<section class="pg rows" id="improve"><h2>What to improve</h2><p class="lead">{"The most important point comes first." if issues else e(BLOCKED_NONE if R["blocked"] else "Nothing to fix from the checks that ran.")}</p>{rows}</section>')
+        jobs = {}       # findings with the same job stand together, as in the short report
+        for f in issues:
+            jobs.setdefault(_plain_of(f, self.cat).get("job") or f["factor_id"], []).append(f)
+        rows = "".join(self.job(n, group) for n, group in enumerate(jobs.values(), 1))
+        first = "The most important point comes first."
+        if len(jobs) < len(issues):
+            first = f"{len(issues)} checks to fix, in {_n(len(jobs), 'job', 'jobs')}." + (" The most important job comes first." if len(jobs) > 1 else "")
+        improve = (f'<section class="pg rows" id="improve"><h2>What to improve</h2><p class="lead">{first if issues else e(BLOCKED_NONE if R["blocked"] else "Nothing to fix from the checks that ran.")}</p>{rows}</section>')
         need = ('<section class="pg" id="need"><h2>What is still needed</h2><p class="lead">'
                 + ("Some answers are only in your hands, and others need one more test. Each one is your choice. Never send a password.</p>" if R["open_groups"] else "Nothing. Every check has an answer.</p>")
                 + "".join(f'<div class="nd"><b>{e(how_)}</b><p>{_n(count, "check is", "checks are")} open. {"It needs" if count == 1 else "They need"} {e(why)}.</p></div>' for count, why, how_ in R["open_groups"])
@@ -2314,9 +2338,9 @@ class _Book:
         limits = [g["text"] for g in self.m["gaps"] if g["kind"] not in ("not-verifiable", "unassessed")]
         used = _methods_used(self.m)
         about = (f'<section class="pg" id="about"><h2>How this was done</h2><ul class="li"><li>Website: {e(self.target or "not recorded")}</li>'
-                 f"<li>Tested: {e(self.time(man['started_at']))} to {e(self.time(man['finished_at']) if man['finished_at'] else 'not recorded')}</li>"
+                 f"<li>Tested: {e(self.time(man['started_at']))} to {e(self.time(self.tested_until()) if man['finished_at'] else 'not recorded')}</li>"
                  f"<li>Methods that gave a result: {e(', '.join(used) or 'none')}</li><li>{e(R['hero']['cited'])}</li>"
-                 + (f"<li>{shots} pictures. The orange boxes were added to show the place. Nothing else was changed.</li>" if shots else "<li>No picture was taken in this audit. The proof is what the scan measured and the pages that were read.</li>")
+                 + (f"<li>{_n(shots, 'picture', 'pictures')}" + (". The orange boxes were added to show the place. Nothing else was changed.</li>" if marked else ", shown as saved.</li>") if shots else "<li>No picture was taken in this audit. The proof is what the scan measured and the pages that were read.</li>")
                  + "".join(f"<li>{e(_short(_plain_text(x), 300))}</li>" for x in limits[:12]) + "</ul>"
                  f'<p class="small">{e(SCOPE_NOTE)}</p><p class="small">{e(self.m["summary"]["no_ranking_promise"])}</p>'
                  f'<div class="end">{qr_svg(2)}<p>{e(brand_line(self.m))}<br><a href="{BRAND_URL}" rel="noopener noreferrer">{BRAND_URL}</a><br><a href="{REPO_URL}" rel="noopener noreferrer">{REPO_URL}</a></p></div></section>')

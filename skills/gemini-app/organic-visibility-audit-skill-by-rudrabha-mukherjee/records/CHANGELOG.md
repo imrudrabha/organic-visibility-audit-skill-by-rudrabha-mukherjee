@@ -7,10 +7,10 @@
 | Title | Organic Visibility Audit Skill by Rudrabha Mukherjee |
 | Purpose | End-to-end, evidence-based organic visibility audit (SEO, AEO, GEO) of any website from a catalogue of 411 factors and 41 field checks, for AI assistants that read Agent Skills |
 | Document ID | organic-visibility-audit-skill-by-rudrabha-mukherjee |
-| Current version | 1.4.0 |
-| Status | v1.4.0 (27 December 2026): the check book, browser tests and dated screenshots. See the changelog below |
+| Current version | 1.4.1 |
+| Status | v1.4.1 (28 December 2026): a clearer check book and help when an app cannot reach a website. See the changelog below |
 | Created | 11 December 2026 |
-| Last updated | 27 December 2026 |
+| Last updated | 28 December 2026 |
 | Conceived, designed and owned by | Rudrabha Mukherjee |
 | Copyright | Copyright 2026 Rudrabha Mukherjee. Code Apache-2.0; documents and catalogues CC BY 4.0. See policies/NOTICE.md |
 | Source catalogue | RM-SEO-001 v1.0.0, 11 December 2026 |
@@ -21,6 +21,7 @@
 
 | Version | Date | Summary |
 |---|---|---|
+| 1.4.1 | 28 Dec 2026 | A clearer check book: each job once, notes without proof say so, an exact last page; help when an app cannot reach a website |
 | 1.4.0 | 27 Dec 2026 | The check book, with one page for each answered check and dated screenshots as proof; browser tests for 18 more checks; pictures of official test tools; links to other websites |
 | 1.3.2 | 25 Dec 2026 | HTML size check (`F166`) marked not verifiable on error start pages; empty sitemaps warn (`F107`); declared encodings keep replacement characters on bad bytes; speed fallback and doc wording aligned |
 | 1.3.1 | 25 Dec 2026 | Hidden (`noindex`) pages ranked first; blocked and error start pages reported as such; several sitemaps and their child files checked; priority pages with a stated outcome; page encoding and address forms read correctly; clearer report wording |
@@ -32,6 +33,16 @@
 | 1.0.0 | 11 Dec 2026 | First release: website audit (411 factors, 41 field checks), YouTube owner checklist (66 factors), scripts, source register, notice, privacy and records |
 
 ## Changelog
+
+### 1.4.1 (28 December 2026)
+
+A clearer check book, and help when an app cannot reach a website.
+
+- **What to improve:** the book lists each job once, with links to every check that the job settles.
+- **Proof:** the cover says "Every check, one by one", and a note without a picture, a test result or a page address says so on its page.
+- **How this was done:** the last page names orange boxes only when a picture has one, gives the time of the last picture, and says which checks the scanner did not do itself when it read a saved page.
+- **Pictures:** the instructions say to wait until a page has stopped moving before taking a picture.
+- **Install guide:** what to do when the Claude app cannot reach your website.
 
 ### 1.4.0 (27 December 2026)
 
