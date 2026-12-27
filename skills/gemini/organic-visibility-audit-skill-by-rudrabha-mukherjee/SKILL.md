@@ -3,19 +3,19 @@ name: organic-visibility-audit-skill-by-rudrabha-mukherjee
 description: Organic Visibility Audit Skill by Rudrabha Mukherjee. Audits how well web search and AI answer engines can find, read and cite a website (SEO, AEO, GEO) with 411 checks, and has a YouTube owner checklist. Uses scripts first, with privacy masking and safe fetching. Use it only when someone explicitly asks for an SEO, AEO, GEO or YouTube audit, a search visibility review, a technical SEO check or help with a crawl or indexing problem, or asks why a page or video is not ranking, indexed or cited in AI answers. A link shared without such a request is not a reason to start. Never promises rankings.
 license: Code Apache-2.0; documents and catalogues CC-BY-4.0. See policies/NOTICE.md
 metadata:
-  version: "1.4.2"
+  version: "1.4.3"
   id: "organic-visibility-audit-skill-by-rudrabha-mukherjee"
   author: "Rudrabha Mukherjee"
   catalogue: "RM-SEO-001 v1.0.0 (11 December 2026)"
   released: "2026-12-28"
 ---
 
-# Organic Visibility Audit Skill by Rudrabha Mukherjee v1.4.2
+# Organic Visibility Audit Skill by Rudrabha Mukherjee v1.4.3
 
 Conceived, designed and owned by Rudrabha Mukherjee. Code: Apache-2.0. Documents and catalogues: CC BY 4.0. Keep `policies/NOTICE.md` with every copy.
 
 ## Scope of this version
-Version 1.4.2 audits (1) **websites** for organic visibility in **web search engines** (Google, Bing, Yahoo, DuckDuckGo, Brave, Yandex) and **AI answer engines** (SEO, AEO and GEO), and (2) **YouTube channels and videos** (search, recommendations, Shorts, channel pages, Google Search, Ask YouTube) through the **YouTube owner checklist**: 66 factors that the channel owner checks in YouTube Studio and on YouTube, with official links. Other social platforms and app stores are **not yet covered**: report them as out of scope, never guess.
+Version 1.4.3 audits (1) **websites** for organic visibility in **web search engines** (Google, Bing, Yahoo, DuckDuckGo, Brave, Yandex) and **AI answer engines** (SEO, AEO and GEO), and (2) **YouTube channels and videos** (search, recommendations, Shorts, channel pages, Google Search, Ask YouTube) through the **YouTube owner checklist**: 66 factors that the channel owner checks in YouTube Studio and on YouTube, with official links. Other social platforms and app stores are **not yet covered**: report them as out of scope, never guess.
 
 ## Non-negotiable rules
 1. Evidence first. Never invent findings, numbers, sources or test results.
