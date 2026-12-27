@@ -204,6 +204,7 @@ _ID_BARE = re.compile(r"\bF\d{3}(?:\.\d{2})?\b")
 # codes and file names of this tool: a blind-spot code in brackets, scan.json, proof/picture-002.jpg
 _BLIND_SPOT = re.compile(r"\s*\((?:see )?(?:blind[- ]spots? )?B[0-9]{2}(?:\s*(?:[/,]|and)\s*B[0-9]{2})*\)")
 _FILE_NAME = re.compile(r"\b(?:file:)?(?:\S*/)?(?:picture-[0-9]{3}\.(?:jpe?g|png)|scan\.json)\b")
+_AUDIT_FILE = re.compile(r"\bfile:(?:[^\s/]*/)*([^\s/]*[^\s/.,;:)])")
 _STATUS_WORD = re.compile(r"\b(NOT-VERIFIABLE|NOT-APPLICABLE|PASS|WARN|FAIL)\b")
 _STATUS_PLAIN_WORD = {"NOT-VERIFIABLE": "not checkable", "NOT-APPLICABLE": "does not apply", "PASS": "passed",
                       "WARN": "needs work", "FAIL": "problem"}
@@ -216,6 +217,7 @@ def _plain_text(text):
     s = _ID_BARE.sub("", s)
     s = _BLIND_SPOT.sub("", s)
     s = _FILE_NAME.sub(lambda m: "the pictures" if "picture" in m.group(0) else "the scan results", s)
+    s = _AUDIT_FILE.sub(r"the audit file \1", s)
     s = _STATUS_WORD.sub(lambda m: _STATUS_PLAIN_WORD[m.group(1)], s)
     return re.sub(r"\s+([,.;:])", r"\1", " ".join(s.split()))
 
@@ -2410,6 +2412,9 @@ class _Book:
 _PAGE_OBJ = re.compile(rb"(?m)^([0-9]+) 0 obj\s*<<[^>]*?/Type\s*/Page\b", re.S)
 
 
+MAX_PRINTS = 5
+
+
 def _page_numbers(pdf):
     """{anchor: page number} from the named places in a PDF that the browser wrote; {} when they cannot be read."""
     objects = {int(m.group(1)): m.end() for m in re.finditer(rb"(?m)^([0-9]+) 0 obj\b", pdf)}
@@ -2437,8 +2442,9 @@ def _page_numbers(pdf):
 
 
 def book_pdf(render, browser_path=None):
-    """The book as a PDF, printed by the installed browser with the network switched off. It is printed twice: the
-    first print shows on which page each check stands, the second carries these numbers in the lists."""
+    """The book as a PDF, printed by the installed browser with the network switched off. The first print shows on
+    which page each check stands, the next one carries these numbers in the lists. The numbers can make a list longer
+    and move the pages after it, so the book is printed again until every number is right."""
     import seo_http
     with seo_http.Browser(browser_path, offline=True) as b:
         def show(pages):
@@ -2446,9 +2452,16 @@ def book_pdf(render, browser_path=None):
             with open(path, "w", encoding="utf-8") as f:
                 f.write(render(pages))
             return b.print_file(path)
-        first = show(None)
-        pages = _page_numbers(first)
-        return show(pages) if pages else first
+        pdf = show(None)
+        pages = _page_numbers(pdf)
+        for _ in range(MAX_PRINTS - 1):
+            if not pages:
+                break
+            pdf, used = show(pages), pages
+            pages = _page_numbers(pdf)
+            if pages == used:
+                break
+        return pdf
 
 
 def render_book(model, out_dir, proof=None, utc_offset=None, browser_path=None, overwrite=True):

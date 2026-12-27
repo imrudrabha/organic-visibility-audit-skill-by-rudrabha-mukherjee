@@ -475,6 +475,8 @@ class CheckBook(unittest.TestCase):
 
     def test_text_for_the_reader_has_no_codes_or_file_names(self):
         self.assertEqual(rr._plain_text("Seen in file:scan.json and proof/picture-002.jpg (B11/B20)."), "Seen in the scan results and the pictures.")
+        self.assertEqual(rr._plain_text("See file:render-test.txt 2026-12-28, and (file:notes/a-b.txt). The robots.txt file: open."),
+                         "See the audit file render-test.txt 2026-12-28, and (the audit file a-b.txt). The robots.txt file: open.")
         self.assertEqual(rr._plain_text("A B2B shop (since 2001) sells vitamin B12."), "A B2B shop (since 2001) sells vitamin B12.")
         self.assertEqual(rr._SOURCE_FIRST.sub("", "file:scan.json 2026-12-28: robots.txt answers."), "robots.txt answers.")
         self.assertEqual([rr._capital(x) for x in ("the page", "robots.txt answers", "iPhone users", "https://a.test/ is")],
@@ -518,6 +520,41 @@ class CheckBook(unittest.TestCase):
                b"3 0 obj\n<</Type /Page>>\nendobj\n4 0 obj\n<</Type /Page>>\nendobj\n5 0 obj\n<</index [4 0 R /XYZ 0 700 0] /F039 [3 0 R /XYZ 0 9 0]>>\nendobj\n")
         self.assertEqual(rr._page_numbers(pdf), {"index": 2, "F039": 1})
         self.assertEqual(rr._page_numbers(b"nothing"), {})
+
+    def test_book_is_printed_until_every_page_number_is_right(self):
+        import seo_http
+        asked = []
+
+        class Printer:
+            profile = self.out
+
+            def __init__(self, *a, **k):
+                os.makedirs(self.profile, exist_ok=True)
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def print_file(self, path):
+                return Path(path).read_bytes()
+
+        def run(moves):
+            """moves: the page of F039 in each print, one after the other."""
+            asked.clear()
+
+            def render(pages):
+                asked.append(pages)
+                return str(moves[min(len(asked), len(moves)) - 1])
+            with mock.patch.object(seo_http, "Browser", Printer), \
+                    mock.patch.object(rr, "_page_numbers", lambda pdf: {"F039": int(pdf)} if int(pdf) else {}):
+                return int(rr.book_pdf(render))
+        self.assertEqual((run([7]), asked), (7, [None, {"F039": 7}]))                               # right at once
+        self.assertEqual((run([7, 8]), asked), (8, [None, {"F039": 7}, {"F039": 8}]))               # the numbers made a list longer
+        self.assertEqual((run([0]), asked), (0, [None]))                                            # no numbers to read
+        run([1, 2, 3, 4, 5, 6, 7, 8])
+        self.assertEqual(len(asked), rr.MAX_PRINTS)
 
     def test_pdf_with_an_installed_browser(self):
         import seo_http
