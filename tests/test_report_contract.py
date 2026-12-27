@@ -7,6 +7,7 @@ the credit line comments. Synthetic data only (example.test hosts), no network."
 import contextlib
 import copy
 import csv
+import html
 import io
 import json
 import os
@@ -16,6 +17,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO = Path(__file__).resolve().parent.parent
 SCRIPTS = REPO / "shared" / "scripts"
@@ -260,6 +262,120 @@ class WrongTypesAreRejected(unittest.TestCase):
         code, err = self.run_model(lambda m: m["actions"][0].__setitem__("finding_ids", 5))
         self.assertEqual(code, 2)
         self.assertIn("Stopped: input rejected", err)
+
+
+PIXEL = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010802000000907753de0000000c49444154789c63f8cfc0000003010100"
+                      "c9fe92ef0000000049454e44ae426082")
+
+
+class CheckBook(unittest.TestCase):
+    """The check book: one page for each answered check, with the dated pictures of the proof folder."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        self.proof, self.out = os.path.join(self.dir.name, "proof"), os.path.join(self.dir.name, "out")
+
+    def files(self):
+        return ["--input", str(FIX / "mixed-defect.scan.json"), "--coverage", str(FIX / "mixed-defect.coverage.json"),
+                "--findings", str(FIX / "mixed-defect.findings.json")]
+
+    def run_main(self, *args, browser=None):
+        import seo_http
+        err, out = io.StringIO(), io.StringIO()
+        with mock.patch.object(seo_http, "find_browser", lambda path=None: browser), \
+                contextlib.redirect_stderr(err), contextlib.redirect_stdout(out):
+            code = rr.main(list(args))
+        return code, out.getvalue(), err.getvalue()
+
+    def add(self, *more, data=PIXEL, taken="2026-12-11T10:15:00+01:00"):
+        path = os.path.join(self.dir.name, "shot.png")
+        Path(path).write_bytes(data)
+        return self.run_main("--add-picture", path, "--proof", self.proof, "--page", "https://shop.example.test/",
+                             "--taken-at", taken, *more)
+
+    def book(self, *more):
+        code, out, err = self.run_main(*self.files(), "--out-dir", self.out, "--formats", "book", *more)
+        self.assertEqual(code, 0, err)
+        return Path(self.out, "book.html").read_text(encoding="utf-8"), out, err
+
+    def test_every_check_stands_in_the_book_once(self):
+        text, out, err = self.book()
+        cat = em.load_catalogue()["website"]
+        for fid in cat:
+            self.assertEqual(text.count(f'id="{fid}"'), 1, fid)
+        model = em.model_from_files(str(FIX / "mixed-defect.scan.json"), coverage=str(FIX / "mixed-defect.coverage.json"),
+                                    findings=str(FIX / "mixed-defect.findings.json"))
+        counts = website_counts(model)
+        answered = sum(n for st, n in counts.items() if st in ("PASS", "WARN", "FAIL", "INFO"))
+        self.assertEqual(text.count("<article "), answered)
+        self.assertIn(html.escape(rr.brand_line(model), quote=True), text)
+        self.assertIn(rr.BRAND_URL, text)
+        self.assertNotIn("<script", text.lower())
+        self.assertIn("default-src 'none'", text[:600])
+        self.assertEqual(re.findall(r"(?:src=\"|url\()(?!data:)[^)\"]+", text), [])     # it loads nothing
+        # no browser: the web page is written, and the reader is told how to get the PDF
+        self.assertEqual(json.loads(out)["written"], ["book.html"])
+        self.assertIn("Save as PDF", err)
+
+    def test_book_is_made_only_on_request(self):
+        self.assertNotIn("book", rr.FORMATS)
+        self.assertEqual(rr.parse_formats("pdf,book"), ["pdf", "book"])
+
+    def test_picture_with_date_stands_beside_its_check(self):
+        code, out, err = self.add("--checks", "F039", "--caption", "The <b>heading</b>")
+        self.assertEqual((code, out.strip()), (0, "Added picture-001.png"), err)
+        text = self.book("--proof", self.proof, "--utc-offset", "+05:30")[0]
+        page = text[text.index('id="F039"'):]
+        page = page[:page.index("</article>")]
+        self.assertIn("The &lt;b&gt;heading&lt;/b&gt;", page)
+        self.assertIn("Taken 11 December 2026, 14:45 (UTC+05:30)", page)
+        self.assertIn('class="cut picpicture001png"', page)
+        self.assertEqual(text.count("data:image/png;base64,"), 1)
+
+    def test_official_tool_result(self):
+        self.assertEqual(self.add("--official-tool", "pagespeed", "--picture-from", "PageSpeed Insights by Google")[0], 0)
+        text = self.book("--proof", self.proof)[0]
+        tools = text[text.index('id="tools"'):text.index('id="need"')]
+        self.assertIn("Source: PageSpeed Insights by Google.", tools)
+        self.assertEqual(tools.count("Not opened in this audit."), 2)     # the two other tools are named as not opened
+
+    def test_long_picture_runs_over_pages(self):
+        long = PIXEL[:16] + (100).to_bytes(4, "big") + (300).to_bytes(4, "big") + PIXEL[24:]
+        self.assertEqual(self.add("--official-tool", "pagespeed", data=long)[0], 0)
+        self.assertIn("part 3 of 3", self.book("--proof", self.proof)[0])
+
+    def test_bad_pictures_and_lists_are_refused(self):
+        self.assertEqual(self.add(data=b"<svg onload=alert(1)>")[0], 2)
+        self.assertEqual(self.add(taken="yesterday")[0], 2)
+        self.assertEqual(self.add(taken="2026-12-11T10:15:00")[0], 2)          # no time zone
+        self.assertEqual(self.add("--checks", "F999")[0], 2)
+        self.assertEqual(self.add()[0], 0)
+        path = Path(self.proof, "proof.json")
+        good = json.loads(path.read_text(encoding="utf-8"))
+        for change in ({"file": "../shot.png"}, {"file": "none.png"}, {"taken_at": None}, {"checks": "F039"}):
+            bad = copy.deepcopy(good)
+            bad["pictures"][0].update(change)
+            path.write_text(json.dumps(bad), encoding="utf-8")
+            self.assertEqual(self.run_main(*self.files(), "--out-dir", self.out, "--formats", "book", "--proof", self.proof,
+                                           "--overwrite")[0], 2, change)
+
+    def test_page_numbers_are_read_from_the_print(self):
+        pdf = (b"1 0 obj\n<</Type /Catalog /Pages 2 0 R /Dests 5 0 R>>\nendobj\n2 0 obj\n<</Type /Pages /Kids [3 0 R 4 0 R]>>\nendobj\n"
+               b"3 0 obj\n<</Type /Page>>\nendobj\n4 0 obj\n<</Type /Page>>\nendobj\n5 0 obj\n<</index [4 0 R /XYZ 0 700 0] /F039 [3 0 R /XYZ 0 9 0]>>\nendobj\n")
+        self.assertEqual(rr._page_numbers(pdf), {"index": 2, "F039": 1})
+        self.assertEqual(rr._page_numbers(b"nothing"), {})
+
+    def test_pdf_with_an_installed_browser(self):
+        import seo_http
+        path = seo_http.find_browser()
+        if not path:
+            self.skipTest("no browser on this computer")
+        code, out, err = self.run_main(*self.files(), "--out-dir", self.out, "--formats", "book", browser=path)
+        self.assertEqual(code, 0)
+        if "book.pdf" not in json.loads(out)["written"]:
+            self.skipTest("the browser does not start here: " + err[:200])
+        self.assertTrue(Path(self.out, "book.pdf").read_bytes().startswith(b"%PDF"))
 
 
 if __name__ == "__main__":

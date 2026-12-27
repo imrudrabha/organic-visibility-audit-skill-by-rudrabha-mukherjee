@@ -4,6 +4,18 @@
 
 A fuller record (document control and version history) ships inside the skill zips as [records/CHANGELOG.md](shared/records/CHANGELOG.md).
 
+## 1.4.0 (27 December 2026)
+
+The check book: one page for each answered check, with dated screenshots as proof.
+
+- **Check book:** `--formats book` writes the whole audit as a book: contents, the result by chapter, what to improve, your pages on a phone and on a computer screen, then one page for each answered check with the question, what was found, the proof, what to do and the official page behind it. It is one web page file (`book.html`) and, with a browser on the computer, a PDF with page numbers.
+- **Browser tests:** `--browser` opens pages in the Chrome, Chromium or Edge on your computer, as a phone, as a computer and with scripts switched off. It labels 18 more checks (147 of the 411 in all), such as text contrast, page width on a phone, failed files and content that needs scripts.
+- **Dated screenshots:** `--proof` keeps the pictures with their page, date and time. `--pictures` photographs the places that the findings name and puts an orange box around them.
+- **Your own pictures:** `--add-picture` adds a screenshot of an official test tool, such as PageSpeed Insights, or one that you took yourself. The book has a ready link to each tool.
+- **Links to other websites:** `--outside-links` finds links that are gone (`F075`).
+- **Privacy:** the privacy note says what a browser test loads and that pictures are not masked. The book is made with the network switched off.
+- **Help pages:** the README names the ChatGPT plans that can upload a skill, and links to the contact page.
+
 ## 1.3.2 (25 December 2026)
 
 Small corrections to error-page checks, empty sitemaps, page encoding and documentation wording.

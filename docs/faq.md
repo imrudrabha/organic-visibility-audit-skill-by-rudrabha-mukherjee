@@ -17,6 +17,12 @@ No search engine publishes weights, so a percentage would be false precision.
 
 These are industry terms, not official search-engine terms.
 
+**Can I get a report with proof and screenshots?**
+Yes. Ask for the check book. It has one page for each answered check: the question, what was found, the proof, what to do and the official page behind it. Pictures of your pages carry the date and time and need Chrome, Chromium or Edge on the computer that runs the scripts. Without a browser, the book shows page code and test results as proof.
+
+**Does it show PageSpeed Insights or Rich Results Test results?**
+The book gives a ready link to each of these official tools. Open it, take a picture of the result, and the assistant adds it to the book with its date. The skill gives no score of its own.
+
 **Does it cover other social platforms?**
 Not yet. This version covers websites, plus a YouTube owner checklist. Other platforms and app stores are reported as out of scope.
 

@@ -21,7 +21,7 @@ Contents: 1 Principles. 2 Evidence classes, confidence and severity. 3 Pipeline.
 | Evidence class | Meaning |
 |---|---|
 | Verified | Confirmed by a live official source that the auditor read, dated. Name the exact page and what it says. This is the auditor's own evidence class; it counts as *cited* only when its evidence names a dated source in the required form (an https address plus the read date, or a named file plus the date). Cited means the source is named, not that it was checked against the finding. |
-| Observed | Seen directly in fetched HTML, headers or a screenshot. |
+| Observed | Seen directly in fetched HTML, headers, a browser test or a dated screenshot. |
 | Derived | Calculated from observed data (for example counts, ratios). |
 | Estimated | A lab sample or third-party estimate (label the tool). |
 | Inferred | Reasoned from indirect evidence. State the reasoning. |
@@ -102,5 +102,6 @@ Resolution: for each blind spot, give (a) why it matters, (b) the exact data nee
 - [ ] Page-level and site-level findings are kept apart.
 - [ ] Myth-guard factors (`myth_guard = yes`) are not used as reasons to change a site.
 - [ ] No personal data in the report (names of private people, e-mail addresses, phone numbers, ID numbers). This edition has no scanner to mask them: check every extract and the report yourself.
+- [ ] Every picture is real, shows its page, date and time, and was looked at before sharing.
 - [ ] Limitations section lists every Not verifiable item with its resolver.
 - [ ] Credit line (`report-template.md`, section 10) added unless the operator removed it.

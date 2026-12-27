@@ -49,7 +49,8 @@ class Catalogue(unittest.TestCase):
             self.assertTrue(refs, fid)
             self.assertTrue(any(src[x]["authority"] in ("official", "standard") for x in refs), fid)
 
-    def test_scanner_emits_129_ids_and_120_of_120_script_factors(self):
+    def test_scanner_emits_147_ids_and_120_of_120_script_factors(self):
+        # 129 from the scan alone and 18 more from the browser tests
         # includes the SCRIPT-* factors of tests/test_native_checks.py and test_native_checks_more.py
         import re
         text = "\n".join(f.read_text(encoding="utf-8") for f in (REPO / "shared" / "scripts").glob("seo_*.py"))
@@ -57,7 +58,7 @@ class Catalogue(unittest.TestCase):
         rows = rows_of("parameters.csv")
         script = {r["id"] for r in rows if r["check_method"].startswith("SCRIPT")}
         script_factors = {r["id"] for r in rows if r["check_method"].startswith("SCRIPT") and r["level"] == "factor"}
-        self.assertEqual(len(ids), 129)
+        self.assertEqual(len(ids), 147)
         self.assertEqual(len(script), 152)          # 120 factors and 32 field checks
         self.assertEqual(len(script_factors), 120)
         self.assertEqual(len(ids & script_factors), 120)

@@ -14,7 +14,7 @@ if os.name == "nt" and not str(ROOT).startswith("\\\\?\\"):
     ROOT = Path("\\\\?\\" + str(ROOT))  # allow long paths where the system limits them to 260 characters
 SHARED, OUT, ZIPS = ROOT / "shared", ROOT / "skills", ROOT / "dist"  # unpacked skills / release zips
 NAME = "organic-visibility-audit-skill-by-rudrabha-mukherjee"
-VERSION = "1.3.2"
+VERSION = "1.4.0"
 REPO_BASE = "https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee"
 POLICY_URL = f"{REPO_BASE}/blob/v{VERSION}/shared/policies/"
 CHANGELOG_URL = f"{REPO_BASE}/blob/v{VERSION}/shared/records/CHANGELOG.md"
@@ -136,6 +136,9 @@ SCRIPT_FREE_SKILL_LINES = (
      "(`references/blind-spots.md`). Check the SCRIPT factors by reading these yourself, and report each one "
      "as labelled, never as auto-checked. HTTP status codes, redirects, host variants and the crawl need a full package: "
      "mark them NOT-VERIFIABLE unless the user provides that evidence. Never ask for passwords or API keys."),
+    ("   - **With a browser:**", None),
+    ("   - **Links to other websites:**", None),
+    ("   - The pictures show the page as visitors see it.", None),
     ("4. **Check currency.**",
      "4. **Check currency.** Open the official pages for the categories in which you give a verdict, once per category, with the "
      "app's search or browser, and note dates. This edition cannot check whether its listed sources changed; if you "
@@ -166,6 +169,15 @@ SCRIPT_FREE_SKILL_LINES = (
      "file yourself in the template's full order, plain words first and expert detail last, ending with the full credit "
      "line, and say that PDF and Word files need an AI app that can run scripts. If the user asks for the technical "
      "detail in the chat, give it."),
+    ("**The check book (steps for step 7).**",
+     "**The check book.** When the user asks for a thorough report, proof, screenshots or a book, write the check book as "
+     "Markdown in the order of `references/report-template.md`, section 11. The proof is page code, dated test results and "
+     "screenshots that the user sends. Say that the finished book with its own dated screenshots needs an AI app that can "
+     "run scripts and a browser. Never add a made-up or redrawn picture as proof."),
+    ("1. Answer every check you can first", None),
+    ("2. Photograph the places", None),
+    ("3. Add pictures from elsewhere", None),
+    ("4. Make the book:", None),
 )
 SCRIPT_FREE_REFERENCE_LINES = {
     "references/methodology.md": (

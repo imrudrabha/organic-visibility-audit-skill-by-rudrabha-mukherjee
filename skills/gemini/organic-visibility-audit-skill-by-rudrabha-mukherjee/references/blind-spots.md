@@ -8,8 +8,8 @@ Check every row at every audit. Write down only the rows that apply: put the row
 |---|---|---|---|
 | B01 | Undisclosed ranking weights | The official sources give no complete set of weights, so "how much" a factor matters is unknown. | Never estimate weights. Report impact as severity with reasoning. |
 | B02 | Auditor's view differs from the crawler's view | Location, IP reputation, bot protection, A/B tests and personalisation change what is served. | Compare with the engine's own inspection tool (owner data). Label scanner results as one sample. |
-| B03 | JavaScript-only content | Raw HTML may lack the main content, links or canonical. | RENDER check; compare raw and rendered (F167 to F169, F123). |
-| B04 | Mobile vs desktop differences | Mobile-first indexing uses the mobile version. | Fetch with a mobile viewport in a browser tool; compare content and metadata (F170, F171). |
+| B03 | JavaScript-only content | Raw HTML may lack the main content, links or canonical. | RENDER check (`--browser`, or a browser tool); compare raw and rendered (F167 to F169, F123). |
+| B04 | Mobile vs desktop differences | Mobile-first indexing uses the mobile version. | Open the page at phone size (`--browser`, or a browser tool); compare content and metadata (F170, F171). |
 | B05 | Logged-in, consent or paywall gates | Content behind gates may be invisible to crawlers. | Check F174, F220, F344. Never log in or bypass a paywall. Ask the owner what crawlers should see. |
 | B06 | Sample size | A 10-page sample cannot prove site-wide health. | Say "in the sample". Ask the owner for a full crawl export or sitemap counts. |
 | B07 | Index state vs live state | A page can be live but not indexed, or indexed in an older form. | Owner data: URL Inspection (Google), URL Inspection (Bing). |

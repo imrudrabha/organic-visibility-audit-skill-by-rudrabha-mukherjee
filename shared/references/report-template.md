@@ -8,6 +8,7 @@ Two forms, to save the user's tokens:
 - **The chat reply** (always): sections 1 and 2, then the short credit line (section 10), then one question: would the user like the report as a file (PDF, Word, Markdown or web page) to share? Nothing else. No factor IDs in the chat. Give the other sections in the chat only if the user asks for them. Give the credit line once per audit, not in every later reply.
 - **The short report file** (when the user asks for a file): sections 1 and 2, then for the web developer the numbers, the things to fix with their evidence, the limits of the run and the audit record (sections 3, 6 and 8 in short), and the credit line. This is the file to share.
 - **The full report file** (a separate file, for the person who does the work): every finding, observation, coverage number and gap, and the pages read as evidence (sections 1, 2, 3, 6, 8 and 9), with the credit line. The script does not write sections 4, 5 and 7, or the market and language: give them in the chat when they matter or the user asks.
+- **The check book** (when the user asks for a thorough report, proof or screenshots): one page for each answered check, with dated pictures (section 11).
 
 Use one set of totals everywhere: the 411 website factors. Count the 41 field checks apart, and say so.
 
@@ -64,7 +65,7 @@ A separate section, apart from the website audit, following `platforms/youtube.m
 | Market and language tested | e.g. United Kingdom, English |
 | Owner goals and context | Site type, main goal, priority pages (or "not provided: public-surface audit") |
 | Tools used | scanner version, browser, web search, owner data (list) |
-| Method | Organic Visibility Audit Skill by Rudrabha Mukherjee v1.3.2, catalogue RM-SEO-001 v1.0.0 |
+| Method | Organic Visibility Audit Skill by Rudrabha Mukherjee v1.4.0, catalogue RM-SEO-001 v1.0.0 |
 | Coverage | C of 411 factors cited with dated evidence (O citing an official host, S observed on the site or elsewhere; the form of the citation is checked, not whether the source supports the finding); A auto-checked by the scanner; L labelled in total; Y not verifiable; 0 unassessed |
 
 ## 9. Sources
@@ -76,6 +77,20 @@ End the chat reply with the short credit line and every report file with the ful
 - Short form (chat reply, once per audit):
   > Made with Organic Visibility Audit Skill by Rudrabha Mukherjee (https://rudrabha.com). Free and open source: https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee.
 - Full form (end of every report file):
-  > Made with Organic Visibility Audit Skill by Rudrabha Mukherjee v1.3.2 (https://rudrabha.com). Free and open source: https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee. Parameter catalogue: RM-SEO-001 v1.0.0.
+  > Made with Organic Visibility Audit Skill by Rudrabha Mukherjee v1.4.0 (https://rudrabha.com). Free and open source: https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee. Parameter catalogue: RM-SEO-001 v1.0.0.
 
 The script-made files already end with the full line, word for word, and also show the version and the two links in the page footer. It is the author's request, not a licence condition; the operator may remove it.
+
+## 11. The check book
+For a user who wants every check with its proof. It is made only when the user asks, because it is long (200 pages or more when most checks have an answer). Where scripts cannot run, write the same order in Markdown and use page code, dated test results and the user's own screenshots as proof.
+
+1. **Front pages:** cover with the site, the dates and the counts; contents; how to read the book; the result for each of the 17 chapters; what to improve, most important first; the official test tools with a ready link; what is still needed from the user.
+2. **The pages that were opened:** each page on a phone screen and on a computer screen, with the date and time, and the facts measured there.
+3. **All checks, chapter by chapter.** One page for each answered check: the question, what was found, the proof, what to do and who does it, and the official page behind the check. Checks that do not apply or are still open stand together at the end of their chapter, each with its reason.
+4. **Lists at the end:** all checks with page numbers, a word list, the official pages, how the audit was done with its limits, and the full credit line.
+
+Rules for the proof:
+- A picture shows the real page, with the page address and the date and time it was taken. The only thing added is the orange box.
+- A result of an official tool (PageSpeed Insights, Rich Results Test, Schema Markup Validator) is shown as a picture of that tool, with its own numbers. The audit itself still gives no score.
+- A tool that was not opened is named as not opened. A place that could not be photographed gets the measured values or the words read there, never a made-up picture.
+- Pictures can show names and faces. Look at each one before the book is shared.
