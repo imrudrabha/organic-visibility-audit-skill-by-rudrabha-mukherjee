@@ -424,7 +424,7 @@ def _scan_observations(scan, cat, target):
         fid, st = r["id"], r["status"]
         o = {"obs_id": "O-" + _sha(f"seo_scan.py|{target}|{i}|{fid}", 12), "factor_id": fid,
              "collector": "seo_scan.py", "kind": "scanner-result", "evidence_class": "observed",
-             "render_state": "raw", "raw_status": st, "values": r.get("evidence") or {}, "note": r.get("note") or "",
+             "render_state": "rendered" if (r.get("evidence") or {}).get("tested_in") == "browser" else "raw", "raw_status": st, "values": r.get("evidence") or {}, "note": r.get("note") or "",
              "observed_at": observed_at, "source_date": None,
              "locator": {"artefact": "scan.json", "pointer": f"/results/{i}"}}
         obs.append(o)

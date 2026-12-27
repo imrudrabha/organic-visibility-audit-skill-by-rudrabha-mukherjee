@@ -4,8 +4,9 @@
 # Part of "Organic Visibility Audit Skill by Rudrabha Mukherjee". See ../policies/NOTICE.md.
 """Render one report model (evidence_model.py) to HTML, PDF, DOCX, Markdown, JSON and CSV.
 
-  python report_render.py --input scan.json --out-dir DIR [--formats html,pdf,docx,md,json,csv]
-                          [--coverage coverage.json] [--findings findings.json]
+  python report_render.py --input scan.json --out-dir DIR [--formats html,pdf,docx,md,json,csv,book]
+                          [--coverage coverage.json] [--findings findings.json] [--proof DIR]
+  python report_render.py --add-picture FILE --proof DIR --page URL --taken-at TIME [--checks F194] [--caption TEXT]
 
 --input may be a scan.json, a findings.json or a report model made earlier. Every format is made
 from the same model and the same outline, so the run ID, finding IDs, counts and actions agree across formats.
@@ -24,6 +25,9 @@ Files written in DIR (each one atomically: temporary file in DIR, then os.replac
   findings.csv  one row per finding; coverage.csv  one row per catalogue. Cells that start with = + - @ (or a
                 tab or carriage return), also after leading spaces or line breaks, get a leading ' so a
                 spreadsheet treats them as text, never a formula.
+  book.html, book.pdf   only when --formats names "book": one page for each answered check, with the dated pictures of
+                the --proof folder. The PDF is printed by an installed Chrome, Chromium or Edge, with the network
+                switched off; without one, only book.html is written.
 
 Invisible format characters (Unicode category Cf, for example the bidi override U+202E) are removed from the
 text of every format except JSON, so page text cannot reorder or hide what the reader sees. The zero-width
@@ -33,6 +37,7 @@ Text from audited pages is untrusted data: it is escaped in every format and nev
 promises rankings. Exit codes: 0 fine, 2 input rejected. Python 3.8+ standard library only.
 """
 import argparse
+import base64
 import csv
 import datetime
 import html
@@ -43,6 +48,7 @@ import re
 import sys
 import struct
 import unicodedata
+import urllib.parse
 import zipfile
 import zlib
 
@@ -52,6 +58,7 @@ import evidence_model as em   # noqa: E402
 FORMATS = ("html", "pdf", "docx", "md", "json", "csv")
 FILE_NAMES = {"html": "report.html", "pdf": "report.pdf", "docx": "report.docx", "md": "report.md",
               "json": "report.json", "csv": "findings.csv"}
+BOOK = "book"   # the check book: made only when it is asked for by name
 REPORT_TITLE = "Organic Visibility Audit"
 CREDIT = "Organic Visibility Audit Skill by Rudrabha Mukherjee."
 # Branding on every report file: the author's site and the project's repository. They are plain links the reader
@@ -320,7 +327,8 @@ def _methods_used(model):
                     f["method"] == "FIELD-DATA" or f["method"] == "OWNER-DATA" and not o["values"].get("evidence")):
                 continue
             if o.get("raw_status") in REAL_RESULTS:
-                used.add("scan" if o["kind"] == "scanner-result" else dict(METHODS_USED).get(f["method"], "page review"))
+                used.add("browser test" if o["render_state"] == "rendered" and o["kind"] == "scanner-result" else
+                         "scan" if o["kind"] == "scanner-result" else dict(METHODS_USED).get(f["method"], "page review"))
     return [label for label in ("scan",) + tuple(v for _k, v in METHODS_USED) if label in used]
 
 
@@ -1847,6 +1855,539 @@ def render_coverage_csv(model):
     return _csv_bytes(("run_id", "catalogue", "total", "assessed", "unassessed", "not_verifiable", "auto_checked"), rows)
 
 
+# ---------------------------------------------------------------- the check book
+# One page for each check that got an answer: the question, what we found, the proof (dated pictures from the proof
+# folder of seo_scan.py --browser, and what the scan measured), what to do and the official page behind it. It is made
+# only when --formats names "book": book.html, one file with its pictures inside, and book.pdf when a browser is
+# installed. Like every other report it loads nothing from the network and gives real counts, no score and no grade.
+BOOK_LABEL = {"FAIL": "Problem", "WARN": "To improve", "PASS": "Passed", "INFO": "Note", "OPEN": "Still open",
+              "NOT-APPLICABLE": "Does not apply"}
+BOOK_MEANS = {"FAIL": "It does not work. Fix it first.", "WARN": "Something should change.", "PASS": "It works.",
+              "INFO": "Good to know. No fault.", "OPEN": "Nobody could see it in this audit, so nothing is claimed.",
+              "NOT-APPLICABLE": "The check is for another kind of website."}
+BOOK_METHODS = {"MODEL-REVIEW": "the page review", "OWNER-DATA": "the owner's data", "FIELD-DATA": "the data of real visitors",
+                "LIVE-SEARCH": "a live search", "RENDER": "the browser test"}
+BOOK_LEAD = {"FAIL": "This does not work. The table shows what the test found.", "WARN": "This should be better. The table shows what the test found.",
+             "PASS": "Yes. The test found no fault here.", "INFO": "This is what the test found. It is not a fault by itself."}
+BOOK_ICONS = {
+    "FAIL": '<path d="M8 1h8l7 7v8l-7 7H8l-7-7V8z"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.6"/>',
+    "WARN": f'<circle cx="12" cy="12" r="12" fill="{SAFFRON}"/><path d="M12 5.5v8" stroke="#0a0a0a" stroke-width="3"/><circle cx="12" cy="17.6" r="1.8"/>',
+    "PASS": f'<circle cx="12" cy="12" r="12"/><path d="M6.5 12.5l3.6 3.6 7.2-8" fill="none" stroke="{SAFFRON}" stroke-width="2.8"/>',
+    "INFO": '<circle cx="12" cy="12" r="11" fill="#fff" stroke="#0a0a0a" stroke-width="1.6"/><path d="M12 10.5v7.5" stroke="#0a0a0a" stroke-width="2.6"/><circle cx="12" cy="7" r="1.6"/>',
+    "OPEN": '<circle cx="12" cy="12" r="11" fill="#fff" stroke="#0a0a0a" stroke-width="1.6" stroke-dasharray="3 2"/><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="700">?</text>',
+    "NOT-APPLICABLE": '<circle cx="12" cy="12" r="11" fill="#fff" stroke="#0a0a0a" stroke-width="1.6"/><path d="M7 12h10" stroke="#0a0a0a" stroke-width="2.4"/>'}
+OFFICIAL_TOOLS = (
+    ("pagespeed", "PageSpeed Insights", "Google", "https://pagespeed.web.dev/analysis?url={}",
+     "How fast a page is and how well it is built, on a phone and on a computer. When enough people visit, it also shows data from real visitors."),
+    ("rich-results", "Rich Results Test", "Google", "https://search.google.com/test/rich-results?url={}",
+     "Which special results Google can show for a page, and what is missing in its structured data."),
+    ("schema-validator", "Schema Markup Validator", "Schema.org", "https://validator.schema.org/#url={}",
+     "Whether the structured data on a page is written correctly, for every type and not only the ones Google uses."),
+    ("structured-data-guide", "Structured data guide", "Google", "https://developers.google.com/search/docs/appearance/structured-data/search-gallery",
+     "The list of special results in Google Search, with the rules for each one."))
+WORD_LIST = (
+    ("AI answers", "Answers that a search engine or an AI tool writes itself, with or without links to websites."),
+    ("Cache", "A stored copy that makes the next visit faster."), ("Canonical address", "The one address that a page names as the right one."),
+    ("Crawler", "A program that reads pages for a search engine or an AI tool. Also called a robot."),
+    ("Index", "The list of pages that a search engine knows and can show."),
+    ("Main part of the page (LCP)", "The largest picture or text on the first screen."),
+    ("Meta description", "The short text that a page offers for search results."), ("Redirect", "A step that sends a visitor from one address to another."),
+    ("robots.txt", "A small file with rules for crawlers."), ("Search Console", "Google's free tool for website owners."),
+    ("Sitemap", "A file that lists the pages of a website."), ("Status 200, 301, 404", "Short answers of a server: the page opens, it has moved for good, it is not there."),
+    ("Structured data", "Extra code that tells search engines what a page is about."))
+BOOK_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'"
+BOOK_CSS = f"""
+@page{{size:176mm 250mm;margin:13mm 14mm 17mm;@bottom-left{{content:"SITE";font:8.5pt Arial,sans-serif;color:#444}}@bottom-right{{content:"Page " counter(page) " of " counter(pages);font:700 8.5pt Arial,sans-serif;color:#0a0a0a}}}}
+@page dark{{margin:0;background:#0a0a0a;@bottom-left{{content:none}}@bottom-right{{content:none}}}}
+*{{box-sizing:border-box;margin:0;padding:0}}body{{font:12.5pt/1.38 "Liberation Sans",Arial,"Noto Sans","Noto Sans Devanagari",sans-serif;color:#0a0a0a;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}}a{{color:inherit}}
+.pg{{break-before:page}}.dark{{page:dark;background:#0a0a0a;color:#fff;height:250mm;padding:18mm 16mm;overflow:hidden}}
+h2{{font-size:28pt;line-height:1.08;letter-spacing:-.5pt;padding-bottom:4mm;margin-bottom:5mm;border-bottom:1.6mm solid {SAFFRON};overflow-wrap:anywhere}}h2.mid{{font-size:22pt;padding-bottom:3mm;margin-bottom:4mm}}h3{{font-size:18.5pt;line-height:1.15;margin:3mm 0 2.6mm}}h4{{font-size:11pt;margin:0 0 1mm}}
+.lead{{font-size:14pt;margin-bottom:4mm}}.small{{font-size:10.5pt;color:#333;margin-top:3mm}}.mt{{margin-top:6mm}}ul,ol{{padding-left:6mm}}
+.cover .top{{color:{SAFFRON};font-weight:700;font-size:16pt}}.cover h1{{font-size:44pt;letter-spacing:-1.2pt;line-height:1.02;margin:40mm 0 7mm;overflow-wrap:anywhere}}.cover h1.long{{font-size:27pt}}.cover .sub{{font-size:21pt;line-height:1.25}}
+.cover dl{{margin-top:22mm;border-top:.6mm solid {SAFFRON}}}.cover dl div{{display:flex;justify-content:space-between;gap:6mm;border-bottom:.25mm solid #555;padding:3mm 0;font-size:13pt}}.cover dt{{color:#ddd}}.cover dd{{font-weight:700;text-align:right}}.cover .by{{margin-top:16mm;font-size:13pt;font-weight:700}}
+.op{{padding-top:62mm}}.op>p:first-child{{color:{SAFFRON};font-weight:700;font-size:17pt;margin-bottom:3mm}}.op h2{{font-size:38pt}}.op dl{{display:flex;flex-wrap:wrap;gap:5mm 9mm;margin-top:16mm}}.op dt{{font-size:34pt;font-weight:700;line-height:1}}.op dd{{font-size:12pt}}.op .o dt{{color:{SAFFRON}}}
+svg.st{{width:8mm;height:8mm;flex:none;display:block}}.hd{{display:flex;align-items:center;gap:3mm;font-size:11pt}}.hd span{{flex:1;font-weight:700}}.hd small{{font-weight:400;color:#555;margin-left:3mm;font-size:9.5pt}}.hd em{{font-style:normal;font-weight:700;border:.4mm solid #0a0a0a;border-radius:5mm;padding:.6mm 4mm}}.hd .WARN{{background:{SAFFRON}}}.hd .PASS,.hd .FAIL{{background:#0a0a0a;color:#fff}}
+.saw{{border-left:1.4mm solid {SAFFRON};padding-left:4mm;margin-bottom:4mm;font-size:13pt;line-height:1.36;overflow-wrap:anywhere}}
+.pf{{display:flex;gap:5mm;align-items:flex-start;margin-bottom:3mm}}figure{{flex:1;min-width:0;break-inside:avoid;margin-bottom:3mm}}figure img{{display:block;max-width:100%;max-height:88mm;border:.3mm solid #999}}figure.phone{{flex:0 0 42mm}}.cut{{width:100%;background-size:100% auto;background-repeat:no-repeat;border:.3mm solid #999}}.sp figure.phone{{flex-basis:36mm}}
+figcaption{{font-size:9pt;line-height:1.35;margin-top:1.2mm;color:#333;overflow-wrap:anywhere}}figcaption b{{color:#0a0a0a;display:block}}
+table{{width:100%;border-collapse:collapse;font-size:10pt;line-height:1.28;margin-bottom:3mm}}caption{{text-align:left;font-size:9pt;color:#333;padding-bottom:1mm}}th{{text-align:left;border-bottom:.5mm solid #0a0a0a;padding:.8mm 1.4mm .8mm 0;font-size:9pt;vertical-align:bottom}}td{{border-bottom:.2mm solid #ccc;padding:1mm 1.4mm 1mm 0;vertical-align:top;overflow-wrap:anywhere}}.kv td:first-child{{width:42%;color:#333}}.kv td:last-child{{font-weight:600}}
+.two{{display:grid;grid-template-columns:1fr 1fr;gap:6mm;border-top:.5mm solid #0a0a0a;padding-top:2.4mm;font-size:11pt;line-height:1.34;break-inside:avoid}}.two p{{margin-bottom:1mm}}.do p:first-of-type{{font-weight:600}}.ba a{{font-weight:700;display:block;margin-bottom:1mm;overflow-wrap:anywhere}}
+.na{{display:flex;gap:4mm;border-bottom:.3mm solid #999;padding:3mm 0;break-inside:avoid}}.na>div{{flex:1;min-width:0}}.na b{{display:block;font-size:12.5pt;line-height:1.2;margin:.6mm 0}}.na p{{font-size:11pt;overflow-wrap:anywhere}}.na small{{font-size:9pt;color:#444}}
+.rows a{{display:flex;align-items:center;gap:4mm;text-decoration:none;border-bottom:.3mm solid #999;padding:2.6mm 0;font-size:13.5pt;line-height:1.2;font-weight:700;break-inside:avoid}}.rows i{{background:{SAFFRON};border-radius:50%;width:9mm;height:9mm;line-height:9mm;text-align:center;font-style:normal;flex:none}}.rows span{{flex:1}}.rows em,.toc em,.ix em{{font-style:normal;font-weight:400;font-size:10.5pt;white-space:nowrap}}
+.toc a{{display:flex;justify-content:space-between;gap:4mm;text-decoration:none;border-bottom:.25mm solid #bbb;padding:1.7mm 0;font-size:12.5pt}}.toc a.b{{font-weight:700;border-bottom:.6mm solid {SAFFRON};padding-top:3mm}}.toc a.i{{padding-left:6mm}}
+.ix a{{display:flex;gap:2.5mm;text-decoration:none;font-size:9.8pt;line-height:1.25;border-bottom:.2mm solid #ccc;padding:1.1mm 0;break-inside:avoid}}.ix svg.st{{width:4.2mm;height:4.2mm}}.ix b{{width:9mm;flex:none}}.ix span{{flex:1}}.ih{{border-bottom:.7mm solid {SAFFRON};padding:3mm 0 1mm;font-size:13pt;margin:0;break-after:avoid}}
+.ky{{list-style:none;padding:0}}.ky li{{display:flex;gap:3.5mm;align-items:center;padding:1.8mm 0;border-bottom:.25mm solid #bbb}}.ky b{{width:38mm;flex:none}}.wd dt{{font-weight:700;margin-top:2.4mm}}.wd dd{{font-size:11.5pt;border-bottom:.25mm solid #bbb;padding-bottom:1.6mm}}.li li{{margin-bottom:1.8mm}}.num td{{text-align:right}}.num td:first-child,.num th:first-child{{text-align:left;font-weight:600}}.num th{{text-align:right}}.num .z{{color:#999}}.num .w{{background:{SAFFRON};font-weight:700}}.nd{{border-bottom:.3mm solid #999;padding:3mm 0;break-inside:avoid}}.nd b{{font-size:14pt}}.end{{display:flex;gap:6mm;align-items:center;margin-top:8mm;break-inside:avoid}}.end svg{{flex:none}}.end p{{overflow-wrap:anywhere;font-size:10.5pt}}
+@media screen{{body{{background:#e9e5dd;padding:4mm 0}}.pg,.dark{{width:min(176mm,96vw);margin:0 auto 5mm;background:#fff;padding:13mm min(14mm,5vw);box-shadow:0 1px 6px rgba(0,0,0,.25)}}.dark{{background:#0a0a0a;height:auto;min-height:200mm}}}}
+@media screen and (max-width:640px){{.pf,.two{{display:block}}.two section+section{{margin-top:4mm}}.cover h1{{font-size:30pt}}h2{{font-size:22pt}}.op h2{{font-size:28pt}}table{{font-size:9.5pt}}figure.phone{{max-width:60%}}}}
+"""
+
+
+def load_proof(folder):
+    """proof.json and its pictures. Only picture files that stand in the folder itself are read, and only real JPEG,
+    PNG or WebP data."""
+    if not folder:
+        return {"pages": [], "pictures": []}
+    data, _digest = em.load_json(os.path.join(folder, "proof.json"), "proof.json")
+    if not isinstance(data, dict) or data.get("kind") != "proof" or not all(isinstance(data.get(k), list) for k in ("pages", "pictures")):
+        raise em.ModelError(["proof.json: it is not a proof list written by seo_scan.py or --add-picture"])
+    pics = []
+    for i, p in enumerate(data["pictures"]):
+        name = p.get("file") if isinstance(p, dict) else None
+        path = os.path.join(folder, str(name))
+        if not isinstance(name, str) or name != os.path.basename(name) or os.path.islink(path) or not os.path.isfile(path):
+            raise em.ModelError([f"proof.json: pictures[{i}] names no picture file in the folder"])
+        if not isinstance(p.get("checks") or [], list) or not _known_time(p.get("taken_at")):
+            raise em.ModelError([f"proof.json: pictures[{i}] needs a list of checks and the time it was taken, for example 2026-12-27T10:47:11+05:30"])
+        pics.append(dict(p, _src=_picture_data(path)))
+    return {"pages": [p for p in data["pages"] if isinstance(p, dict) and isinstance(p.get("views"), dict)], "pictures": pics}
+
+
+PICTURE_KINDS = ((b"\xff\xd8\xff", "jpeg", ".jpg"), (b"\x89PNG\r\n\x1a\n", "png", ".png"), (b"RIFF", "webp", ".webp"))
+MAX_PICTURE = 8 * 1024 * 1024
+
+
+def _picture_kind(data):
+    return next(((m, end) for magic, m, end in PICTURE_KINDS if data.startswith(magic) and (m != "webp" or data[8:12] == b"WEBP")), None)
+
+
+def _picture_data(path):
+    with open(path, "rb") as f:
+        data = f.read(MAX_PICTURE + 1)
+    kind = _picture_kind(data)
+    if not kind or len(data) > MAX_PICTURE:
+        raise em.ModelError([f"{os.path.basename(path)}: not a JPEG, PNG or WebP picture of at most 8 MB"])
+    return f"data:image/{kind[0]};base64,{base64.b64encode(data).decode()}"
+
+
+def _picture_size(src):
+    """(width, height) in pixels of a PNG or JPEG data address; None for anything else."""
+    size = _header_size(src)
+    return size if size and min(size) > 0 else None
+
+
+def _header_size(src):
+    data = base64.b64decode(src.split(",", 1)[1])
+    if data.startswith(b"\x89PNG") and len(data) > 24:
+        return struct.unpack(">II", data[16:24])
+    i = 2
+    while data.startswith(b"\xff\xd8") and i + 9 < len(data) and data[i] == 0xFF:
+        if data[i + 1] in (0xC0, 0xC1, 0xC2):
+            return struct.unpack(">HH", data[i + 5:i + 9])[::-1]
+        i += 2 + struct.unpack(">H", data[i + 2:i + 4])[0]
+    return None
+
+
+def _known_time(value):
+    try:
+        return datetime.datetime.fromisoformat(value).tzinfo is not None
+    except (TypeError, ValueError):
+        return False
+
+
+def _zone(text):
+    m = re.fullmatch(r"([+-])([01][0-9]):([0-5][0-9])", text or "")
+    if not m:
+        raise em.ModelError(["--utc-offset must look like +05:30 or -04:00"])
+    return datetime.timezone((1 if m.group(1) == "+" else -1) * datetime.timedelta(hours=int(m.group(2)), minutes=int(m.group(3))))
+
+
+def add_picture(a):
+    """--add-picture: copy one picture (for example of an official test tool, or one the owner sent) into the proof
+    folder and write it into proof.json with its page, time and checks."""
+    if not a.proof or not a.page or not _known_time(a.taken_at):
+        raise em.ModelError(["--add-picture needs --proof, --page and --taken-at (with the time zone, for example 2026-12-27T10:47:11+05:30)"])
+    checks = [c.strip().upper() for c in (a.checks or "").split(",") if c.strip()]
+    unknown = [c for c in checks if c not in em.load_catalogue()["website"]]
+    if unknown:
+        raise em.ModelError([f"--checks: unknown check(s) {', '.join(unknown)}"])
+    try:
+        with open(a.add_picture, "rb") as f:
+            data = f.read(MAX_PICTURE + 1)
+    except OSError as e:
+        raise em.ModelError([f"the picture cannot be read ({type(e).__name__})"])
+    kind = _picture_kind(data)
+    if not kind or len(data) > MAX_PICTURE:
+        raise em.ModelError(["the picture must be a JPEG, PNG or WebP file of at most 8 MB"])
+    import seo_http   # only here and for the PDF: the other formats need no other module
+    proof = seo_http.Proof(a.proof)
+    name = proof.new_file(kind[1])
+    em.write_bytes_atomic(os.path.join(a.proof, name), data, False)
+    proof.data["pictures"].append({"file": name, "page": a.page, "view": "", "taken_at": a.taken_at, "caption": a.caption or "Picture",
+                                   "checks": checks, "marked": False, "from": a.picture_from or "added by hand",
+                                   "tool": a.official_tool or ""})
+    proof.save()
+    return name
+
+
+def _book_rows(values, most=14):
+    """A scan result's values as rows of plain words. Lists are shortened, and the row says so."""
+    most_items = 6
+    def words(v, depth=0):
+        if v is None:
+            return "not known"
+        if isinstance(v, bool):
+            return "yes" if v else "no"
+        if isinstance(v, dict):
+            return "; ".join(f"{k.replace('_', ' ')}: {words(x, depth + 1)}" for k, x in list(v.items())[:8]) or "none"
+        if isinstance(v, list):
+            return "none" if not v else (", " if not any(isinstance(x, (dict, list)) or len(str(x)) > 30 for x in v) else "; " if depth else "\n").join(
+                words(x, depth + 1) for x in v[:most_items]) + (f" and {len(v) - most_items} more" if len(v) > most_items else "")
+        return str(v)
+    skip = ("tested_in", "browser", "pages_opened")
+    return [(k.replace("_", " ").capitalize(), _short(words(v), 380)) for k, v in list(values.items()) if k not in skip][:most]
+
+
+def _sources_of(fid, cat):
+    """[(name, address)] of the official or standard pages behind a check, at most three."""
+    if "urls" not in _SOURCES:
+        try:
+            with open(os.path.join(em._ref_dir(), "sources.csv"), encoding="utf-8") as f:
+                _SOURCES["urls"] = {r["ref"]: (r["source"], r["url"]) for r in csv.DictReader(f)}
+        except OSError:
+            _SOURCES["urls"] = {}
+    row = cat["website"].get(fid) or {}
+    return [_SOURCES["urls"][r] for r in re.split(r"[^0-9]+", row.get("source_refs") or "") if r in _SOURCES["urls"]][:3]
+
+
+class _Book:
+    def __init__(self, model, proof, zone=None, pages=None):
+        self.m, self.proof, self.zone, self.pages = model, proof, zone, pages or {}
+        self.cat, self.man, self.R = em.load_catalogue(), model["manifest"], reader(model)
+        self.obs = {o["obs_id"]: o for o in model["observations"]}
+        self.found = {f["factor_id"]: f for f in model["findings"] if f["catalogue"] == "website"}
+        self.target = self.man["inputs"].get("target") or ""
+        self.host = re.sub(r"^https?://", "", self.target).split("/", 1)[0] or "Website"
+        self.names, self.sources, self.styles = dict(AREAS), {}, {}
+        self.order = [(n, code) for n, (code, _name) in enumerate(AREAS, 1)]
+        self.numbers = {}
+        for code, _name in AREAS:
+            for fid, row in self.cat["website"].items():
+                if row["category"].startswith(code):
+                    self.numbers[fid] = len(self.numbers) + 1
+
+    e = staticmethod(lambda s: html.escape(clean(s), quote=True))
+
+    def time(self, iso):
+        if self.zone:
+            try:
+                iso = datetime.datetime.fromisoformat(iso).astimezone(self.zone).isoformat()
+            except (TypeError, ValueError):
+                pass
+        return _plain_time(iso)
+
+    def icon(self, st):
+        return f'<svg class="st" viewBox="0 0 24 24" role="img" aria-label="{BOOK_LABEL[st]}">{BOOK_ICONS[st]}</svg>'
+
+    def page_of(self, anchor):
+        n = self.pages.get(anchor)
+        return f"<em>Page {n}</em>" if n else "<em></em>"
+
+    def state(self, fid):
+        f = self.found.get(fid)
+        return "OPEN" if f is None or f["status"] == "NOT-VERIFIABLE" else f["status"]
+
+    def question(self, fid):
+        q = em.plain_words(fid, self.cat).get("check") or self.cat["website"][fid]["parameter"]
+        q = re.sub(r"^Background: ", "", q)
+        return q[:1].upper() + q[1:]
+
+    def image(self, p, note, tall):
+        """One picture, at most `tall` mm high. Its data stands once in the page's style, however often it is shown."""
+        size = _picture_size(p["_src"])
+        if not size:
+            return f'<img src="{p["_src"]}" alt="{self.e(note)}">'
+        w, h = size
+        return f'<div class="cut {self.css(p)}" role="img" aria-label="{self.e(note)}" style="aspect-ratio:{w}/{h};width:min(100%,{tall * w / h:.1f}mm)"></div>'
+
+    def css(self, p):
+        name = "pic" + re.sub(r"[^0-9a-z]", "", p["file"].lower())
+        self.styles[name] = f'.{name}{{background-image:url({p["_src"]})}}'
+        return name
+
+    def figure(self, p, tall=88):
+        view = {"phone": " phone"}.get(p.get("view"), "")
+        note = (p.get("caption") or "Picture") + (" (marked in orange)" if p.get("marked") else "")
+        who = f' Source: {p["from"]}.' if p.get("from") else ""
+        return (f'<figure class="shot{view}">{self.image(p, note, tall)}<figcaption><b>{self.e(note)}</b>'
+                f'{self.e("Taken " + self.time(p["taken_at"]) + "." + who)}<br>{self.e(p.get("page") or "")}</figcaption></figure>')
+
+    def pictures(self, fid, words):
+        own = [p for p in self.proof["pictures"] if fid in (p.get("checks") or [])]
+        if not own:       # a page that the evidence names, when the browser took its picture
+            named = {u.rstrip("/.,;:") for u in re.findall(r"https?://[^\s<>\"')\]]+", words)}
+            own = [p for p in self.proof["pictures"] if not p.get("marked") and not p.get("tool") and p.get("view") == "computer"
+                   and (p.get("page") or "").rstrip("/") in named and p.get("caption", "").startswith("The page on")][:1]
+        own.sort(key=lambda p: p.get("view") == "phone")
+        return own[:2]
+
+    def basis(self, fid):
+        src = _sources_of(fid, self.cat)
+        for name, url in src:
+            self.sources[url] = name
+        return ('<section class="ba"><h4>Based on</h4>' + "".join(f'<a href="{self.e(u)}" rel="noopener noreferrer">{self.e(n)}</a>' for n, u in src)
+                + ("" if src else "<p>The judgement of this audit. No official page is named for it.</p>") + "</section>")
+
+    def do(self, f):
+        p = _plain_of(f, self.cat)
+        if f["status"] not in ("FAIL", "WARN"):
+            return '<section class="do"><h4>What to do</h4><p>Nothing.</p></section>'
+        who = p.get("who") or WHO_FROM_ROLE.get(f["owner_role"], "Owner")
+        fix = p.get("job") or p.get("fix") or ""
+        more = f["fix"] if f["source"] != "scanner" and f["fix"] and f["fix"] != fix else ""
+        return ('<section class="do"><h4>What to do</h4>' + f"<p>{self.e(fix)}</p>" + (f"<p>{self.e(_short(more, 400))}</p>" if more else "")
+                + f"<p>Who: {self.e(who)}" + (f". Effort: {self.e(p['effort'])}" if p.get("effort") else "") + "</p>"
+                + (f"<p>Done when: {self.e(p['done_when'])}</p>" if p.get("done_when") else "") + "</section>")
+
+    def check(self, fid):
+        f, e = self.found[fid], self.e
+        group = [self.obs[i] for i in f["evidence_ids"] if i in self.obs]
+        scan = [o for o in group if o["kind"] == "scanner-result" and o["values"]]
+        told = [o for o in group if o["kind"] == "model-finding"]
+        saw = (f["what_we_saw"] or "").strip()
+        plain = _plain_of(f, self.cat)
+        lead = "" if saw.startswith(("{", "[")) else _first_sentences(_plain_text(_SOURCE_FIRST.sub("", saw)), 420)
+        rule = ""
+        if scan and not told:     # the scan's own note says how it judged; the answer itself comes first, in plain words
+            lead, rule = BOOK_LEAD[f["status"]], re.sub("|".join(BOOK_METHODS), lambda m: BOOK_METHODS[m.group(0)], lead)
+        lead = lead or BOOK_LEAD[f["status"]]
+        proof, issue = "", f["status"] in ("FAIL", "WARN")
+        pics = self.pictures(fid, " ".join(str(o["values"].get("evidence") or "") + " " + str(o.get("note") or "") for o in told))
+        if pics:
+            proof += '<div class="pf">' + "".join(self.figure(p, 48 if issue else 76) for p in pics) + "</div>"
+        for o in scan[:1]:
+            how = "Browser test" if o["values"].get("tested_in") == "browser" else "Automatic scan"
+            rows = _book_rows(o["values"], 14 if not pics else 4 if issue else 6)
+            if rows:
+                proof += (f'<table class="kv"><caption>{how}, {e(self.time(o["observed_at"]))}</caption>' + "".join(
+                    f"<tr><td>{e(a)}</td><td>{e(b).replace(chr(10), '<br>')}</td></tr>" for a, b in rows) + "</table>")
+        for o in told[:1]:
+            words = _plain_text(str(o["values"].get("evidence") or ""))
+            source = _SOURCE_FIRST.match(words)
+            if source and words[source.end():].strip() == lead:     # the answer above already says it: name only the source
+                words = source.group(0).strip(" :,.-")
+            if words and words != lead:
+                proof += f'<table class="kv"><caption>Where we saw it</caption><tr><td colspan="2">{e(_short(words, 700))}</td></tr></table>'
+        why = f'<p class="small">Why it matters: {e(plain["why"])}</p>' if plain.get("why") else ""
+        if rule:
+            why = f'<p class="small">About this test: {e(rule)}</p>' + why
+        return (f'<article class="pg ck" id="{fid}"><header class="hd">{self.icon(f["status"])}<span>Check {self.numbers[fid]} of {len(self.numbers)}'
+                f'<small>{fid}</small></span><em class="{f["status"]}">{BOOK_LABEL[f["status"]]}</em></header><h3>{e(self.question(fid))}</h3>'
+                f'<div class="saw">{e(lead)}{why}</div>{proof}<div class="two">{self.do(f)}{self.basis(fid)}</div></article>')
+
+    def card(self, fid, st):
+        row, f = self.cat["website"][fid], self.found.get(fid)
+        for name, url in _sources_of(fid, self.cat)[:1]:
+            self.sources[url] = name
+        if st == "OPEN":
+            words = _short(_plain_text(f["exception_reason"]), 260) if f else ""
+            need, how = (TRIED_REASON if f else OPEN_REASON).get(row.get("check_method"), ("more checks", "Run the full audit"))
+            words = (words + " " if words else "") + f"It needs {need}. {how}."
+        else:
+            words = _short(_plain_text(f["exception_reason"] or f["what_we_saw"]), 320)
+            words = "This website has nothing of this kind." if words.startswith(("{", "[")) or not words else words
+        return (f'<div class="na" id="{fid}">{self.icon(st)}<div><small>Check {self.numbers[fid]} of {len(self.numbers)} · {fid}</small>'
+                f"<b>{self.e(self.question(fid))}</b><p>{self.e(words)}</p></div></div>")
+
+    def chapter(self, n, code):
+        ids = [i for i, r in self.cat["website"].items() if r["category"].startswith(code)]
+        count = {s: sum(1 for i in ids if self.state(i) == s) for s in BOOK_LABEL}
+        name = self.names[code]
+        rank = {"FAIL": 0, "WARN": 1}
+        shown = sorted([i for i in ids if self.state(i) not in ("OPEN", "NOT-APPLICABLE")], key=lambda i: (rank.get(self.state(i), 2), self.numbers[i]))
+        out = [f'<section class="dark op" id="c{n}"><p>Chapter {n}</p><h2>{self.e(name)}</h2><dl>' + "".join(
+            f'<div class="{"o" if s in ("FAIL", "WARN") else ""}"><dt>{count[s]}</dt><dd>{BOOK_LABEL[s]}</dd></div>' for s in BOOK_LABEL if count[s]) + "</dl></section>"]
+        out += [self.check(i) for i in shown]
+        for st, title, lead in (("OPEN", "Still open", "Nobody could see these in this audit. They are not known to be fine."),
+                                ("NOT-APPLICABLE", "Does not apply", "These checks are for other kinds of websites.")):
+            cards = [self.card(i, st) for i in ids if self.state(i) == st]
+            if cards:
+                out.append(f'<section class="pg"><h2 class="mid">{title}: {self.e(name)}</h2><p class="lead">{lead}</p>{"".join(cards)}</section>')
+        return "".join(out)
+
+    def tools(self):
+        link = urllib.parse.quote(self.target, safe="")
+        out = ['<section class="pg" id="tools"><h2>Official test tools</h2><p class="lead">These free tools belong to Google and Schema.org. '
+               "Their results are their own. This book gives no score.</p>"]
+        have = {}
+        for p in self.proof["pictures"]:
+            if p.get("tool"):
+                have.setdefault(p["tool"], []).append(p)
+        for key, name, owner, url, what in OFFICIAL_TOOLS:
+            url = url.format(link)
+            line = ("The pictures are on the next pages." if have.get(key) else "Read it when you change the structured data of a page."
+                    if key == "structured-data-guide" else "Not opened in this audit. Open the link, wait for the result and take a picture of it.")
+            out.append(f'<div class="nd"><b>{self.e(name)}</b> <small>by {owner}</small><p>{self.e(what)}</p>'
+                       f'<p class="small"><a href="{self.e(url)}" rel="noopener noreferrer">{self.e(_short(url, 120))}</a><br>{line}</p></div>')
+        out.append("</section>")
+        for key, name, _o, _u, _w in OFFICIAL_TOOLS:
+            for p in have.get(key, []):
+                out.append(self.long_picture(name, p))
+        return "".join(out)
+
+    def long_picture(self, name, p):
+        """A tool's result, large enough to read: a long picture runs over several pages (at most five)."""
+        w, h = _picture_size(p["_src"]) or (1, 1)
+        step = int(w * 1.24)        # the part of the picture that fits on one page
+        if w < 1 or h <= step:
+            return f'<section class="pg big"><h2 class="mid">{self.e(name)}</h2>{self.figure(p, 185)}</section>'
+        parts, css, out = min(5, -(-h // step)), self.css(p), []
+        for i in range(parts):
+            part = min(step, h - i * step)
+            top = 100 * i * step / (h - part) if h > part else 0
+            note = f'{p.get("caption") or name}, part {i + 1} of {parts}' + (" (the rest is not shown)" if i == 4 and h > 5 * step else "")
+            out.append(f'<section class="pg big"><h2 class="mid">{self.e(name)}</h2><figure><div class="cut {css}" role="img" aria-label="{self.e(note)}" '
+                       f'style="aspect-ratio:{w}/{part};background-position:0 {top:.3f}%"></div><figcaption><b>{self.e(note)}</b>'
+                       f'{self.e("Taken " + self.time(p["taken_at"]) + ". Source: " + (p.get("from") or name) + ".")}<br>{self.e(p.get("page") or "")}</figcaption></figure></section>')
+        return "".join(out)
+
+    def site_pages(self):
+        pages = self.proof["pages"]
+        if not pages:
+            return ""
+        by = {p["file"]: p for p in self.proof["pictures"]}
+        out = [f'<section class="dark op" id="pages"><p>Part 1</p><h2>The pages we opened</h2><p class="lead">{_n(len(pages), "page", "pages")}, '
+               "on a phone screen and on a computer screen.</p></section>"]
+        for p in pages:
+            pc, ph = p["views"].get("computer") or {}, p["views"].get("phone") or {}
+            facts = pc or ph
+            pics = "".join(self.figure(by[p[k]], 78) for k in ("phone_picture", "computer_picture") if p.get(k) in by)
+            rows = [("Title", facts.get("title")), ("Description", facts.get("description") or "none"), ("Main heading", "; ".join(facts.get("h1") or []) or "none"),
+                    ("Main part appears", " and ".join(f"{v['main_part_ms'] / 1000:.1f} s {w}" for v, w in ((ph, "on the phone screen"), (pc, "on the computer screen")) if v.get("main_part_ms")) or "not measured"),
+                    ("Size and files", f"{facts.get('kilobytes', 0)} KB, {facts.get('requests', 0)} files"), ("Links", facts.get("links")),
+                    ("Fits a phone screen", "not measured" if not ph else "no" if ph.get("wider_by", 0) > 4 else "yes"),
+                    ("Script errors", len(pc.get("script_errors") or [])), ("Files that failed", len(pc.get("failed_files") or []))]
+            out.append(f'<section class="pg sp"><h2 class="mid">{self.e(_short(facts.get("title") or p.get("url"), 90))}</h2><div class="pf">{pics}</div>'
+                       f'<table class="kv"><caption>Browser test, {self.e(self.time(p.get("opened_at")))}. One visit from this computer, not real visitors.</caption>'
+                       + "".join(f"<tr><td>{a}</td><td>{self.e(b)}</td></tr>" for a, b in rows) + "</table></section>")
+        return "".join(out)
+
+    def html(self):
+        e, R, man = self.e, self.R, self.man
+        issues = sorted([f for f in self.found.values() if f["status"] in ("FAIL", "WARN")], key=em.issue_rank)
+        total = {s: sum(1 for i in self.numbers if self.state(i) == s) for s in BOOK_LABEL}
+        done = len(self.numbers) - total["OPEN"]
+        chapters = "".join(self.chapter(n, code) for n, code in self.order)
+        shots = len(self.proof["pictures"])
+        cover = (f'<section class="dark cover"><p class="top">{REPORT_TITLE}</p><h1{" class=long" if len(self.host) > 18 else ""}>{e(self.host)}</h1>'
+                 '<p class="sub">The check book.<br>Every check, with its proof.</p><dl>'
+                 f"<div><dt>{len(self.numbers)} checks</dt><dd>{done} answered, {total['OPEN']} still open</dd></div>"
+                 f"<div><dt>Pictures</dt><dd>{shots or 'none in this audit'}</dd></div><div><dt>Tested</dt><dd>{e(self.time(man['started_at']))}</dd></div>"
+                 f"<div><dt>Book made</dt><dd>{e(self.time(man['generated_at']))}</dd></div></dl><p class=\"by\">Organic Visibility Audit Skill<br>by Rudrabha Mukherjee</p></section>")
+        parts = [("how", "How to read this book", ""), ("glance", "The result", ""), ("improve", "What to improve", ""), ("tools", "Official test tools", ""),
+                 ("need", "What is still needed", "")] + ([("pages", "Part 1: The pages we opened", "b")] if self.proof["pages"] else []) + [
+                 ("c1", f"Part 2: All {len(self.numbers)} checks", "b")] + [(f"c{n}", f"{n}. {self.names[c]}", "i") for n, c in self.order] + [
+                 ("index", "Part 3: Lists at the end", "b"), ("index", "List of all checks", "i"), ("words", "Word list", "i"),
+                 ("sources", "Official pages behind the checks", "i"), ("about", "How this was done", "i")]
+        toc = '<nav class="pg toc" id="contents"><h2>Contents</h2>' + "".join(
+            f'<a class="{c}" href="#{a}"><span>{e(t)}</span>{self.page_of(a)}</a>' for a, t, c in parts) + "</nav>"
+        how = ('<section class="pg" id="how"><h2>How to read this book</h2><p class="lead">Each answered check has its own page, and all pages look the same.</p><ol class="li">'
+               "<li><b>The question</b> we asked.</li><li><b>What we found.</b></li><li><b>The proof:</b> a dated picture, a test result, or the page where we saw it.</li>"
+               "<li><b>What to do,</b> and who does it.</li><li><b>Based on:</b> the official page behind the check.</li></ol><h4 class=\"mt\">The answers</h4><ul class=\"ky\">"
+               + "".join(f"<li>{self.icon(s)}<b>{BOOK_LABEL[s]}</b><span>{BOOK_MEANS[s]}</span></li>" for s in BOOK_LABEL) + "</ul></section>")
+        head = "".join(f"<th>{BOOK_LABEL[s]}</th>" for s in BOOK_LABEL)
+        body = ""
+        for n, code in self.order:
+            ids = [i for i, r in self.cat["website"].items() if r["category"].startswith(code)]
+            cells = [(s, sum(1 for i in ids if self.state(i) == s)) for s in BOOK_LABEL]
+            body += f'<tr><td><a href="#c{n}">{n}. {e(self.names[code])}</a></td>' + "".join(
+                f'<td class="{"z" if not v else "w" if s in ("FAIL", "WARN") else ""}">{v}</td>' for s, v in cells) + "</tr>"
+        body += "<tr><td>All chapters</td>" + "".join(f"<td><b>{total[s]}</b></td>" for s in BOOK_LABEL) + "</tr>"
+        glance = (f'<section class="pg" id="glance"><h2>The result</h2><p class="lead">{e(R["hero"]["headline"])}</p><table class="num"><tr><th>Chapter</th>{head}</tr>{body}</table>'
+                  f'<p class="small">{e(NO_SCORE)} {e(R["hero"]["sub"])}</p></section>')
+        rows = "".join(f'<a href="#{f["factor_id"]}"><i>{n}</i><span>{e(_plain_of(f, self.cat).get("job") or _plain_of(f, self.cat).get("fix") or f["title"])}</span>{self.page_of(f["factor_id"])}</a>'
+                       for n, f in enumerate(issues, 1))
+        improve = (f'<section class="pg rows" id="improve"><h2>What to improve</h2><p class="lead">{"The most important point comes first." if issues else e(BLOCKED_NONE if R["blocked"] else "Nothing to fix from the checks that ran.")}</p>{rows}</section>')
+        need = ('<section class="pg" id="need"><h2>What is still needed</h2><p class="lead">'
+                + ("Some answers are only in your hands, and others need one more test. Each one is your choice. Never send a password.</p>" if R["open_groups"] else "Nothing. Every check has an answer.</p>")
+                + "".join(f'<div class="nd"><b>{e(how_)}</b><p>{_n(count, "check is", "checks are")} open. {"It needs" if count == 1 else "They need"} {e(why)}.</p></div>' for count, why, how_ in R["open_groups"])
+                + ('<p class="small">In Search Console, open Performance and press Export, then open Links and press Export external links. Send the files or pictures in the chat.</p>'
+                   if any("Search Console" in g[1] for g in R["open_groups"]) else "") + "</section>")
+        index = '<section class="pg ix" id="index"><h2>List of all checks</h2>' + "".join(
+            f'<h4 class="ih">{n}. {e(self.names[code])}</h4>' + "".join(
+                f'<a href="#{i}">{self.icon(self.state(i))}<b>{self.numbers[i]}</b><span>{e(self.question(i))}</span>{self.page_of(i)}</a>'
+                for i, r in self.cat["website"].items() if r["category"].startswith(code)) for n, code in self.order) + "</section>"
+        words = '<section class="pg" id="words"><h2>Word list</h2><dl class="wd">' + "".join(f"<dt>{e(a)}</dt><dd>{e(b)}</dd>" for a, b in WORD_LIST) + "</dl></section>"
+        read = _pages_read(self.m)
+        sources = ('<section class="pg" id="sources"><h2>Official pages behind the checks</h2><table><tr><th>Page</th><th>Address</th></tr>' + "".join(
+            f'<tr><td>{e(n)}</td><td><a href="{e(u)}" rel="noopener noreferrer">{e(u)}</a></td></tr>' for u, n in sorted(self.sources.items(), key=lambda x: x[1].lower())) + "</table>"
+            + ('<h4 class="mt">Pages read in this audit</h4><table><tr><th>Page</th><th>Read on</th></tr>' + "".join(f"<tr><td>{e(u)}</td><td>{e(d)}</td></tr>" for u, d, _i in read) + "</table>" if read else "") + "</section>")
+        limits = [g["text"] for g in self.m["gaps"] if g["kind"] not in ("not-verifiable", "unassessed")]
+        used = _methods_used(self.m)
+        about = (f'<section class="pg" id="about"><h2>How this was done</h2><ul class="li"><li>Website: {e(self.target or "not recorded")}</li>'
+                 f"<li>Tested: {e(self.time(man['started_at']))} to {e(self.time(man['finished_at']) if man['finished_at'] else 'not recorded')}</li>"
+                 f"<li>Methods that gave a result: {e(', '.join(used) or 'none')}</li><li>{e(R['hero']['cited'])}</li>"
+                 + (f"<li>{shots} pictures. The orange boxes were added to show the place. Nothing else was changed.</li>" if shots else "<li>No picture was taken in this audit. The proof is what the scan measured and the pages that were read.</li>")
+                 + "".join(f"<li>{e(_short(_plain_text(x), 300))}</li>" for x in limits[:12]) + "</ul>"
+                 f'<p class="small">{e(SCOPE_NOTE)}</p><p class="small">{e(self.m["summary"]["no_ranking_promise"])}</p>'
+                 f'<div class="end">{qr_svg(2)}<p>{e(brand_line(self.m))}<br><a href="{BRAND_URL}" rel="noopener noreferrer">{BRAND_URL}</a><br><a href="{REPO_URL}" rel="noopener noreferrer">{REPO_URL}</a></p></div></section>')
+        part2 = f'<section class="dark op"><p>Part 2</p><h2>All {len(self.numbers)} checks</h2></section>'
+        css = BOOK_CSS.replace('"SITE"', json.dumps(re.sub(r"[^A-Za-z0-9.:-]", "", self.host)))
+        inside = (cover + toc + how + glance + improve + self.tools() + need + self.site_pages() + part2 + chapters + index + words + sources + about)
+        return ('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">'
+                f'<meta http-equiv="Content-Security-Policy" content="{html.escape(BOOK_CSP, quote=False)}"><meta name="referrer" content="no-referrer">'
+                f'<meta name="viewport" content="width=device-width, initial-scale=1"><title>{REPORT_TITLE}: {e(self.host)}, the check book</title><style>{css}{"".join(self.styles.values())}</style></head><body>'
+                + inside + "</body></html>")
+
+
+_PAGE_OBJ = re.compile(rb"(?m)^([0-9]+) 0 obj\s*<<[^>]*?/Type\s*/Page\b", re.S)
+
+
+def _page_numbers(pdf):
+    """{anchor: page number} from the named places in a PDF that the browser wrote; {} when they cannot be read."""
+    objects = {int(m.group(1)): m.end() for m in re.finditer(rb"(?m)^([0-9]+) 0 obj\b", pdf)}
+    kids, todo, seen = [], [], set()
+    root = re.search(rb"/Type\s*/Catalog\b.*?/Pages ([0-9]+) 0 R", pdf, re.S)
+    if root:
+        todo = [int(root.group(1))]
+    while todo:
+        n = todo.pop(0)
+        if n in seen or n not in objects:
+            continue
+        seen.add(n)
+        body = pdf[objects[n]:pdf.find(b"endobj", objects[n])]
+        inner = re.search(rb"/Kids\s*\[(.*?)\]", body, re.S)
+        if inner:
+            todo = [int(x) for x in re.findall(rb"([0-9]+) 0 R", inner.group(1))] + todo
+        else:
+            kids.append(n)
+    number = {n: i for i, n in enumerate(kids, 1)}
+    out = {}
+    for name, page in re.findall(rb"/([A-Za-z][A-Za-z0-9]*)\s*\[\s*([0-9]+) 0 R\s*/XYZ", pdf):
+        if int(page) in number:
+            out[name.decode()] = number[int(page)]
+    return out
+
+
+def book_pdf(render, browser_path=None):
+    """The book as a PDF, printed by the installed browser with the network switched off. It is printed twice: the
+    first print shows on which page each check stands, the second carries these numbers in the lists."""
+    import seo_http
+    with seo_http.Browser(browser_path, offline=True) as b:
+        def show(pages):
+            path = os.path.join(b.profile, "book.html")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(render(pages))
+            return b.print_file(path)
+        first = show(None)
+        pages = _page_numbers(first)
+        return show(pages) if pages else first
+
+
+def render_book(model, out_dir, proof=None, utc_offset=None, browser_path=None, overwrite=True):
+    """Write book.html, and book.pdf when a browser is installed. Returns (files written, lines to tell the user)."""
+    em.validate_model(model, em.load_catalogue())
+    zone, data = _zone(utc_offset) if utc_offset else None, load_proof(proof)
+    render = lambda pages: _Book(model, data, zone, pages).html()   # noqa: E731
+    os.makedirs(out_dir, exist_ok=True)
+    em.write_bytes_atomic(os.path.join(out_dir, "book.html"), render(None).encode("utf-8", "replace"), overwrite)
+    import seo_http
+    try:
+        em.write_bytes_atomic(os.path.join(out_dir, "book.pdf"), book_pdf(render, browser_path), overwrite)
+    except seo_http.BrowserError as e:
+        return ["book.html"], [f"book.pdf was not made: {e}. Open book.html in a browser, choose Print, then Save as PDF."]
+    return ["book.html", "book.pdf"], []
+
+
 RENDERERS = {"html": render_html, "pdf": render_pdf, "docx": render_docx, "md": render_markdown,
              "json": render_json, "csv": render_csv}
 
@@ -1856,6 +2397,8 @@ def output_names(formats, detail="both"):
     is report-full.<format>; JSON and CSV hold all the data, so they have one version."""
     out = []
     for fmt in formats:
+        if fmt == BOOK:
+            continue
         if fmt in ("json", "csv"):
             out.append((FILE_NAMES[fmt], fmt, None))
             if fmt == "csv":
@@ -1882,9 +2425,9 @@ def render_all(model, out_dir, formats=FORMATS, overwrite=True, detail="both"):
 
 def parse_formats(text):
     fmts = [f.strip().lower() for f in (text or "").split(",") if f.strip()]
-    bad = [f for f in fmts if f not in FORMATS]
+    bad = [f for f in fmts if f not in FORMATS + (BOOK,)]
     if bad or not fmts:
-        raise em.ModelError([f"unknown format(s): {', '.join(bad) or '(none)'}; choose from {', '.join(FORMATS)}"])
+        raise em.ModelError([f"unknown format(s): {', '.join(bad) or '(none)'}; choose from {', '.join(FORMATS + (BOOK,))}"])
     return list(dict.fromkeys(fmts))
 
 
@@ -1892,18 +2435,33 @@ def main(argv=None):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
     ap = argparse.ArgumentParser(description="Render one report model to HTML, PDF, DOCX, Markdown, JSON and CSV (offline).")
-    ap.add_argument("--input", required=True, help="scan.json, findings.json or a report model")
-    ap.add_argument("--out-dir", required=True, help="folder for the reports (created when missing)")
-    ap.add_argument("--formats", default=",".join(FORMATS), help="comma-separated: " + ",".join(FORMATS))
+    ap.add_argument("--input", help="scan.json, findings.json or a report model")
+    ap.add_argument("--out-dir", help="folder for the reports (created when missing)")
+    ap.add_argument("--formats", default=",".join(FORMATS), help="comma-separated: " + ",".join(FORMATS) + "; and book (the check book: one page for each answered check)")
     ap.add_argument("--detail", choices=DETAILS + ("both",), default="both",
                     help="short: report.* with what most readers need; full: report-full.* with every check; both (default)")
     ap.add_argument("--coverage", help="coverage.json from coverage_check.py verify")
     ap.add_argument("--findings", help="findings.json (model findings)")
     ap.add_argument("--overwrite", action="store_true", help="replace report files that already exist in --out-dir")
+    ap.add_argument("--proof", help="folder with pictures and proof.json from seo_scan.py --browser (for the book)")
+    ap.add_argument("--utc-offset", help="time zone for the times in the book, for example +05:30 (default: as recorded)")
+    ap.add_argument("--browser-path", help="program file of the browser that prints book.pdf, when it is not found by itself")
+    ap.add_argument("--add-picture", metavar="FILE", help="add one picture to the --proof folder and stop")
+    ap.add_argument("--page", help="with --add-picture: the web address that the picture shows")
+    ap.add_argument("--taken-at", help="with --add-picture: when it was taken, for example 2026-12-27T10:47:11+05:30")
+    ap.add_argument("--checks", help="with --add-picture: the checks that it proves, for example F194,F195")
+    ap.add_argument("--caption", help="with --add-picture: what it shows, in a few words")
+    ap.add_argument("--picture-from", help="with --add-picture: who or what made it, for example \"the site owner\"")
+    ap.add_argument("--official-tool", choices=[t[0] for t in OFFICIAL_TOOLS], help="with --add-picture: the official tool whose result it shows")
     a = ap.parse_args(argv)
     try:
+        if a.add_picture:
+            print("Added " + add_picture(a))
+            return 0
+        if not a.input or not a.out_dir:
+            ap.error("--input and --out-dir are required")
         fmts = parse_formats(a.formats)
-        names = [n for n, _f, _d in output_names(fmts, a.detail)]
+        names = [n for n, _f, _d in output_names(fmts, a.detail)] + (["book.html", "book.pdf"] if BOOK in fmts else [])
         if os.path.islink(a.out_dir):
             raise em.ModelError([f"{a.out_dir} is a link; give a normal folder"])
         why = [w for w in (em.output_problem(os.path.join(a.out_dir, n), a.overwrite) for n in names) if w]
@@ -1911,7 +2469,10 @@ def main(argv=None):
             raise em.ModelError(why)
         model = em.model_from_files(a.input, coverage=a.coverage, findings=a.findings)
         try:
-            written = render_all(model, a.out_dir, fmts, a.overwrite, a.detail)
+            written, tell = render_all(model, a.out_dir, fmts, a.overwrite, a.detail), []
+            if BOOK in fmts:
+                more, tell = render_book(model, a.out_dir, a.proof, a.utc_offset, a.browser_path, a.overwrite)
+                written += more
         except FileExistsError as e:
             raise em.ModelError([f"{e} already exists; choose a new folder, or add --overwrite to replace it"])
     except em.ModelError as e:
@@ -1925,6 +2486,8 @@ def main(argv=None):
     print(json.dumps({"run_id": model["manifest"]["run_id"], "written": written,
                       "findings": model["summary"]["findings"], "actions": model["summary"]["actions"],
                       "run_state": model["manifest"]["run_state"]}, indent=1))
+    for line in tell:
+        print(line, file=sys.stderr)
     return 0
 
 

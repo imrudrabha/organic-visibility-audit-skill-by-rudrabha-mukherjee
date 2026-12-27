@@ -11,6 +11,7 @@ REPO = Path(__file__).resolve().parent.parent
 SCRIPTS = REPO / "shared" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 import seo_scan as s   # noqa: E402
+import seo_http   # noqa: E402
 
 O = "https://example.test"
 HTML = {"content-type": "text/html; charset=utf-8"}
@@ -392,6 +393,83 @@ class WholeScan(unittest.TestCase):
         for fid in ("F161", "F196", "F250"):
             self.assertEqual(ids.count(fid), 1, fid)
         self.assertNotIn("F140", ids)
+
+
+def view(**change):
+    """One page's facts as the browser gives them, without a fault."""
+    v = {"title": "T", "canonical": O + "/", "robots": "", "description": "D", "h1": ["H"], "viewport": "width=device-width", "lang": "en",
+         "text_length": 1000, "links": 10, "wider_by": 0, "text_parts": 20, "low_contrast": 0, "low_contrast_examples": [],
+         "contrast_not_clear": 0, "text_under_12px": 0, "controls": 5, "small_controls": 0, "covered": 0, "cover_text": "", "shadow_text": 0,
+         "fonts": [], "main_part_ms": 300, "main_part": "h1", "layout_shift": 0, "long_tasks": 0, "longest_task_ms": 0, "loaded_ms": 400,
+         "script_kb": 1, "style_kb": 1, "kilobytes": 9, "script_errors": [], "failed_files": [], "refused_by_this_tool": [], "uncompressed": [],
+         "no_cache_rule": [], "files": [O + "/a.js"], "tab_steps": [{"part": "a", "text": "Home", "visible": True}]}
+    return dict(v, **change)
+
+
+class BrowserChecks(unittest.TestCase):
+    """The checks that --browser adds. The verdicts are tested without a browser, from facts as a browser gives them."""
+
+    def results(self, phone=None, computer=None, plain=None, groups=None):
+        page = {"url": O + "/", "views": {"phone": view(**phone or {}), "computer": view(**computer or {}), "no-scripts": view(**plain or {})}}
+        return by_id(seo_http.browser_results([page], groups, "Chrome 1"))
+
+    def test_page_without_faults(self):
+        r = self.results(groups=s.parse_robots("User-agent: *\nAllow: /\n")[0])
+        self.assertEqual(len(r), 19)
+        self.assertEqual({x["status"] for x in r.values()}, {"PASS", "INFO"})
+        for x in r.values():
+            self.assertEqual((x["evidence"]["tested_in"], x["evidence"]["browser"]), ("browser", "Chrome 1"))
+
+    def test_faults(self):
+        for fid, facts in (("F167", {"plain": {"text_length": 100}}), ("F169", {"plain": {"title": "Loading"}}), ("F172", {"plain": {"links": 0}}),
+                           ("F170", {"phone": {"h1": []}}), ("F171", {"phone": {"wider_by": 90}}), ("F085", {"phone": {"wider_by": 90}}),
+                           ("F086", {"phone": {"covered": 60, "cover_text": "We use cookies"}}), ("F084", {"computer": {"low_contrast": 2}}),
+                           ("F173", {"computer": {"failed_files": [[O + "/no.jpg", 404]]}}),
+                           ("F188", {"computer": {"fonts": [{"family": "A", "display": "block"}]}}), ("F190", {"computer": {"uncompressed": [O + "/a.js"]}})):
+            with self.subTest(fid):
+                self.assertEqual(self.results(**facts)[fid]["status"], "WARN")
+        barred = self.results(groups=s.parse_robots("User-agent: *\nDisallow: /a.js\n")[0])["F101"]
+        self.assertEqual((barred["status"], barred["evidence"]["blocked_for_googlebot"]), ("WARN", [O + "/a.js"]))
+
+    def test_errors_beside_refused_requests_are_no_verdict(self):
+        r = self.results(computer={"script_errors": ["x"], "refused_by_this_tool": ["example.test: sends data"]})
+        self.assertEqual(r["F173"]["status"], "INFO")
+
+    def test_page_that_was_not_fully_opened_gives_no_result(self):
+        self.assertEqual(seo_http.browser_results([{"url": O + "/", "views": {"phone": view()}}]), [])
+
+    def test_request_rules(self):
+        b = object.__new__(seo_http.Browser)
+        b.offline, b.hosts = False, {}
+        self.assertEqual(b.refusal("https://1.1.1.1/", "POST"), "sends data")
+        for url in ("http://127.0.0.1/", "http://10.0.0.1/", "http://169.254.169.254/latest/", "http://[::1]/"):
+            self.assertIn("not allowed", b.refusal(url, "GET"), url)
+        self.assertIsNone(b.refusal("https://1.1.1.1/", "GET"))
+        b.offline = True
+        self.assertEqual(b.refusal("https://1.1.1.1/", "GET"), "offline")
+
+    def test_no_browser_stops_with_a_clear_message(self):
+        with mock.patch.object(seo_http, "find_browser", lambda path=None: None), self.assertRaises(seo_http.BrowserError):
+            seo_http.Browser()
+
+
+class OutsideLinks(unittest.TestCase):
+    def check(self, answers, links):
+        def fetch(url, method="GET", **_more):
+            return {"status": answers.get(url)}
+        with mock.patch.object(seo_http, "fetch", fetch):
+            return seo_http.outside_link_checks({u: O + "/" for u in links}, 10)
+
+    def test_only_gone_pages_are_broken(self):
+        r = self.check({"https://a.test/": 200, "https://b.test/": 404, "https://c.test/": 403},
+                       ["https://a.test/", "https://b.test/", "https://c.test/", "https://d.test/"])
+        self.assertEqual(r["status"], "WARN")
+        self.assertEqual([x["link"] for x in r["evidence"]["broken_outside_links"]], ["https://b.test/"])
+        self.assertEqual(len(r["evidence"]["outside_links_not_clear"]), 2)
+
+    def test_youtube_is_never_opened(self):
+        r = self.check({}, ["https://www.youtube.com/watch?v=x", "https://youtu.be/x"])
+        self.assertEqual((r["status"], r["evidence"]["outside_links_opened"]), ("INFO", 0))
 
 
 if __name__ == "__main__":

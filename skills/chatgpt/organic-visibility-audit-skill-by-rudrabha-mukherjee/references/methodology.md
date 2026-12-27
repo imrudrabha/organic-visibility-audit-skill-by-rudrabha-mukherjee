@@ -21,7 +21,7 @@ Contents: 1 Principles. 2 Evidence classes, confidence and severity. 3 Pipeline.
 | Evidence class | Meaning |
 |---|---|
 | Verified | Confirmed by a deterministic check or a live official source that the auditor read, dated. `coverage_check.py` checks only the form of this evidence (address, host, date), not its content, so name the exact page and what it says. This is the auditor's own evidence class; it counts as *cited* only when its evidence names a dated source in the required form (an https address plus the read date, or a named file plus the date); evidence that only points to `scan.json` counts as auto-checked. Cited means the source is named, not that it was checked against the finding. |
-| Observed | Seen directly in fetched HTML, headers or a screenshot. |
+| Observed | Seen directly in fetched HTML, headers, a browser test or a dated screenshot. |
 | Derived | Calculated from observed data (for example counts, ratios). |
 | Estimated | A lab sample or third-party estimate (label the tool). |
 | Inferred | Reasoned from indirect evidence. State the reasoning. |
@@ -46,7 +46,7 @@ Confidence: High, Medium, Low; where the evidence is insufficient, use NOT-VERIF
 
 ## 4. Token and cost efficiency rules
 
-- **Scripts do the bulk.** Up to 129 factor IDs are labelled by `seo_scan.py` without any AI model (the 120 factors marked `SCRIPT-*`, plus 9 first signals for factors whose main method is model review or rendering: F048, F074, F075, F083, F099, F114, F384, F398, F401). The model reads a compact JSON summary. The scanner gives no result where the page has nothing to test (for example F060 without FAQ markup); `start` marks these TO-DO. Some scanner results stay NOT-VERIFIABLE by design (for example F105, IndexNow notifications, which only the owner's logs show; F104 without `--indexnow-key`), and the crawl checks (F021, F024, F027 and others) need `--crawl`. The 32 `SCRIPT-*` field checks are not implemented in the scanner yet: review them or mark them not verifiable.
+- **Scripts do the bulk.** Up to 129 factor IDs are labelled by `seo_scan.py` without any AI model (the 120 factors marked `SCRIPT-*`, plus 9 first signals for factors whose main method is model review or rendering: F048, F074, F075, F083, F099, F114, F384, F398, F401). With `--browser` and an installed Chrome, Chromium or Edge, the page tests label 18 more (147 in all): F084 to F086, F101, F167 to F174, F177, F184, F185, F187, F188 and F190, and they measure F083 as well. The model reads a compact JSON summary. The scanner gives no result where the page has nothing to test (for example F060 without FAQ markup); `start` marks these TO-DO. Some scanner results stay NOT-VERIFIABLE by design (for example F105, IndexNow notifications, which only the owner's logs show; F104 without `--indexnow-key`), and the crawl checks (F021, F024, F027 and others) need `--crawl`. The 32 `SCRIPT-*` field checks are not implemented in the scanner yet: review them or mark them not verifiable.
 - **Extract, do not paste.** Never put a full HTML page in the conversation. Use the scanner output and a short text extract.
 - **Batch by category.** Assess related factors in one pass (one category from `parameters.csv` at a time).
 - **Fetch once per purpose.** Reuse `scan.json` for every later step. `scan.json` holds only short masked extracts: the title, the meta description, social-card values and a short sample of headings, not the page text, so the model review may open each reviewed page once per view (page code, desktop, mobile). Do not open the same view twice in one audit.
@@ -102,5 +102,6 @@ Resolution: for each blind spot, give (a) why it matters, (b) the exact data nee
 - [ ] Page-level and site-level findings are kept apart.
 - [ ] Myth-guard factors (`myth_guard = yes`) are not used as reasons to change a site.
 - [ ] No personal data in the report (names of private people, e-mail addresses, phone numbers, ID numbers). The scanner masks e-mail addresses, phone numbers and some ID formats, but not names; check the scanner extracts and the model text.
+- [ ] Every picture is real, shows its page, date and time, and was looked at before sharing.
 - [ ] Limitations section lists every Not verifiable item with its resolver.
 - [ ] Credit line (`report-template.md`, section 10) added unless the operator removed it.

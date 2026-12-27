@@ -22,7 +22,8 @@
    - reviews the content;
    - counts the factors that have a status, lists those still unassessed, and reports separately how many cite dated evidence;
    - replies with a short plain report: how many checks gave a pass or fix result, the real counts and the top three jobs, then the short credit line;
-   - offers the report as a file (PDF, Word, Markdown or web page) and makes it only if you say yes. You get two files: a short report to share, and a full report with every check.
+   - offers the report as a file (PDF, Word, Markdown or web page) and makes it only if you say yes. You get two files: a short report to share, and a full report with every check;
+   - makes the check book if you ask for proof or screenshots: one page for each answered check, with dated pictures where your app can use a browser.
 4. For a YouTube channel, ask: *"Give me the YouTube owner checklist for my channel @handle"* (section 5).
 
 ## 3. Your first audit with the scripts
@@ -47,6 +48,16 @@ python shared/scripts/coverage_check.py verify --scan scan.json --out coverage.j
 # A short report (report.pdf) and a full report (report-full.pdf)
 python shared/scripts/report_render.py --input scan.json --coverage coverage.json --out-dir report --formats pdf
 ```
+
+**The check book.** With Chrome, Chromium or Edge on your computer, the scan can also test pages in the browser and take dated pictures. The book then has one page for each answered check, with its proof:
+
+```bash
+python shared/scripts/seo_scan.py --url https://example.org --crawl 10 --browser 10 --proof proof --out scan.json
+python shared/scripts/coverage_check.py verify --scan scan.json --out coverage.json
+python shared/scripts/report_render.py --input scan.json --coverage coverage.json --out-dir report --formats book --proof proof
+```
+
+It writes `report/book.html` (one file) and `report/book.pdf`. The scripts alone give a status to up to 147 of the 411 checks; your AI assistant adds the rest. Add a picture of your own, such as a PageSpeed Insights result, with `report_render.py --add-picture` (see `--help`).
 
 No internet? Save the page as HTML and run:
 

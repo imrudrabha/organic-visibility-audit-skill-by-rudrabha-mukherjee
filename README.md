@@ -6,7 +6,7 @@
 
 **Organic Visibility Audit Skill is a free, open-source audit tool for SEO (Search Engine Optimisation), AEO (Answer Engine Optimisation) and GEO (Generative Engine Optimisation).** It works inside AI assistants that read Agent Skills, the open skill format. It checks how well search engines and AI answer tools can find, read and cite a website, and explains in plain words what to fix first. It also covers local, image and video SEO, and has a YouTube owner checklist.
 
-Version 1.3.2 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How it works](docs/architecture.md) · [FAQ](docs/faq.md) · [Known limitations](docs/known-limitations.md)
+Version 1.4.0 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How it works](docs/architecture.md) · [FAQ](docs/faq.md) · [Known limitations](docs/known-limitations.md)
 
 ## At a glance
 
@@ -14,10 +14,10 @@ Version 1.3.2 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How
 |---|---|
 | **Price** | Free and open source |
 | **What it covers** | 411 website factors, 41 field checks and a YouTube owner checklist of 66 factors |
-| **How it checks** | Python scripts collect evidence first and can give a status to up to 129 of the 411 factors. Your AI assistant, live search and your own data help with the rest |
+| **How it checks** | Python scripts collect evidence first and can give a status to up to 129 of the 411 factors, or 147 with a browser on your computer. Your AI assistant, live search and your own data help with the rest |
 | **Sources** | 339 source records: official pages and standards |
 | **What you need** | An AI assistant that reads Agent Skills. The scripts need Python 3.8 or newer, with no API key and nothing else to install |
-| **What you get** | A plain report: real counts, the top three jobs and a checklist. No score and no ranking promise |
+| **What you get** | A plain report: real counts, the top three jobs and a checklist. If you ask, also the check book: one page for each answered check, with dated screenshots as proof. No score and no ranking promise |
 | **Licence** | Apache-2.0 for code, CC BY 4.0 for documents |
 
 **Use it for:** a careful check of a website you own, a list of what to fix first, and a check of whether AI crawlers can reach your pages.
@@ -32,9 +32,9 @@ Version 1.3.2 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How
 
    | Your app | 1. Download | 2. Upload it here | Help | Video (optional) |
    |---|---|---|---|---|
-   | Claude | [Claude zip](https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/releases/download/v1.3.2/organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.3.2.zip) | [claude.ai/plugins](https://claude.ai/plugins) | [Claude help](https://support.claude.com/en/articles/12512180-use-skills-in-claude) | [What are skills?](https://www.youtube.com/watch?v=bjdBVZa66oU) |
-   | ChatGPT | [ChatGPT zip](https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/releases/download/v1.3.2/organic-visibility-audit-skill-by-rudrabha-mukherjee-chatgpt-v1.3.2.zip) | Sidebar: **Plugins > Skills** | [ChatGPT help](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) | [Plugins & Skills](https://www.youtube.com/watch?v=5QPBVrAAdBk) |
-   | Gemini | [Gemini app zip](https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/releases/download/v1.3.2/organic-visibility-audit-skill-by-rudrabha-mukherjee-gemini-app-v1.3.2.zip) | [gemini.google.com/customize/skills](https://gemini.google.com/customize/skills) | [Gemini help](https://support.google.com/gemini/answer/17094296) | |
+   | Claude | [Latest release](https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/releases/latest): the zip with `-claude-` in its name | [claude.ai/plugins](https://claude.ai/plugins) | [Claude help](https://support.claude.com/en/articles/12512180-use-skills-in-claude) | [What are skills?](https://www.youtube.com/watch?v=bjdBVZa66oU) |
+   | ChatGPT (Business, Enterprise, Healthcare and Edu plans) | [Latest release](https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/releases/latest): the zip with `-chatgpt-` in its name | Sidebar: **Plugins > Skills** | [ChatGPT help](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) | [Plugins & Skills](https://www.youtube.com/watch?v=5QPBVrAAdBk) |
+   | Gemini | [Latest release](https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/releases/latest): the zip with `-gemini-app-` in its name | [gemini.google.com/customize/skills](https://gemini.google.com/customize/skills) | [Gemini help](https://support.google.com/gemini/answer/17094296) | |
 
    On a phone, upload the Gemini file at gemini.google.com in your web browser: the Gemini mobile app cannot upload skill files yet.
 
@@ -54,6 +54,14 @@ Version 1.3.2 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How
    ```
 
 3. **Read the report.** It starts in plain words: what is wrong, why it matters, what to do first and who should do it. The full report (PDF, Word, Markdown or web page) is made only if you ask for it.
+
+   For every check with its proof, ask for the **check book**:
+
+   ```text
+   Audit the organic visibility of https://example.org and make the check book with screenshots.
+   ```
+
+   Screenshots need Chrome, Chromium or Edge on the computer that runs the scripts. Without one, the book shows page code and test results as proof.
 
 Audit only sites you own or are allowed to audit. Search engines decide rankings; the skill gives evidence-based advice.
 
@@ -110,18 +118,20 @@ python shared/scripts/seo_scan.py --url https://example.org --crawl 10 --out sca
 python shared/scripts/coverage_check.py verify --scan scan.json --out coverage.json
 ```
 
+For the check book with screenshots: [your first audit with the scripts](docs/getting-started.md#3-your-first-audit-with-the-scripts).
+
 ## Check a download
 
 Each release is built from its version tag by the [release workflow](.github/workflows/release.yml) on a GitHub-hosted runner. Before you unpack or upload a release file:
 
 1. **Checksum** (a digital fingerprint of the file). Compare the zip's SHA-256 with its line in `SHA256SUMS.txt` from the same release.
-   - Windows (PowerShell): `Get-FileHash "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.3.2.zip" -Algorithm SHA256`
-   - macOS: `shasum -a 256 "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.3.2.zip"`; Linux: `sha256sum "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.3.2.zip"`
+   - Windows (PowerShell): `Get-FileHash "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.4.0.zip" -Algorithm SHA256`
+   - macOS: `shasum -a 256 "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.4.0.zip"`; Linux: `sha256sum "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.4.0.zip"`
    - Use the name of the file you downloaded.
-2. **Build record** (needs the [GitHub CLI](https://cli.github.com/), signed in). Use the name of the file you downloaded, and the release tag if it is not `v1.3.2`:
+2. **Build record** (needs the [GitHub CLI](https://cli.github.com/), signed in). Use the name of the file you downloaded, and the release tag if it is not `v1.4.0`:
 
    ```text
-   gh attestation verify "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.3.2.zip" --repo imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee --signer-workflow imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/.github/workflows/release.yml --source-ref refs/tags/v1.3.2 --deny-self-hosted-runners
+   gh attestation verify "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.4.0.zip" --repo imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee --signer-workflow imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/.github/workflows/release.yml --source-ref refs/tags/v1.4.0 --deny-self-hosted-runners
    ```
 
 This proves the zip was built by this repository's release workflow from that tag. It does not prove the content is right for you.
@@ -146,6 +156,6 @@ More answers: [full FAQ](docs/faq.md).
 
 Copyright 2026 Rudrabha Mukherjee. Code: [Apache-2.0](LICENSE). Documents and catalogues: [CC BY 4.0](LICENSES/CC-BY-4.0.txt). Details: [NOTICE](NOTICE). Third-party names and marks belong to their respective owners. References identify services and compatible software. This independent project is not affiliated with, endorsed by, or sponsored by those third parties. To the extent permitted by applicable law, the project is provided as is, without warranties, as stated in the applicable licences. To cite, use GitHub's **Cite this repository** button ([CITATION.cff](CITATION.cff)).
 
-Security: [SECURITY.md](SECURITY.md). Privacy: [PRIVACY.md](shared/policies/PRIVACY.md).
+Questions or problems: [contact page](https://rudrabha.com/contact/). Security: [SECURITY.md](SECURITY.md). Privacy: [PRIVACY.md](shared/policies/PRIVACY.md).
 
 Conceived, designed and owned by [Rudrabha Mukherjee](https://rudrabha.com/).
