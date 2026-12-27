@@ -7,6 +7,7 @@ the credit line comments. Synthetic data only (example.test hosts), no network."
 import contextlib
 import copy
 import csv
+import datetime
 import html
 import io
 import json
@@ -157,6 +158,108 @@ class FieldChecks(unittest.TestCase):
         code, rep = verify(findings=[{"id": "F104.99", "status": "INFO", "note": "not a real field check id"}])
         self.assertEqual(code, 2)
         self.assertEqual(rep["quality_problems"][0]["id"], "F104.99")
+
+
+class OneTextForManyChecks(unittest.TestCase):
+    """The same words may answer at most 3 checks; a report never shows such answers as results."""
+    IDS = ("F001", "F061", "F062", "F063", "F064")
+
+    def rows(self, ids, status="PASS", text="https://example.org/{n} read 2026-12-18: Page {n} is clear and correct ({fid})."):
+        return [{"id": fid, "status": status, "evidence_class": "observed", "confidence": "medium",
+                 "evidence" if status in cc.VERDICTS else "note": text.format(n=n, fid=fid)} for n, fid in enumerate(ids, 1)]
+
+    def test_three_are_fine_and_four_are_refused(self):
+        self.assertEqual(verify(findings=self.rows(self.IDS[:3]))[1]["quality_problems"], [])
+        for status in ("PASS", "WARN", "FAIL", "INFO"):
+            code, cov = verify(findings=self.rows(self.IDS[:4], status))
+            self.assertEqual((code, cov["factors_labelled"], len(cov["quality_problems"])), (2, 0, 4), status)
+            self.assertIn("the same words answer 4 checks", cov["quality_problems"][0]["problem"])
+
+    def test_address_number_code_and_check_name_do_not_make_a_text_new(self):
+        names = {r["id"]: r["plain_check"] for r in cc.load_params()}
+        rows = self.rows(self.IDS)
+        for r in rows:
+            r["evidence"] = f"https://example.org/ read 2026-12-18: {names[r['id']]} This was reviewed and is fine."
+        self.assertEqual(set(cc.repeated_answers(rows)), set(self.IDS))
+
+    def test_a_source_without_words_counts_as_the_same_text(self):
+        self.assertEqual(len(cc.repeated_answers(self.rows(self.IDS, text="https://example.org/{n} read 2026-12-18"))), 5)
+
+    def test_what_may_share_its_words(self):
+        for status in ("NOT-VERIFIABLE", "NOT-APPLICABLE"):
+            self.assertEqual(cc.repeated_answers(self.rows(self.IDS, status, "Only the owner can see this.")), {})
+        own = self.rows(self.IDS, text="scan:{fid}=PASS in scan.json, seen again on the page")
+        self.assertEqual(cc.repeated_answers(own), {})
+        background = [r["id"] for r in cc.load_params() if r["check_method"] == "REFERENCE"][:6]
+        self.assertEqual(cc.repeated_answers(self.rows(background, "INFO", "A background check, read for this audit.")), {})
+        one_factor = ["F104"] + [r["id"] for r in cc.load_params() if r["parent"] == "F104"]
+        self.assertEqual(cc.repeated_answers(self.rows(one_factor)), {})
+
+    def test_other_languages(self):
+        words = ("पृष्ठ का शीर्षक स्पष्ट है", "विवरण में सही जानकारी है", "लेखक का नाम दिखता है", "तारीख पृष्ठ पर दी गई है", "संपर्क पता मिलता है")
+        rows = self.rows(self.IDS)
+        for r, w in zip(rows, words):
+            r["evidence"] = "https://example.org/ read 2026-12-18: page " + w
+        self.assertEqual(cc.repeated_answers(rows), {})
+        for r in rows:
+            r["evidence"] = "https://example.org/ read 2026-12-18: page " + words[0]
+        self.assertEqual(len(cc.repeated_answers(rows)), 5)
+
+    def test_fill_changes_nothing(self):
+        with tempfile.TemporaryDirectory() as d:
+            f, a = Path(d, "findings.json"), Path(d, "answers.json")
+            f.write_text(json.dumps(self.rows(self.IDS[:3])), encoding="utf-8")
+            before = f.read_bytes()
+            a.write_text(json.dumps(self.rows(self.IDS[3:4])), encoding="utf-8")
+            r = subprocess.run([sys.executable, "-I", str(SCRIPTS / "coverage_check.py"), "fill", "--findings", str(f), "--answers", str(a)],
+                               capture_output=True, text=True, encoding="utf-8", timeout=120)
+            self.assertEqual((r.returncode, f.read_bytes()), (2, before))
+            self.assertIn("F063: the same words answer 4 checks", r.stderr)
+
+    def test_report_shows_them_as_open_with_and_without_a_coverage_file(self):
+        rows = self.rows(self.IDS)
+        for cov in (None, verify(findings=rows)[1]):
+            m = em.build_model(findings=rows, coverage=cov)
+            self.assertEqual(m["coverage"]["website"]["by_status"]["PASS"], 0)
+            self.assertEqual(m["coverage"]["website"]["unassessed"], 411)
+
+
+class ReportDetails(unittest.TestCase):
+    """Every report, the book and the chat reply start with the website, the time, the AI app and model, and the skill."""
+
+    def run_main(self, *args):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = rr.main(["--input", str(FIX / "clean.scan.json"), *args])
+        return code, out.getvalue(), err.getvalue()
+
+    def test_reports_and_book_start_with_them(self):
+        with tempfile.TemporaryDirectory() as d:
+            code, _out, err = self.run_main("--out-dir", d, "--formats", "md,html,json,book", "--browser-path", os.path.join(d, "none"),
+                                            "--ai-app", "App <b>One</b>", "--ai-model", "Model\n 1", "--utc-offset", "+05:30")
+            self.assertEqual(code, 0, err)
+            for name, end in (("report.md", "At a glance"), ("report-full.md", "At a glance"), ("report.html", "At a glance"), ("book.html", 'id="contents"')):
+                text = Path(d, name).read_text(encoding="utf-8")
+                start = text[:text.index(end)]
+                for part in ("Model 1", "(UTC+05:30), which is ", " UTC", "v" + em.tool_version(), "www.example.test"):
+                    self.assertIn(part, start, name)
+                self.assertNotIn("<b>One</b>", start)
+            made = json.loads(Path(d, "report.json").read_text(encoding="utf-8"))["manifest"]
+            self.assertEqual((made["made_by"]["model"], made["generated_at"][-6:]), ("Model 1", "+05:30"))
+
+    def test_chat_start(self):
+        before = datetime.datetime.now(datetime.timezone.utc).replace(second=0, microsecond=0)
+        code, out, err = self.run_main("--chat-start", "--ai-app", "App One", "--utc-offset", "-04:00")
+        self.assertEqual(code, 0, err)
+        lines = out.strip().split("\n")
+        self.assertEqual([x.split(":**")[0].strip("*") for x in lines], ["Website", "Reply written", "AI app", "AI model", "Skill"])
+        self.assertIn("App One", lines[2])
+        self.assertIn("not stated", lines[3])          # an unknown name is never guessed
+        shown = datetime.datetime.strptime(re.search(r"which is (.+) UTC", lines[1]).group(1), "%d %B %Y, %H:%M").replace(tzinfo=datetime.timezone.utc)
+        self.assertLess(abs((shown - before).total_seconds()), 180)
+
+    def test_long_names_are_refused(self):
+        self.assertEqual(self.run_main("--chat-start", "--ai-model", "x" * 81)[0], 2)
 
 
 class CitedCounts(unittest.TestCase):
@@ -369,6 +472,19 @@ class CheckBook(unittest.TestCase):
         for page in re.findall(r"<article .*?</article>", text, re.S):
             shown = "://" in page[:page.index('<div class="two">')] or 'class="kv"' in page or "<figure" in page
             self.assertEqual("No picture, test result or page address was recorded" in page, not shown, page[:400])
+
+    def test_text_for_the_reader_has_no_codes_or_file_names(self):
+        self.assertEqual(rr._plain_text("Seen in file:scan.json and proof/picture-002.jpg (B11/B20)."), "Seen in the scan results and the pictures.")
+        self.assertEqual(rr._plain_text("A B2B shop (since 2001) sells vitamin B12."), "A B2B shop (since 2001) sells vitamin B12.")
+        self.assertEqual(rr._SOURCE_FIRST.sub("", "file:scan.json 2026-12-28: robots.txt answers."), "robots.txt answers.")
+        self.assertEqual([rr._capital(x) for x in ("the page", "robots.txt answers", "iPhone users", "https://a.test/ is")],
+                         ["The page", "robots.txt answers", "iPhone users", "https://a.test/ is"])
+
+    def test_open_points_with_the_same_words_stand_together(self):
+        hows = {}
+        for need, how in rr.TRIED_REASON.values():
+            hows.setdefault(how, set()).add(need)
+        self.assertEqual({h: n for h, n in hows.items() if len(n) > 1}, {})
 
     def test_official_tool_result(self):
         self.assertEqual(self.add("--official-tool", "pagespeed", "--picture-from", "PageSpeed Insights by Google")[0], 0)

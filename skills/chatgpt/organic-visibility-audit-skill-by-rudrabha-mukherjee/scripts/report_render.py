@@ -171,7 +171,7 @@ TRIED_REASON = {
     "MODEL-REVIEW": ("facts that the public pages do not show", "Share the facts"),
     "RENDER": ("a browser test that was not possible here", "Open the pages in a browser and note what shows"),
     "FIELD-DATA": ("speed data from real visitors, which is not public for this site", "Share a Search Console Core Web Vitals or PageSpeed Insights real-user report"),
-    "SCRIPT-HTML": ("facts that the page code does not show", "Share the facts"),
+    "SCRIPT-HTML": ("facts that the public pages do not show", "Share the facts"),
     "SCRIPT-HTTP": ("records or keys that only you have", "Share the record that is named"),
     "SCRIPT-CRAWL": ("pages that this audit did not read", "Run the scan again with a larger page crawl"),
 }
@@ -201,6 +201,9 @@ CLOSING_TEXT = "A free, open-source project. Scan the code, or open:"
 # The page text a reader sees never carries factor IDs or status codes: they are for the web developer's part.
 _ID_GROUP = re.compile(r"\s*\([^()]*\bF\d{3}(?:\.\d{2})?\b[^()]*\)")
 _ID_BARE = re.compile(r"\bF\d{3}(?:\.\d{2})?\b")
+# codes and file names of this tool: a blind-spot code in brackets, scan.json, proof/picture-002.jpg
+_BLIND_SPOT = re.compile(r"\s*\((?:see )?(?:blind[- ]spots? )?B[0-9]{2}(?:\s*(?:[/,]|and)\s*B[0-9]{2})*\)")
+_FILE_NAME = re.compile(r"\b(?:file:)?(?:\S*/)?(?:picture-[0-9]{3}\.(?:jpe?g|png)|scan\.json)\b")
 _STATUS_WORD = re.compile(r"\b(NOT-VERIFIABLE|NOT-APPLICABLE|PASS|WARN|FAIL)\b")
 _STATUS_PLAIN_WORD = {"NOT-VERIFIABLE": "not checkable", "NOT-APPLICABLE": "does not apply", "PASS": "passed",
                       "WARN": "needs work", "FAIL": "problem"}
@@ -211,6 +214,8 @@ def _plain_text(text):
     """Text for the reader's part: factor IDs and status codes taken out, spaces tidied."""
     s = _ID_GROUP.sub("", clean(text))
     s = _ID_BARE.sub("", s)
+    s = _BLIND_SPOT.sub("", s)
+    s = _FILE_NAME.sub(lambda m: "the pictures" if "picture" in m.group(0) else "the scan results", s)
     s = _STATUS_WORD.sub(lambda m: _STATUS_PLAIN_WORD[m.group(1)], s)
     return re.sub(r"\s+([,.;:])", r"\1", " ".join(s.split()))
 
@@ -240,7 +245,7 @@ def _plain_of(f, cat):
 
 
 MAX_WHY = 240
-_SOURCE_FIRST = re.compile(r"^https?://\S+,? (?:read|checked|opened)(?: on)? [0-9]{4}-[0-9]{2}-[0-9]{2}\s*[:,.-]\s*")
+_SOURCE_FIRST = re.compile(r"^(?:https?://|file:)\S+,? (?:(?:read|checked|opened)(?: on)? )?[0-9]{4}-[0-9]{2}-[0-9]{2}\s*[:,.-]\s*")
 _READ_PAGE = re.compile(r"(https?://[^\s<>\"')\]]+)[^0-9]{0,40}?([0-9]{4}-[0-9]{2}-[0-9]{2})")
 
 
@@ -559,7 +564,8 @@ def outline(model, detail="full"):
     full = detail == "full"
     man, cov, summ = model["manifest"], model["coverage"], model["summary"]
     R = reader(model)
-    B = [("meta", R["meta"]), ("title", REPORT_TITLE), ("chips", R["chips"]), ("note", SCOPE_NOTE),
+    B = [("meta", R["meta"]), ("title", REPORT_TITLE),
+         ("table", "Report details", ["Detail", "Value"], [list(r) for r in details(man)], [0.2, 0.8]), ("chips", R["chips"]), ("note", SCOPE_NOTE),
          ("note", FULL_NOTE if full else SHORT_NOTE)]
     B.append(("h2", "At a glance", "glance"))
     B.append(("hero", R["hero"]))
@@ -686,6 +692,43 @@ def _plain_time(iso, zone_of=None):
     off = d.strftime("%z")
     off = f"UTC{off[:3]}:{off[3:]}" if off else "time zone not recorded"
     return f"{d.day} {d.strftime('%B %Y, %H:%M')} ({off})"
+
+
+def _two_times(iso):
+    """A time with its time zone and, when that is not UTC, the same moment in UTC."""
+    text = _plain_time(iso)
+    try:
+        d = datetime.datetime.fromisoformat(iso)
+    except (TypeError, ValueError):
+        return text
+    if d.tzinfo is None:
+        return text
+    if not d.utcoffset():
+        return text.replace("(UTC+00:00)", "UTC")
+    u = d.astimezone(datetime.timezone.utc)
+    return f"{text}, which is {u.day} {u.strftime('%B %Y, %H:%M')} UTC"
+
+
+def details(man, made="Report made"):
+    """[(name, value)] for the start of every report and of the chat reply. The names of the AI app and the model are
+    given by the app or the user: a script cannot check them, so a missing name is shown as not stated."""
+    by = man.get("made_by") if isinstance(man.get("made_by"), dict) else {}
+    return [("Website", (man.get("inputs") or {}).get("target") or "not recorded"),
+            (made, _two_times(man["generated_at"])),
+            ("AI app", by.get("app") or "not stated"), ("AI model", by.get("model") or "not stated"),
+            ("Skill", f"{CREDIT[:-1]} v{man['tool_version']}")]
+
+
+def _name(text, option):
+    """The name of an app or a model as one short line."""
+    text = " ".join(clean(text or "").split())
+    if len(text) > 80:
+        raise em.ModelError([f"{option} must be a short name (at most 80 characters)"])
+    return text
+
+
+def _made_by(a):
+    return {"app": _name(a.ai_app, "--ai-app"), "model": _name(a.ai_model, "--ai-model")}
 
 
 def _headline(model):
@@ -1903,15 +1946,15 @@ BOOK_CSS = f"""
 .pg{{break-before:page}}.dark{{page:dark;background:#0a0a0a;color:#fff;height:250mm;padding:18mm 16mm;overflow:hidden}}
 h2{{font-size:28pt;line-height:1.08;letter-spacing:-.5pt;padding-bottom:4mm;margin-bottom:5mm;border-bottom:1.6mm solid {SAFFRON};overflow-wrap:anywhere}}h2.mid{{font-size:22pt;padding-bottom:3mm;margin-bottom:4mm}}h3{{font-size:18.5pt;line-height:1.15;margin:3mm 0 2.6mm}}h4{{font-size:11pt;margin:0 0 1mm}}
 .lead{{font-size:14pt;margin-bottom:4mm}}.small{{font-size:10.5pt;color:#333;margin-top:3mm}}.mt{{margin-top:6mm}}ul,ol{{padding-left:6mm}}
-.cover .top{{color:{SAFFRON};font-weight:700;font-size:16pt}}.cover h1{{font-size:44pt;letter-spacing:-1.2pt;line-height:1.02;margin:40mm 0 7mm;overflow-wrap:anywhere}}.cover h1.long{{font-size:27pt}}.cover .sub{{font-size:21pt;line-height:1.25}}
-.cover dl{{margin-top:22mm;border-top:.6mm solid {SAFFRON}}}.cover dl div{{display:flex;justify-content:space-between;gap:6mm;border-bottom:.25mm solid #555;padding:3mm 0;font-size:13pt}}.cover dt{{color:#ddd}}.cover dd{{font-weight:700;text-align:right}}.cover .by{{margin-top:16mm;font-size:13pt;font-weight:700}}
+.cover .top{{color:{SAFFRON};font-weight:700;font-size:16pt}}.cover h1{{font-size:44pt;letter-spacing:-1.2pt;line-height:1.02;margin:26mm 0 7mm;overflow-wrap:anywhere}}.cover h1.long{{font-size:27pt}}.cover .sub{{font-size:21pt;line-height:1.25}}
+.cover dl{{margin-top:14mm;border-top:.6mm solid {SAFFRON}}}.cover dl div{{display:flex;justify-content:space-between;gap:6mm;border-bottom:.25mm solid #555;padding:3mm 0;font-size:13pt}}.cover dt{{color:#ddd;white-space:nowrap}}.cover dd{{font-weight:700;text-align:right}}.cover .by{{margin-top:16mm;font-size:13pt;font-weight:700}}
 .op{{padding-top:62mm}}.op>p:first-child{{color:{SAFFRON};font-weight:700;font-size:17pt;margin-bottom:3mm}}.op h2{{font-size:38pt}}.op dl{{display:flex;flex-wrap:wrap;gap:5mm 9mm;margin-top:16mm}}.op dt{{font-size:34pt;font-weight:700;line-height:1}}.op dd{{font-size:12pt}}.op .o dt{{color:{SAFFRON}}}
 svg.st{{width:8mm;height:8mm;flex:none;display:block}}.hd{{display:flex;align-items:center;gap:3mm;font-size:11pt}}.hd span{{flex:1;font-weight:700}}.hd small{{font-weight:400;color:#555;margin-left:3mm;font-size:9.5pt}}.hd em{{font-style:normal;font-weight:700;border:.4mm solid #0a0a0a;border-radius:5mm;padding:.6mm 4mm}}.hd .WARN{{background:{SAFFRON}}}.hd .PASS,.hd .FAIL{{background:#0a0a0a;color:#fff}}
 .saw{{border-left:1.4mm solid {SAFFRON};padding-left:4mm;margin-bottom:4mm;font-size:13pt;line-height:1.36;overflow-wrap:anywhere}}
 .pf{{display:flex;gap:5mm;align-items:flex-start;margin-bottom:3mm}}figure{{flex:1;min-width:0;break-inside:avoid;margin-bottom:3mm}}figure img{{display:block;max-width:100%;max-height:88mm;border:.3mm solid #999}}figure.phone{{flex:0 0 42mm}}.cut{{width:100%;background-size:100% auto;background-repeat:no-repeat;border:.3mm solid #999}}.sp figure.phone{{flex-basis:36mm}}
 figcaption{{font-size:9pt;line-height:1.35;margin-top:1.2mm;color:#333;overflow-wrap:anywhere}}figcaption b{{color:#0a0a0a;display:block}}
 table{{width:100%;border-collapse:collapse;font-size:10pt;line-height:1.28;margin-bottom:3mm}}caption{{text-align:left;font-size:9pt;color:#333;padding-bottom:1mm}}th{{text-align:left;border-bottom:.5mm solid #0a0a0a;padding:.8mm 1.4mm .8mm 0;font-size:9pt;vertical-align:bottom}}td{{border-bottom:.2mm solid #ccc;padding:1mm 1.4mm 1mm 0;vertical-align:top;overflow-wrap:anywhere}}.kv td:first-child{{width:42%;color:#333}}.kv td:last-child{{font-weight:600}}
-.two{{display:grid;grid-template-columns:1fr 1fr;gap:6mm;border-top:.5mm solid #0a0a0a;padding-top:2.4mm;font-size:11pt;line-height:1.34;break-inside:avoid}}.two p{{margin-bottom:1mm}}.do p:first-of-type{{font-weight:600}}.ba a{{font-weight:700;display:block;margin-bottom:1mm;overflow-wrap:anywhere}}
+.two{{display:grid;grid-template-columns:1fr 1fr;gap:6mm;border-top:.5mm solid #0a0a0a;padding-top:2.4mm;font-size:11pt;line-height:1.34;break-inside:avoid;break-before:avoid}}.ck .kv{{break-inside:avoid}}.two p{{margin-bottom:1mm}}.do p:first-of-type{{font-weight:600}}.ba a{{font-weight:700;display:block;margin-bottom:1mm;overflow-wrap:anywhere}}
 .na{{display:flex;gap:4mm;border-bottom:.3mm solid #999;padding:3mm 0;break-inside:avoid}}.na>div{{flex:1;min-width:0}}.na b{{display:block;font-size:12.5pt;line-height:1.2;margin:.6mm 0}}.na p{{font-size:11pt;overflow-wrap:anywhere}}.na small{{font-size:9pt;color:#444}}
 .rows a{{display:flex;align-items:center;gap:4mm;text-decoration:none;border-bottom:.3mm solid #999;padding:2.6mm 0;font-size:13.5pt;line-height:1.2;font-weight:700;break-inside:avoid}}.rows i{{background:{SAFFRON};border-radius:50%;width:9mm;height:9mm;line-height:9mm;text-align:center;font-style:normal;flex:none}}.rows span{{flex:1}}.rows em,.toc em,.ix em{{font-style:normal;font-weight:400;font-size:10.5pt;white-space:nowrap}}
 .job{{border-bottom:.3mm solid #999;padding-bottom:2.6mm;break-inside:avoid}}.job>a{{border:0;padding-bottom:.6mm}}.job p{{padding-left:13mm;font-size:10.5pt}}.rows p a{{display:inline;border:0;padding:0;font-size:inherit;font-weight:400;text-decoration:underline}}
@@ -2050,6 +2093,12 @@ def _sources_of(fid, cat):
     return [_SOURCES["urls"][r] for r in re.split(r"[^0-9]+", row.get("source_refs") or "") if r in _SOURCES["urls"]][:3]
 
 
+def _capital(text):
+    """A capital first letter for a sentence; an address, a file name or a word such as "llms.txt" stays as it is."""
+    word = text.split(" ", 1)[0]
+    return text if re.search(r"[./_<=]\w|[A-Z]", word) else text[:1].upper() + text[1:]
+
+
 class _Book:
     def __init__(self, model, proof, zone=None, pages=None):
         self.m, self.proof, self.zone, self.pages = model, proof, zone, pages or {}
@@ -2068,13 +2117,16 @@ class _Book:
 
     e = staticmethod(lambda s: html.escape(clean(s), quote=True))
 
-    def time(self, iso):
+    def iso(self, iso):
         if self.zone:
             try:
-                iso = datetime.datetime.fromisoformat(iso).astimezone(self.zone).isoformat()
+                return datetime.datetime.fromisoformat(iso).astimezone(self.zone).isoformat()
             except (TypeError, ValueError):
                 pass
-        return _plain_time(iso)
+        return iso
+
+    def time(self, iso):
+        return _plain_time(self.iso(iso))
 
     def icon(self, st):
         return f'<svg class="st" viewBox="0 0 24 24" role="img" aria-label="{BOOK_LABEL[st]}">{BOOK_ICONS[st]}</svg>'
@@ -2150,11 +2202,11 @@ class _Book:
         rule = ""
         if scan and not told:     # the scan's own note says how it judged; the answer itself comes first, in plain words
             lead, rule = BOOK_LEAD[f["status"]], re.sub("|".join(BOOK_METHODS), lambda m: BOOK_METHODS[m.group(0)], lead)
-        lead = lead or BOOK_LEAD[f["status"]]
+        lead = _capital(lead or BOOK_LEAD[f["status"]])
         proof, issue = "", f["status"] in ("FAIL", "WARN")
         pics = self.pictures(fid, " ".join(str(o["values"].get("evidence") or "") + " " + str(o.get("note") or "") for o in told))
         if pics:
-            proof += '<div class="pf">' + "".join(self.figure(p, 48 if issue else 76) for p in pics) + "</div>"
+            proof += '<div class="pf">' + "".join(self.figure(p, 48 if issue else 58 if told else 76) for p in pics) + "</div>"
         for o in scan[:1]:
             how = "Browser test" if o["values"].get("tested_in") == "browser" else "Automatic scan"
             rows = _book_rows(o["values"], 14 if not pics else 4 if issue else 6)
@@ -2162,10 +2214,11 @@ class _Book:
                 proof += (f'<table class="kv"><caption>{how}, {e(self.time(o["observed_at"]))}</caption>' + "".join(
                     f"<tr><td>{e(a)}</td><td>{e(b).replace(chr(10), '<br>')}</td></tr>" for a, b in rows) + "</table>")
         for o in told[:1]:
-            words = _plain_text(str(o["values"].get("evidence") or ""))
+            words = str(o["values"].get("evidence") or "").strip()
             source = _SOURCE_FIRST.match(words)
-            if source and words[source.end():].strip() == lead:     # the answer above already says it: name only the source
+            if source and _capital(_plain_text(words[source.end():])) == lead:     # the answer above already says it: name only the source
                 words = source.group(0).strip(" :,.-")
+            words = _capital(_plain_text(words))
             if words and words != lead:
                 proof += f'<table class="kv"><caption>Where we saw it</caption><tr><td colspan="2">{e(_short(words, 700))}</td></tr></table>'
         if not proof and "://" not in lead:
@@ -2182,11 +2235,11 @@ class _Book:
         for name, url in _sources_of(fid, self.cat)[:1]:
             self.sources[url] = name
         if st == "OPEN":
-            words = _short(_plain_text(f["exception_reason"]), 260) if f else ""
+            words = _capital(_short(_plain_text(f["exception_reason"]), 260)) if f else ""
             need, how = (TRIED_REASON if f else OPEN_REASON).get(row.get("check_method"), ("more checks", "Run the full audit"))
             words = (words + " " if words else "") + f"It needs {need}. {how}."
         else:
-            words = _short(_plain_text(f["exception_reason"] or f["what_we_saw"]), 320)
+            words = _capital(_short(_plain_text(f["exception_reason"] or f["what_we_saw"]), 320))
             words = "This website has nothing of this kind." if words.startswith(("{", "[")) or not words else words
         return (f'<div class="na" id="{fid}">{self.icon(st)}<div><small>Check {self.numbers[fid]} of {len(self.numbers)} · {fid}</small>'
                 f"<b>{self.e(self.question(fid))}</b><p>{self.e(words)}</p></div></div>")
@@ -2291,7 +2344,8 @@ class _Book:
                  '<p class="sub">The check book.<br>Every check, one by one.</p><dl>'
                  f"<div><dt>{len(self.numbers)} checks</dt><dd>{done} answered, {total['OPEN']} still open</dd></div>"
                  f"<div><dt>Pictures</dt><dd>{shots or 'none in this audit'}</dd></div><div><dt>Tested</dt><dd>{e(self.time(man['started_at']))}</dd></div>"
-                 f"<div><dt>Book made</dt><dd>{e(self.time(man['generated_at']))}</dd></div></dl><p class=\"by\">Organic Visibility Audit Skill<br>by Rudrabha Mukherjee</p></section>")
+                 + "".join(f"<div><dt>{e(a)}</dt><dd>{e(b)}</dd></div>" for a, b in [
+                     ("Book made", _two_times(self.iso(man["generated_at"])))] + details(man)[2:4]) + f"</dl><p class=\"by\">Organic Visibility Audit Skill v{e(man['tool_version'])}<br>by Rudrabha Mukherjee</p></section>")
         parts = [("how", "How to read this book", ""), ("glance", "The result", ""), ("improve", "What to improve", ""), ("tools", "Official test tools", ""),
                  ("need", "What is still needed", "")] + ([("pages", "Part 1: The pages we opened", "b")] if self.proof["pages"] else []) + [
                  ("c1", f"Part 2: All {len(self.numbers)} checks", "b")] + [(f"c{n}", f"{n}. {self.names[c]}", "i") for n, c in self.order] + [
@@ -2407,7 +2461,7 @@ def render_book(model, out_dir, proof=None, utc_offset=None, browser_path=None, 
     import seo_http
     try:
         em.write_bytes_atomic(os.path.join(out_dir, "book.pdf"), book_pdf(render, browser_path), overwrite)
-    except seo_http.BrowserError as e:
+    except seo_http.BROWSER_TROUBLE as e:
         return ["book.html"], [f"book.pdf was not made: {e}. Open book.html in a browser, choose Print, then Save as PDF."]
     return ["book.html", "book.pdf"], []
 
@@ -2468,7 +2522,10 @@ def main(argv=None):
     ap.add_argument("--findings", help="findings.json (model findings)")
     ap.add_argument("--overwrite", action="store_true", help="replace report files that already exist in --out-dir")
     ap.add_argument("--proof", help="folder with pictures and proof.json from seo_scan.py --browser (for the book)")
-    ap.add_argument("--utc-offset", help="time zone for the times in the book, for example +05:30 (default: as recorded)")
+    ap.add_argument("--utc-offset", help="time zone for the times in the reports, for example +05:30 (default: as recorded)")
+    ap.add_argument("--ai-app", help="name of the AI app that runs the audit, shown at the start of every report")
+    ap.add_argument("--ai-model", help="name of the AI model, as the app shows it (leave it out when it is not known)")
+    ap.add_argument("--chat-start", action="store_true", help="print the first lines of the chat reply, with the time from this computer's clock, and stop")
     ap.add_argument("--browser-path", help="program file of the browser that prints book.pdf, when it is not found by itself")
     ap.add_argument("--add-picture", metavar="FILE", help="add one picture to the --proof folder and stop")
     ap.add_argument("--page", help="with --add-picture: the web address that the picture shows")
@@ -2477,10 +2534,23 @@ def main(argv=None):
     ap.add_argument("--caption", help="with --add-picture: what it shows, in a few words")
     ap.add_argument("--picture-from", help="with --add-picture: who or what made it, for example \"the site owner\"")
     ap.add_argument("--official-tool", choices=[t[0] for t in OFFICIAL_TOOLS], help="with --add-picture: the official tool whose result it shows")
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if "--utc-offset" in argv[:-1]:            # "-04:00" after a space would be read as another option
+        n = argv.index("--utc-offset")
+        argv[n:n + 2] = ["--utc-offset=" + argv[n + 1]]
     a = ap.parse_args(argv)
     try:
         if a.add_picture:
             print("Added " + add_picture(a))
+            return 0
+        made_by, zone = _made_by(a), _zone(a.utc_offset) if a.utc_offset else None
+        if a.chat_start:
+            if not a.input:
+                ap.error("--chat-start needs --input")
+            man = em.model_from_files(a.input, coverage=a.coverage, findings=a.findings)["manifest"]
+            now = datetime.datetime.now(zone) if zone else datetime.datetime.now().astimezone()
+            print("  \n".join(f"**{k}:** {_md_text(v)}" for k, v in details(
+                dict(man, made_by=made_by, generated_at=now.replace(microsecond=0).isoformat()), "Reply written")))
             return 0
         if not a.input or not a.out_dir:
             ap.error("--input and --out-dir are required")
@@ -2492,6 +2562,10 @@ def main(argv=None):
         if why:
             raise em.ModelError(why)
         model = em.model_from_files(a.input, coverage=a.coverage, findings=a.findings)
+        if any(made_by.values()):
+            model["manifest"]["made_by"] = made_by
+        if zone:
+            model["manifest"]["generated_at"] = datetime.datetime.fromisoformat(model["manifest"]["generated_at"]).astimezone(zone).isoformat()
         try:
             written, tell = render_all(model, a.out_dir, fmts, a.overwrite, a.detail), []
             if BOOK in fmts:

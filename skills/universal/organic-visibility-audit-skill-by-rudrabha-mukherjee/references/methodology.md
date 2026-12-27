@@ -29,6 +29,16 @@ Contents: 1 Principles. 2 Evidence classes, confidence and severity. 3 Pipeline.
 
 Confidence: High, Medium, Low; where the evidence is insufficient, use NOT-VERIFIABLE instead of a verdict. Severity: Critical (blocks discovery or indexing, or a policy violation), High, Medium, Low, Opportunity, Informational.
 
+**Which status?** Decide in this order, for each check by itself:
+
+1. The site has nothing of this kind: NOT-APPLICABLE.
+2. You could not see what the check asks about: NOT-VERIFIABLE, with the data that is needed. "Probably fine" belongs here.
+3. You looked, and it is wrong or could be better: FAIL or WARN.
+4. You looked, and it is right: PASS. Name the page and what you saw there.
+5. INFO only when there is no right or wrong: a background check, a measurement without an official limit, or a choice that belongs to the owner.
+
+Write what you saw for this check in your own words. One text can answer at most 3 checks, for example when one element settles all of them.
+
 ## 3. Pipeline
 
 | Phase | What happens | Token cost |
@@ -100,6 +110,7 @@ Resolution: for each blind spot, give (a) why it matters, (b) the exact data nee
 - [ ] Every High-confidence guideline claim has a dated official source.
 - [ ] Every finding has an evidence class, a confidence and a severity.
 - [ ] Page-level and site-level findings are kept apart.
+- [ ] Every PASS rests on something that you looked at. No text answers more than 3 checks.
 - [ ] Myth-guard factors (`myth_guard = yes`) are not used as reasons to change a site.
 - [ ] No personal data in the report (names of private people, e-mail addresses, phone numbers, ID numbers). The scanner masks e-mail addresses, phone numbers and some ID formats, but not names; check the scanner extracts and the model text.
 - [ ] Every picture is real, shows its page, date and time, and was looked at before sharing.

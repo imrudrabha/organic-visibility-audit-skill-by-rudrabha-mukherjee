@@ -261,6 +261,11 @@ class BrowserError(Exception):
     """The browser could not be started or stopped answering."""
 
 
+# One page that a browser cannot test (it stopped answering, or gave an answer in an unknown form) is noted, and the
+# audit goes on.
+BROWSER_TROUBLE = (BrowserError, OSError, ValueError, KeyError, TypeError, IndexError, subprocess.SubprocessError)
+
+
 def find_browser(path=None):
     """The program file of an installed browser, or None."""
     if path:
@@ -310,20 +315,27 @@ class Browser:
         self.close()
 
     def close(self):
+        """End the browser. A browser that closes slowly, or not at all, never costs the caller its results."""
         proc = getattr(self, "proc", None)
         if self.sock is not None:
             try:
                 self._send({"id": 0, "method": "Browser.close"})
             except (OSError, BrowserError):
                 pass
-            self.sock.close()
+            try:
+                self.sock.close()
+            except OSError:
+                pass
             self.sock = None
         if proc is not None:
-            try:
-                proc.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                proc.kill()
-                proc.wait(timeout=5)
+            for end in (None, proc.kill):
+                try:
+                    if end:
+                        end()
+                    proc.wait(timeout=5)
+                    break
+                except (OSError, subprocess.SubprocessError):
+                    pass
         shutil.rmtree(self.profile, ignore_errors=True)
 
     # ---- the DevTools connection: a WebSocket on 127.0.0.1 (RFC 6455), text messages only
@@ -498,7 +510,10 @@ class Tab:
 
     def close(self):
         self.b.tabs.pop(self.s, None)
-        self.b.call("Target.disposeBrowserContext", {"browserContextId": self.context})
+        try:
+            self.b.call("Target.disposeBrowserContext", {"browserContextId": self.context})
+        except (BrowserError, OSError):
+            pass                               # what the page gave is kept; a dead browser shows at the next page
 
     def event(self, name, p):
         if name == "Fetch.requestPaused":
@@ -649,7 +664,13 @@ class Proof:
         tmp = self.file + ".tmp"
         with open(tmp, "w", encoding="utf-8", errors="backslashreplace") as f:
             json.dump(scrub(self.data), f, indent=1, ensure_ascii=False)
-        os.replace(tmp, self.file)
+        for wait in (0.2, 0.5, 1, 2, None):    # on Windows another program (a virus scanner) can hold the file briefly
+            try:
+                return os.replace(tmp, self.file)
+            except PermissionError:
+                if wait is None:
+                    raise
+                time.sleep(wait)
 
 
 def _tab_facts(tab, view):
@@ -676,9 +697,10 @@ def _tab_facts(tab, view):
 def browser_tests(urls, proof, path=None, groups=None, say=lambda _t: None):
     """Open each page three times (phone, computer, computer with scripts off), take dated pictures and measure.
     Returns (results, limitations)."""
-    urls, pages, notes = list(dict.fromkeys(urls))[:MAX_BROWSER_PAGES], [], []
+    urls, pages, notes, version = list(dict.fromkeys(urls))[:MAX_BROWSER_PAGES], [], [], ""
     scope = same_site_scope(safe_host(urls[0]))
     with Browser(path) as b:
+        version = b.version
         for n, url in enumerate(urls):
             say(f"browser: page {n + 1} of {len(urls)}")
             page = {"url": url, "opened_at": local_now(), "views": {}}
@@ -701,23 +723,27 @@ def browser_tests(urls, proof, path=None, groups=None, say=lambda _t: None):
                                 proof.add(tab, url, "no-scripts", "The page " + VIEW_WORDS["no-scripts"], ("F167", "F169"))
                     finally:
                         tab.close()
-            except (BrowserError, OSError) as e:
+            except BROWSER_TROUBLE as e:
                 notes.append(f"Browser tests: {mask(mask_url(url), 150)} was not fully tested ({mask(str(e), 160)}).")
                 if "answered 4" in str(e) or "answered 503" in str(e):
                     notes.append("Browser tests stopped there: the site refused the browser.")
                     break
-            if page["views"]:
-                pages.append(page)
+            finally:
+                if page["views"]:              # saved page by page, so an interrupted run keeps what it has
+                    pages.append(page)
+                    _keep_page(proof, page, version)
             time.sleep(DELAY)
-        version = b.version
-    for p in pages:
-        shown_page = {k: v for k, v in p.items() if k != "views"}
-        shown_page["url"] = mask(mask_url(p["url"]), 300)
-        shown_page["browser"] = version
-        shown_page["views"] = {v: {k: x for k, x in f.items() if k != "files"} for v, f in p["views"].items()}
-        proof.data["pages"] = [x for x in proof.data["pages"] if x.get("url") != shown_page["url"]] + [shown_page]
     proof.save()
     return browser_results(pages, groups, version), notes
+
+
+def _keep_page(proof, page, version):
+    shown = {k: v for k, v in page.items() if k != "views"}
+    shown["url"] = mask(mask_url(page["url"]), 300)
+    shown["browser"] = version
+    shown["views"] = {v: {k: x for k, x in f.items() if k != "files"} for v, f in page["views"].items()}
+    proof.data["pages"] = [x for x in proof.data["pages"] if x.get("url") != shown["url"]] + [shown]
+    proof.save()
 
 
 def _extra_pictures(tab, page, proof, url, view, first):
@@ -761,8 +787,9 @@ def picture_places(places, start_url, proof, path=None):
             view = p.get("view") if p.get("view") in VIEWS else "computer"
             find, page = str(p.get("find") or ""), urllib.parse.urljoin(start_url, str(p.get("page") or ""))
             checks = [c for c in p.get("checks") or [] if re.fullmatch(r"F[0-9]{3}", str(c))]
-            tab = Tab(b, view, scope)
+            tab = None
             try:
+                tab = Tab(b, view, scope)
                 tab.open(page)
                 got = True
                 if find:
@@ -772,10 +799,12 @@ def picture_places(places, start_url, proof, path=None):
                     out.append(f"{name}: {', '.join(checks) or 'no check named'}")
                 else:
                     out.append(f"not found on {mask(mask_url(page), 120)}: {cap(find, 60)}")
-            except (BrowserError, OSError) as e:
+            except BROWSER_TROUBLE as e:
                 out.append(f"not taken for {mask(mask_url(page), 120)}: {mask(str(e), 120)}")
             finally:
-                tab.close()
+                if tab:
+                    tab.close()
+            proof.save()
             time.sleep(DELAY)
     proof.save()
     return out
