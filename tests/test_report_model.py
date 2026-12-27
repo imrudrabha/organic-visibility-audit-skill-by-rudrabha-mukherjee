@@ -85,6 +85,11 @@ def csv_rows(data):
     return list(csv.DictReader(io.StringIO(text[1:])))
 
 
+def own(fid):
+    """A different word for each check: the same text may not answer many checks."""
+    return "word" + "".join("abcdefghij"[int(c)] for c in fid[1:])
+
+
 class Catalogue(unittest.TestCase):
     def test_stable_catalogue_sizes_and_ids(self):
         cat = em.load_catalogue()
@@ -441,7 +446,7 @@ class PlainWords(unittest.TestCase):
         self.assertEqual([f["factor_id"] for f in sorted(fs, key=em.issue_rank)], ["F400", "F300", "F010"])
 
     def test_short_report_is_short(self):
-        rows = [{"id": fid, "status": "INFO", "note": "a note with a real reason in it"} for fid in em.load_catalogue()["website"]]
+        rows = [{"id": fid, "status": "INFO", "note": "a note with a real reason in it " + own(fid)} for fid in em.load_catalogue()["website"]]
         m = em.build_model(findings=rows, run_id=RUN_ID, now=NOW)
         pages = {d: len(re.findall(rb"/Type /Page\b", rr.render_pdf(m, d))) for d in rr.DETAILS}
         self.assertLess(pages["short"], 8)
@@ -740,7 +745,7 @@ class RankingAndCoverageHonesty(unittest.TestCase):
 
     def test_full_411_coverage_says_complete_in_about_section(self):
         cat = em.load_catalogue()["website"]
-        rows = [{"id": fid, "status": "INFO", "note": "reviewed with dated evidence"} for fid in cat]
+        rows = [{"id": fid, "status": "INFO", "note": "reviewed with dated evidence " + own(fid)} for fid in cat]
         m = em.build_model(findings=rows, run_id=RUN_ID, now=NOW)
         self.assertEqual(m["manifest"]["audit_coverage_state"], "complete")
         md = rr.render_markdown(m).decode("utf-8")

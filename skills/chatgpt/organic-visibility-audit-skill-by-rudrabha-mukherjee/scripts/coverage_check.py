@@ -30,6 +30,8 @@ PASS, WARN and FAIL need an allowed evidence_class, an allowed confidence and ev
   * an https address plus the date it was read (YYYY-MM-DD), or
   * "file:<name>" (saved page, screenshot, owner export) plus the date (YYYY-MM-DD).
 INFO, NOT-VERIFIABLE and NOT-APPLICABLE need a real reason (evidence or note of at least 10 characters).
+One text may answer at most 3 checks (PASS, WARN, FAIL or INFO). When the same words stand on more, all of them are
+rejected: look at each check again and write what you saw for it, or mark it NOT-VERIFIABLE.
 With --plan, PASS/WARN/FAIL for a method that the plan marked as blocked (tool not available) are rejected.
 Field checks (parameters.csv rows with level "field-check", IDs like F104.01) are accepted with the same rules and
 counted separately (field_checks_*); the website factor numbers (factors_*) cover the 411 factors only.
@@ -198,6 +200,43 @@ def evidence_kind(evidence, scan_status, fid=None, status=None):
                   "plus the read date (YYYY-MM-DD), or file:<name> plus the date")
 
 
+MAX_SAME_TEXT = 3     # one page can settle a few checks at once; the same words on more show that nobody looked
+_SOURCE_PART = re.compile(r"https?://\S+|\bfile:\S+|\bscan(?:\.json)?\s*[:#]\s*\S+|\bscan\.json\b|\b[A-Z]{1,2}\d{2,3}(?:\.\d{2})?\b", re.I)
+
+
+def _own_words(entry, row):
+    """The words of an answer without its source, numbers and the name of its check, to compare answers."""
+    text = str(entry.get("evidence") or "").strip() or str(entry.get("note") or "")
+    text = _SOURCE_PART.sub(" ", text).lower()
+    for name in (row.get("parameter"), row.get("plain_check")):
+        if name:
+            text = text.replace(name.lower().rstrip("?."), " ")
+    text = re.sub(r"\b(?:read|checked|opened)(?: on)?\s+(?=\d{4}-\d{2}-\d{2})", " ", text)
+    return " ".join(re.sub(r"[\d!-/:-@\[-`{-~\u2013\u2014\u2026\u201c\u201d\u2018\u2019]+", " ", text).split())
+
+
+def repeated_answers(entries, params=None):
+    """{id: number of checks} for the answers whose words stand on more than MAX_SAME_TEXT different checks. An
+    answer that points to its own scanner result needs no own words, and a background check (REFERENCE), an open
+    check or one that does not apply may share its reason."""
+    rows = {r["id"]: r for r in (load_params() if params is None else params)}
+    groups = defaultdict(dict)
+    for e in entries:
+        fid = e.get("id") if isinstance(e, dict) else None
+        if not isinstance(fid, str) or fid not in rows or e.get("status") not in ("PASS", "WARN", "FAIL", "INFO"):
+            continue
+        if rows[fid]["check_method"] == "REFERENCE" or any(i == fid for i, _s in SCAN_REF.findall(str(e.get("evidence") or ""))):
+            continue
+        groups[_own_words(e, rows[fid])].setdefault(fid.split(".")[0], []).append(fid)
+    return {fid: len(checks) for checks in groups.values() if len(checks) > MAX_SAME_TEXT
+            for ids in checks.values() for fid in ids}
+
+
+def _same_text(count):
+    return (f"the same words answer {count} checks (at most {MAX_SAME_TEXT}): look at each check and write what you saw "
+            "for it, or mark it NOT-VERIFIABLE")
+
+
 def load_params():
     with open(PARAMS, encoding="utf-8") as f:
         return list(csv.DictReader(f))
@@ -307,9 +346,11 @@ def fill(args):
         problems.append("--source must name an https address or file:<name>, and the read date (YYYY-MM-DD)")
     if os.path.islink(args.findings):
         problems.append(f"{args.findings} is a link; give a normal file name")
-    if problems:
-        print("Nothing was changed:\n - " + "\n - ".join(problems), file=sys.stderr)
-        sys.exit(2)
+    def stop_on(problems):
+        if problems:
+            print("Nothing was changed:\n - " + "\n - ".join(problems), file=sys.stderr)
+            sys.exit(2)
+    stop_on(problems)
     by = {e.get("id"): n for n, e in enumerate(findings) if isinstance(e, dict)}
     for a in answers:
         a = dict(a)
@@ -330,6 +371,11 @@ def fill(args):
         else:
             by[a["id"]] = len(findings)
             findings.append(new)
+    same = repeated_answers(findings)
+    refused = defaultdict(list)
+    for fid in sorted({a["id"] for a in answers} & set(same)):
+        refused[same[fid]].append(fid)
+    stop_on([f"{', '.join(ids)}: {_same_text(count)}" for count, ids in sorted(refused.items())])
     write_output(args.findings, _one_per_line(findings), True)
     left = [e["id"] for e in findings if isinstance(e, dict) and e.get("status") == TODO]
     print(json.dumps({"answers": len(answers), "still_to_do": len(left), "next": left[:10]}))
@@ -386,7 +432,9 @@ def verify(args):
         blocked = {x.get("method") for x in plan_data["blocked"]
                    if isinstance(x, dict) and isinstance(x.get("method"), str)}
     if args.findings:
-        for r in _load_json(args.findings, list):
+        findings = _load_json(args.findings, list)
+        same = repeated_answers(findings, params)
+        for r in findings:
             if not isinstance(r, dict):
                 bad.append({"id": None, "problem": "finding is not an object"})
                 continue
@@ -432,6 +480,8 @@ def verify(args):
                 reason = evidence or note
                 if len(reason) < MIN_REASON or not re.search(r"[A-Za-z]{3}", reason):
                     problems.append(f"no real reason given (evidence or note of at least {MIN_REASON} characters)")
+            if fid in same:
+                problems.append(_same_text(same[fid]))
             if problems:
                 bad.append({"id": fid, "problem": "model finding rejected: " + ", ".join(problems)})
                 continue

@@ -6,7 +6,7 @@
 
 **Organic Visibility Audit Skill is a free, open-source audit tool for SEO (Search Engine Optimisation), AEO (Answer Engine Optimisation) and GEO (Generative Engine Optimisation).** It works inside AI assistants that read Agent Skills, the open skill format. It checks how well search engines and AI answer tools can find, read and cite a website, and explains in plain words what to fix first. It also covers local, image and video SEO, and has a YouTube owner checklist.
 
-Version 1.4.1 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How it works](docs/architecture.md) · [FAQ](docs/faq.md) · [Known limitations](docs/known-limitations.md)
+Version 1.4.2 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How it works](docs/architecture.md) · [FAQ](docs/faq.md) · [Known limitations](docs/known-limitations.md)
 
 ## At a glance
 
@@ -53,7 +53,7 @@ Version 1.4.1 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How
    Audit the organic visibility of https://example.org.
    ```
 
-3. **Read the report.** It starts in plain words: what is wrong, why it matters, what to do first and who should do it. The full report (PDF, Word, Markdown or web page) is made only if you ask for it.
+3. **Read the report.** It starts with its details (website, date and time, AI app and AI model). Then come plain words: what is wrong, why it matters, what to do first and who should do it. The full report (PDF, Word, Markdown or web page) is made only if you ask for it.
 
    For every check with its proof, ask for the **check book**:
 
@@ -107,7 +107,7 @@ Details: [how it works](docs/architecture.md) and [running an audit](docs/gettin
 | `gemini-app` | The Gemini app (no scripts) | [skills/gemini-app](skills/gemini-app/organic-visibility-audit-skill-by-rudrabha-mukherjee/SKILL.md) |
 | `universal` (also a `single-file` `.md`) | Any other tool that reads Agent Skills | [skills/universal](skills/universal/organic-visibility-audit-skill-by-rudrabha-mukherjee/SKILL.md) |
 
-**Status:** the automated tests run on every push to a branch, and a release runs them again. Installation and live audits in each app are not yet tested end to end.
+**Status:** the automated tests run on every push to a branch, and a release runs them again. Version 1.4.1 was also tested by hand on 28 December 2026: installation and a complete audit of one website in the Claude app, in Codex and in Antigravity (the last two on Windows). The other apps and editions are not yet tested end to end. The review depends on the AI model that you use, so read each report critically.
 
 ## Run the Python audit scripts yourself
 
@@ -125,13 +125,13 @@ For the check book with screenshots: [your first audit with the scripts](docs/ge
 Each release is built from its version tag by the [release workflow](.github/workflows/release.yml) on a GitHub-hosted runner. Before you unpack or upload a release file:
 
 1. **Checksum** (a digital fingerprint of the file). Compare the zip's SHA-256 with its line in `SHA256SUMS.txt` from the same release.
-   - Windows (PowerShell): `Get-FileHash "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.4.1.zip" -Algorithm SHA256`
-   - macOS: `shasum -a 256 "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.4.1.zip"`; Linux: `sha256sum "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.4.1.zip"`
+   - Windows (PowerShell): `Get-FileHash "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.4.2.zip" -Algorithm SHA256`
+   - macOS: `shasum -a 256 "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.4.2.zip"`; Linux: `sha256sum "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.4.2.zip"`
    - Use the name of the file you downloaded.
-2. **Build record** (needs the [GitHub CLI](https://cli.github.com/), signed in). Use the name of the file you downloaded, and the release tag if it is not `v1.4.1`:
+2. **Build record** (needs the [GitHub CLI](https://cli.github.com/), signed in). Use the name of the file you downloaded, and the release tag if it is not `v1.4.2`:
 
    ```text
-   gh attestation verify "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.4.1.zip" --repo imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee --signer-workflow imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/.github/workflows/release.yml --source-ref refs/tags/v1.4.1 --deny-self-hosted-runners
+   gh attestation verify "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.4.2.zip" --repo imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee --signer-workflow imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/.github/workflows/release.yml --source-ref refs/tags/v1.4.2 --deny-self-hosted-runners
    ```
 
 This proves the zip was built by this repository's release workflow from that tag. It does not prove the content is right for you.

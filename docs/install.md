@@ -10,13 +10,13 @@ Each release has seven package files and two checksum lists (`SHA256SUMS.txt` fo
 
 | File | For |
 |---|---|
-| `organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.4.1.zip` | Claude Code and the Claude apps |
-| `organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.4.1.skill` | Claude tools that ask for a `.skill` file (the same bytes as the Claude zip; if your app asks for a zip, use the zip) |
-| `organic-visibility-audit-skill-by-rudrabha-mukherjee-chatgpt-v1.4.1.zip` | Codex and ChatGPT (includes `agents/openai.yaml`) |
-| `organic-visibility-audit-skill-by-rudrabha-mukherjee-gemini-v1.4.1.zip` | Antigravity and Gemini CLI |
-| `organic-visibility-audit-skill-by-rudrabha-mukherjee-gemini-app-v1.4.1.zip` | The Gemini app (no scripts) |
-| `organic-visibility-audit-skill-by-rudrabha-mukherjee-universal-v1.4.1.zip` | Any other tool that reads Agent Skills |
-| `organic-visibility-audit-skill-by-rudrabha-mukherjee-single-file-v1.4.1.md` | One file without scripts, for apps that accept a single skill file |
+| `organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.4.2.zip` | Claude Code and the Claude apps |
+| `organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.4.2.skill` | Claude tools that ask for a `.skill` file (the same bytes as the Claude zip; if your app asks for a zip, use the zip) |
+| `organic-visibility-audit-skill-by-rudrabha-mukherjee-chatgpt-v1.4.2.zip` | Codex and ChatGPT (includes `agents/openai.yaml`) |
+| `organic-visibility-audit-skill-by-rudrabha-mukherjee-gemini-v1.4.2.zip` | Antigravity and Gemini CLI |
+| `organic-visibility-audit-skill-by-rudrabha-mukherjee-gemini-app-v1.4.2.zip` | The Gemini app (no scripts) |
+| `organic-visibility-audit-skill-by-rudrabha-mukherjee-universal-v1.4.2.zip` | Any other tool that reads Agent Skills |
+| `organic-visibility-audit-skill-by-rudrabha-mukherjee-single-file-v1.4.2.md` | One file without scripts, for apps that accept a single skill file |
 
 The Claude, ChatGPT, Gemini and universal packages share the same core; only the platform notes in `SKILL.md` differ, and the ChatGPT package also has `agents/openai.yaml`. The Gemini app and single-file editions have no scripts: they work from page source and headers that you paste or upload.
 
@@ -48,7 +48,11 @@ New terminal users: Use Antigravity CLI and follow the Antigravity steps below. 
   2. Click **Upload**, wait until every file has loaded, review the skill, then click **Create** at the top to save.
   3. Start it by typing `/` (or `@`, where your app has that shortcut) and choosing the skill.
 - **Gemini CLI:** unzip the Gemini zip into `~/.gemini/skills/` (all projects) or `.gemini/skills/` (one project). Approve the skill when asked.
-- **Antigravity:** unzip the Gemini zip into `~/.gemini/config/skills/` (all workspaces) or `.agents/skills/` (one workspace).
+- **Antigravity:**
+  1. Unzip the Gemini zip into `~/.gemini/config/skills/` (all workspaces) or `.agents/skills/` (one workspace), or let Antigravity install it (README, Way 2).
+  2. Open a **new conversation**. A conversation that was already open may not show the skill.
+  3. Type `/` and choose **organic-visibility-audit-skill-by-rudrabha-mukherjee**.
+  4. If the list does not show it (this can happen when many skills are installed), ask: *"Use the skill organic-visibility-audit-skill-by-rudrabha-mukherjee to audit https://example.org"*.
 - **Help:** [Upload a skill in the Gemini app](https://support.google.com/gemini/answer/17094296) · [Set up skills in Antigravity](https://antigravity.google/docs/skills/)
 
 ## Other tools that read Agent Skills
@@ -57,7 +61,7 @@ Unzip the universal zip into the skills folder that your tool's help page names.
 
 ## Check it works
 
-Start a new chat or session. Where your app has a skill list, check that the skill is in it. Then ask: *"Which skill audits organic visibility, what is its version, and which file in it describes the method?"* It should name **organic-visibility-audit-skill-by-rudrabha-mukherjee**, version **1.4.1**, and the file `references/methodology.md`.
+Start a new chat or session. Where your app has a skill list, check that the skill is in it. Then ask: *"Which skill audits organic visibility, what is its version, and which file in it describes the method?"* It should name **organic-visibility-audit-skill-by-rudrabha-mukherjee**, version **1.4.2**, and the file `references/methodology.md`.
 
 ## Build the packages yourself
 

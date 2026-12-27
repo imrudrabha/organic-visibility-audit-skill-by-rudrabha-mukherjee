@@ -7,8 +7,8 @@
 | Title | Organic Visibility Audit Skill by Rudrabha Mukherjee |
 | Purpose | End-to-end, evidence-based organic visibility audit (SEO, AEO, GEO) of any website from a catalogue of 411 factors and 41 field checks, for AI assistants that read Agent Skills |
 | Document ID | organic-visibility-audit-skill-by-rudrabha-mukherjee |
-| Current version | 1.4.1 |
-| Status | v1.4.1 (28 December 2026): a clearer check book and help when an app cannot reach a website. See the changelog below |
+| Current version | 1.4.2 |
+| Status | v1.4.2 (28 December 2026): a more careful review, and a scan that keeps its results when the browser stops. See the changelog below |
 | Created | 11 December 2026 |
 | Last updated | 28 December 2026 |
 | Conceived, designed and owned by | Rudrabha Mukherjee |
@@ -21,6 +21,7 @@
 
 | Version | Date | Summary |
 |---|---|---|
+| 1.4.2 | 28 Dec 2026 | One text can answer at most 3 checks; a clear rule for passed, note and open; the scan is kept when the browser stops; the AI app, model and time at the start of every report; a check for newer versions that asks first; a tidier check book; a shorter description; Antigravity steps and tested apps |
 | 1.4.1 | 28 Dec 2026 | A clearer check book: each job once, notes without proof say so, an exact last page; help when an app cannot reach a website |
 | 1.4.0 | 27 Dec 2026 | The check book, with one page for each answered check and dated screenshots as proof; browser tests for 18 more checks; pictures of official test tools; links to other websites |
 | 1.3.2 | 25 Dec 2026 | HTML size check (`F166`) marked not verifiable on error start pages; empty sitemaps warn (`F107`); declared encodings keep replacement characters on bad bytes; speed fallback and doc wording aligned |
@@ -33,6 +34,20 @@
 | 1.0.0 | 11 Dec 2026 | First release: website audit (411 factors, 41 field checks), YouTube owner checklist (66 factors), scripts, source register, notice, privacy and records |
 
 ## Changelog
+
+### 1.4.2 (28 December 2026)
+
+A more careful review, and a scan that keeps its results when the browser stops.
+
+- **Review:** one text can answer at most 3 checks. The coverage check refuses it on more, and the report shows those checks as open, not as passed.
+- **Status rule:** the method says when a check is passed, a note or open, so that audits are easier to compare.
+- **Browser tests:** the scan is saved before the browser starts, and each page is saved when it is done. A browser that closes slowly or stops answering costs no results.
+- **Details first:** the chat reply, every report and the book start with the website, the date and time (also in UTC), the AI app, the AI model and the version of the skill. A name that is not known is shown as "not stated".
+- **Newer versions:** before an audit, the skill asks GitHub whether a newer version exists. If so, you choose: go on with the installed version, or update first. Nothing is installed without your yes, and nothing about the audit is sent. The privacy note, the FAQ and the security page describe it.
+- **Time zones:** `--utc-offset` also reads times west of UTC, such as `-04:00`.
+- **Check book:** whole sentences start with a capital letter, file names and codes of the tool are left out of the text, open points are grouped once, and "What to do" stays with its check.
+- **Shorter description:** apps with many skills have less to load. The skill still starts only on request.
+- **Install guide:** steps for Antigravity, and which apps were tested by hand.
 
 ### 1.4.1 (28 December 2026)
 

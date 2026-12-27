@@ -14,7 +14,7 @@ The audit-time list of blind spots, with how to resolve each one, is in [`shared
 | No ranking weights | The cited official sources do not give a complete set of ranking weights that an audit could apply. | Severity and confidence, never scores. |
 | Dates | The scanner compares the dates that a page declares with the dates in its text and in the sitemap. It cannot tell an old notice from a normal archive date. | It reports them as first signals; the review decides. |
 | Pages that need JavaScript | The scanner runs page JavaScript only with `--browser`, which needs Chrome, Chromium or Edge on the computer. Most chat apps have none. | Without a browser, RENDER factors need a browser tool or are marked NOT-VERIFIABLE, with the resolver. |
-| Browser tests | They are single visits from one computer, not data from real visitors. They open up to 25 pages. Text over a picture or a colour change is not measured for contrast. | The report says so beside the numbers. Real-visitor speed still needs PageSpeed Insights or Search Console data. |
+| Browser tests | They are single visits from one computer, not data from real visitors. They open up to 25 pages. If the browser stops answering, the rest of the scan is kept and these checks stay open. Text over a picture or a colour change is not measured for contrast. | The report says so beside the numbers. Real-visitor speed still needs PageSpeed Insights or Search Console data. |
 | Screenshots | Pictures need a browser. Apps without one show page code and test results as proof. A result of an official test tool is shown only when somebody opened that tool and added the picture. | The book names what was not opened. |
 | Editions without scripts | The Gemini app and single-file editions have no scanner. | They work from page source, headers or files you provide, or the app's own browsing where it has it, and report those checks as labelled, not auto-checked. |
 | Official guidance changes | Search engines change their documentation often. | The method asks the assistant to check the live official page and write down the date. |
@@ -22,7 +22,8 @@ The audit-time list of blind spots, with how to resolve each one, is in [`shared
 | Other platforms | Other social platforms and app stores are not covered. | Reported as out of scope, never guessed. |
 | PDF reports and non-Latin text | The PDF report uses standard fonts. Characters outside Western European scripts (for example Hindi) show as "?", and the first page says so. | Use the web page, Word or Markdown report, or the check book, for such text. |
 | Saved files | Scripts do not replace an existing output file. | Choose a new file name, or add `--overwrite`. |
-| App testing | Installation and complete audits inside each app are not yet tested end to end. | Check a download before you use it, and read reports critically. |
+| The AI model's review | Its quality depends on the AI model and its settings. Two audits of the same site can give different numbers of passes and notes, and an answer can be wrong. | Answers need a source and a date, and one text on more than 3 checks is refused. The script checks the form, not whether an answer is right, so open the named page before you act. |
+| App testing | Tested by hand on 28 December 2026 with v1.4.1, on one website: the Claude app, Codex and Antigravity (the last two on Windows). Not yet tested end to end: Claude Code, ChatGPT, Gemini CLI, the Gemini app, and the universal and single-file editions. | Check a download before you use it, and read reports critically. |
 
 ## Security limits
 
@@ -31,7 +32,7 @@ The audit-time list of blind spots, with how to resolve each one, is in [`shared
 | **Prompt injection** | An audited page can contain text aimed at the AI model, and the model may still be influenced by it. The scripts enforce the important limits themselves (no internal addresses, read-only requests, masking, time and size limits). Read reports critically. |
 | **Your AI platform** | The skill runs inside your AI app, under that app's own sandbox and data rules. |
 | **A signed build is not a safety proof** | A release's checksums and build record prove which workflow built a file from which tag, not that its content is right for you. |
-| **No update channel** | Installed copies never contact the author, so fixes cannot reach them by themselves. Check for newer releases yourself. |
+| **Updates need your yes** | The skill looks for a newer version before an audit and asks you. It never updates itself. The check needs an app that can reach GitHub; without it, look at the [latest release](https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/releases/latest) yourself. Copies up to v1.4.1 do not have this check. |
 
 ## Network and data limits
 

@@ -50,7 +50,7 @@ except ImportError:                           # pragma: no cover - the module sh
     def _scrub(obj):
         return obj
 # One status precedence rule, shared with coverage_check.py verify, so the report and the coverage numbers agree.
-from coverage_check import STATUS_WEIGHT, TODO, model_takes_over, worst_status  # noqa: E402,F401
+from coverage_check import STATUS_WEIGHT, TODO, model_takes_over, repeated_answers, worst_status  # noqa: E402,F401
 
 SCHEMA = "organic-visibility-audit-skill-by-rudrabha-mukherjee/report-model"
 SCHEMA_VERSION = "1.1"
@@ -539,6 +539,7 @@ def build_model(scan=None, coverage=None, findings=None, catalogue=None, run_id=
         validate_coverage_input(coverage, cat)
         rejected = _cross_check(cat, scan, findings, coverage, "scan.json", "coverage.json", "findings.json")
 
+    rejected |= set(repeated_answers(findings or []))  # also without a coverage file, or with one from another tool
     generated_at = now or now_iso()
     run_id = run_id or uuid.uuid4().hex
     target = (scan or {}).get("input_url") or ""
