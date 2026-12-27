@@ -7,10 +7,10 @@
 | Title | Organic Visibility Audit Skill by Rudrabha Mukherjee |
 | Purpose | End-to-end, evidence-based organic visibility audit (SEO, AEO, GEO) of any website from a catalogue of 411 factors and 41 field checks, for AI assistants that read Agent Skills |
 | Document ID | organic-visibility-audit-skill-by-rudrabha-mukherjee |
-| Current version | 1.3.2 |
-| Status | v1.3.2 (25 December 2026): small corrections to error-page checks, empty sitemaps, page encoding and documentation wording. See the changelog below |
+| Current version | 1.4.0 |
+| Status | v1.4.0 (27 December 2026): the check book, browser tests and dated screenshots. See the changelog below |
 | Created | 11 December 2026 |
-| Last updated | 25 December 2026 |
+| Last updated | 27 December 2026 |
 | Conceived, designed and owned by | Rudrabha Mukherjee |
 | Copyright | Copyright 2026 Rudrabha Mukherjee. Code Apache-2.0; documents and catalogues CC BY 4.0. See policies/NOTICE.md |
 | Source catalogue | RM-SEO-001 v1.0.0, 11 December 2026 |
@@ -21,6 +21,7 @@
 
 | Version | Date | Summary |
 |---|---|---|
+| 1.4.0 | 27 Dec 2026 | The check book, with one page for each answered check and dated screenshots as proof; browser tests for 18 more checks; pictures of official test tools; links to other websites |
 | 1.3.2 | 25 Dec 2026 | HTML size check (`F166`) marked not verifiable on error start pages; empty sitemaps warn (`F107`); declared encodings keep replacement characters on bad bytes; speed fallback and doc wording aligned |
 | 1.3.1 | 25 Dec 2026 | Hidden (`noindex`) pages ranked first; blocked and error start pages reported as such; several sitemaps and their child files checked; priority pages with a stated outcome; page encoding and address forms read correctly; clearer report wording |
 | 1.3.0 | 24 Dec 2026 | Optional 5-question goal intake and free owner export guide; severity-first priority ranking; stricter owner-data and field-data gating; honest partial coverage wording; bounded child-sitemap reading and priority URLs |
@@ -31,6 +32,18 @@
 | 1.0.0 | 11 Dec 2026 | First release: website audit (411 factors, 41 field checks), YouTube owner checklist (66 factors), scripts, source register, notice, privacy and records |
 
 ## Changelog
+
+### 1.4.0 (27 December 2026)
+
+The check book: one page for each answered check, with dated screenshots as proof.
+
+- **Check book:** `--formats book` writes the whole audit as a book: contents, the result by chapter, what to improve, your pages on a phone and on a computer screen, then one page for each answered check with the question, what was found, the proof, what to do and the official page behind it. It is one web page file (`book.html`) and, with a browser on the computer, a PDF with page numbers.
+- **Browser tests:** `--browser` opens pages in the Chrome, Chromium or Edge on your computer, as a phone, as a computer and with scripts switched off. It labels 18 more checks (147 of the 411 in all), such as text contrast, page width on a phone, failed files and content that needs scripts.
+- **Dated screenshots:** `--proof` keeps the pictures with their page, date and time. `--pictures` photographs the places that the findings name and puts an orange box around them.
+- **Your own pictures:** `--add-picture` adds a screenshot of an official test tool, such as PageSpeed Insights, or one that you took yourself. The book has a ready link to each tool.
+- **Links to other websites:** `--outside-links` finds links that are gone (`F075`).
+- **Privacy:** the privacy note says what a browser test loads and that pictures are not masked. The book is made with the network switched off.
+- **Help pages:** the README names the ChatGPT plans that can upload a skill, and links to the contact page.
 
 ### 1.3.2 (25 December 2026)
 

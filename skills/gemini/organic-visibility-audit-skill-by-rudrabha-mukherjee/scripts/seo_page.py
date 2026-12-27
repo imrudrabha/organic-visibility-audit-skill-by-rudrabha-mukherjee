@@ -808,7 +808,7 @@ def analyse_html(html, base_url, headers, headers_available=None):
     # --- links
     internal, external, nofollow, sponsored, ugc, generic, script_links, fragment_links, empty = 0, 0, 0, 0, 0, 0, 0, 0, 0
     host = safe_host(base_url) or None
-    internal_urls, zone_of, internal_nofollow = [], {}, 0
+    internal_urls, external_urls, zone_of, internal_nofollow = [], [], {}, 0
     for an in p.anchors:
         href = an["href"]
         h = (href or "").strip()
@@ -832,7 +832,7 @@ def analyse_html(html, base_url, headers, headers_available=None):
         if host and hh and bare_host(hh) == bare_host(host):
             internal += 1; internal_urls.append(absu.split("#")[0]); zone_of.setdefault(internal_urls[-1], an["zone"]); internal_nofollow += "nofollow" in rel
         else:
-            external += 1
+            external += 1; external_urls.append(absu.split("#")[0])
     R.append(result("F023", "PASS" if internal and script_links <= max(3, internal // 10) else "WARN",
                     {"internal_links": internal, "external_links": external, "script_or_no_href_links": script_links,
                      "in_page_fragment_links": fragment_links},
@@ -989,7 +989,7 @@ def analyse_html(html, base_url, headers, headers_available=None):
     dates, date_modified = date_checks(p, ld_objs, metas)
     R += dates
     # title, h1, noindex and canonical_elsewhere let the crawl compare the start page with the sampled pages.
-    stats = {"internal_urls": list(zone_of)[:500],   # in page order, each address once
+    stats = {"internal_urls": list(zone_of)[:500], "external_urls": external_urls[:500],   # in page order
              "menu_urls": [u for u, z in zone_of.items() if z == "menu"][:500], "forms": p.forms, "text_chars": p.text_chars,
              "title": mask(p.title, 120), "h1": mask(h1[0], 80) if h1 else None, "noindex": bool(blocking),
              "canonical_elsewhere": canon_elsewhere,

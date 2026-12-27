@@ -34,12 +34,12 @@ shared/  ──>  tools/build_packages.py  ──>  skills/claude/     (SKILL.md
 |---|---|---|
 | 0. Scope | Page, site or full; date, market and the tools available | Tiny |
 | 1. Plan | `coverage_check.py plan` sorts the factors cheapest first and lists what is blocked | Tiny |
-| 2. Collect | `seo_scan.py` and its parts: the page, `/robots.txt`, `/llms.txt`, the sitemaps (up to 5 that `robots.txt` names, or `/sitemap.xml` with `/sitemap_index.xml` and `/wp-sitemap.xml` as fallbacks, and up to 5 child sitemaps), 4 host variants, a "page not found" test, the IndexNow key file (only with the owner's key), and an optional crawl (`--crawl`) and priority pages (`--urls`), both governed by `robots.txt` | Tiny |
+| 2. Collect | `seo_scan.py` and its parts: the page, `/robots.txt`, `/llms.txt`, the sitemaps (up to 5 that `robots.txt` names, or `/sitemap.xml` with `/sitemap_index.xml` and `/wp-sitemap.xml` as fallbacks, and up to 5 child sitemaps), 4 host variants, a "page not found" test, the IndexNow key file (only with the owner's key), and an optional crawl (`--crawl`) and priority pages (`--urls`), both governed by `robots.txt`. With `--browser`, some of these pages are also opened in the installed browser, with dated pictures | Tiny |
 | 3. Currency | The official source for each guideline family is opened live and dated | Small |
 | 4. Model review | Judgement factors, one category at a time, from short extracts | Main cost |
 | 5. Optional | Browser rendering, dated live searches, field data, owner exports | Medium |
 | 6. Coverage proof | `coverage_check.py verify` lists every factor without a status, and blind spots with their resolvers | Tiny |
-| 7. Report | Root causes, severity and confidence, sources with dates, credit line | Small |
+| 7. Report | Root causes, severity and confidence, sources with dates, credit line. On request the check book: one page for each answered check, with its proof | Small |
 
 ## Catalogues
 
@@ -50,6 +50,7 @@ shared/  ──>  tools/build_packages.py  ──>  skills/claude/     (SKILL.md
 ## Safety design
 
 - **Scanner:** read-only (GET and HEAD), 1-second delay, hard time, size and page limits; refuses private, loopback, link-local and reserved addresses at every redirect; respects `robots.txt` when crawling; masks personal-data patterns in all output.
+- **Browser tests:** optional. A new, empty profile, only reading requests, the same address rules as the scanner for every request, and no YouTube.
 - **YouTube owner checklist:** the channel owner checks the factors in YouTube Studio and on YouTube. The scripts never load YouTube pages, and nothing calls a YouTube or Google API.
 - **Page content is treated as data.** Instruction-like text in pages is reported as possible prompt injection (F398) and withheld from other findings.
 - **No third-party packages.** Python standard library only.

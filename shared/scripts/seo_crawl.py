@@ -335,6 +335,9 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
         pages.append({"url": mask(u, 150), "status": r["status"], "hops": len(r["chain"]),
                       "issues": [x["id"] for x in res if x["status"] in ("FAIL", "WARN")]})
         dated.append((r["final_url"], final, by.get("F074"), by.get("F075")))
+        site.setdefault("pages_read", []).append(r["final_url"])
+        for l in st.get("external_urls", []):
+            site.setdefault("outside_links", {}).setdefault(l, r["final_url"])
         links = [l for l in st.get("internal_urls", []) if in_origin(l) is None]
         graph[final] = {norm(l) for l in links}
         all_links += st.get("internal_urls", [])
