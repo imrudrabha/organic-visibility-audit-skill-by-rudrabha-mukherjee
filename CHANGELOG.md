@@ -4,6 +4,16 @@
 
 A fuller record (document control and version history) ships inside the skill zips as [records/CHANGELOG.md](shared/records/CHANGELOG.md).
 
+## 1.4.1 (28 December 2026)
+
+A clearer check book, and help when an app cannot reach a website.
+
+- **What to improve:** the book lists each job once, with links to every check that the job settles.
+- **Proof:** the cover says "Every check, one by one", and a note without a picture, a test result or a page address says so on its page.
+- **How this was done:** the last page names orange boxes only when a picture has one, gives the time of the last picture, and says which checks the scanner did not do itself when it read a saved page.
+- **Pictures:** the instructions say to wait until a page has stopped moving before taking a picture.
+- **Install guide:** what to do when the Claude app cannot reach your website.
+
 ## 1.4.0 (27 December 2026)
 
 The check book: one page for each answered check, with dated screenshots as proof.

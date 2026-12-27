@@ -65,7 +65,7 @@ A separate section, apart from the website audit, following `platforms/youtube.m
 | Market and language tested | e.g. United Kingdom, English |
 | Owner goals and context | Site type, main goal, priority pages (or "not provided: public-surface audit") |
 | Tools used | scanner version, browser, web search, owner data (list) |
-| Method | Organic Visibility Audit Skill by Rudrabha Mukherjee v1.4.0, catalogue RM-SEO-001 v1.0.0 |
+| Method | Organic Visibility Audit Skill by Rudrabha Mukherjee v1.4.1, catalogue RM-SEO-001 v1.0.0 |
 | Coverage | C of 411 factors cited with dated evidence (O citing an official host, S observed on the site or elsewhere; the form of the citation is checked, not whether the source supports the finding); A auto-checked by the scanner; L labelled in total; Y not verifiable; 0 unassessed |
 
 ## 9. Sources
@@ -77,16 +77,16 @@ End the chat reply with the short credit line and every report file with the ful
 - Short form (chat reply, once per audit):
   > Made with Organic Visibility Audit Skill by Rudrabha Mukherjee (https://rudrabha.com). Free and open source: https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee.
 - Full form (end of every report file):
-  > Made with Organic Visibility Audit Skill by Rudrabha Mukherjee v1.4.0 (https://rudrabha.com). Free and open source: https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee. Parameter catalogue: RM-SEO-001 v1.0.0.
+  > Made with Organic Visibility Audit Skill by Rudrabha Mukherjee v1.4.1 (https://rudrabha.com). Free and open source: https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee. Parameter catalogue: RM-SEO-001 v1.0.0.
 
 The script-made files already end with the full line, word for word, and also show the version and the two links in the page footer. It is the author's request, not a licence condition; the operator may remove it.
 
 ## 11. The check book
 For a user who wants every check with its proof. It is made only when the user asks, because it is long (200 pages or more when most checks have an answer). Where scripts cannot run, write the same order in Markdown and use page code, dated test results and the user's own screenshots as proof.
 
-1. **Front pages:** cover with the site, the dates and the counts; contents; how to read the book; the result for each of the 17 chapters; what to improve, most important first; the official test tools with a ready link; what is still needed from the user.
+1. **Front pages:** cover with the site, the dates and the counts; contents; how to read the book; the result for each of the 17 chapters; what to improve, one line for each job, most important first; the official test tools with a ready link; what is still needed from the user.
 2. **The pages that were opened:** each page on a phone screen and on a computer screen, with the date and time, and the facts measured there.
-3. **All checks, chapter by chapter.** One page for each answered check: the question, what was found, the proof, what to do and who does it, and the official page behind the check. Checks that do not apply or are still open stand together at the end of their chapter, each with its reason.
+3. **All checks, chapter by chapter.** One page for each answered check: the question, what was found, the proof, what to do and who does it, and the official page behind the check. Checks that do not apply or are still open stand together at the end of their chapter, each with its reason. A note without a picture, a test result or a page address says so.
 4. **Lists at the end:** all checks with page numbers, a word list, the official pages, how the audit was done with its limits, and the full credit line.
 
 Rules for the proof:
