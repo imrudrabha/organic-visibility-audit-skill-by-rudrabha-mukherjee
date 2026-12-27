@@ -52,9 +52,9 @@ If you cannot reach this repository or its releases, stop and say so. Do not loo
 ### Step 3: verify the zip (before anything is unpacked)
 
 1. **Checksum.** Compute the SHA-256 of the zip and compare it with its line in `SHA256SUMS.txt`. They must be equal. If not, stop.
-2. **Build record.** If the GitHub CLI (`gh`) is available and signed in, run this, with the real zip file name in quotes and the release tag in place of `v1.4.1` if it differs:
+2. **Build record.** If the GitHub CLI (`gh`) is available and signed in, run this, with the real zip file name in quotes and the release tag in place of `v1.4.2` if it differs:
 
-   `gh attestation verify "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.4.1.zip" --repo imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee --signer-workflow imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/.github/workflows/release.yml --source-ref refs/tags/v1.4.1 --deny-self-hosted-runners`
+   `gh attestation verify "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.4.2.zip" --repo imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee --signer-workflow imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/.github/workflows/release.yml --source-ref refs/tags/v1.4.2 --deny-self-hosted-runners`
 
    - **Passed:** go on.
    - **Rejected** (for example "no matching attestation"): stop and install nothing.
@@ -78,5 +78,5 @@ Tell them, in plain words:
 1. where the skill was installed, and its version (the `version` line in `SKILL.md`);
 2. which checks passed (checksum, build record) and which could not be run;
 3. whether an existing copy was kept as a backup, and where;
-4. how to start: open a new session and ask for an audit, for example "Audit the organic visibility of https://example.org". In Codex you can also type `$organic-visibility-audit-skill-by-rudrabha-mukherjee`; Gemini CLI asks you to approve the skill when it is used;
-5. that the skill does not update itself.
+4. how to start: open a new session (an open one may not show the skill) and ask for an audit, for example "Audit the organic visibility of https://example.org". In Antigravity you can also type `/` and choose the skill; if it is not in the list, ask for it by its full name. In Codex you can also type `$organic-visibility-audit-skill-by-rudrabha-mukherjee`; Gemini CLI asks you to approve the skill when it is used;
+5. that the skill looks for a newer version on GitHub before an audit and asks before anything is updated. It never updates itself.

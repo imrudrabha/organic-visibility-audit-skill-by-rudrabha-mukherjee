@@ -14,7 +14,7 @@ if os.name == "nt" and not str(ROOT).startswith("\\\\?\\"):
     ROOT = Path("\\\\?\\" + str(ROOT))  # allow long paths where the system limits them to 260 characters
 SHARED, OUT, ZIPS = ROOT / "shared", ROOT / "skills", ROOT / "dist"  # unpacked skills / release zips
 NAME = "organic-visibility-audit-skill-by-rudrabha-mukherjee"
-VERSION = "1.4.1"
+VERSION = "1.4.2"
 REPO_BASE = "https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee"
 POLICY_URL = f"{REPO_BASE}/blob/v{VERSION}/shared/policies/"
 CHANGELOG_URL = f"{REPO_BASE}/blob/v{VERSION}/shared/records/CHANGELOG.md"
@@ -23,20 +23,20 @@ SECURITY_URL = f"{REPO_BASE}/blob/v{VERSION}/SECURITY.md"
 
 NOTES = {
     "claude": """## Platform notes: Claude
-- **Where it works:** Claude Code (`~/.claude/skills/` or `.claude/skills/`; the Code tab of the Claude desktop app uses the same folders) and the Claude apps (Plugins > Add > Upload plugin; or, where the app still shows Customize, Customize > Skills > + > Create skill > Upload a skill; code execution must be on). Installation is not yet tested end to end.
+- **Where it works:** Claude Code (`~/.claude/skills/` or `.claude/skills/`; the Code tab of the Claude desktop app uses the same folders) and the Claude apps (Plugins > Add > Upload plugin; or, where the app still shows Customize, Customize > Skills > + > Create skill > Upload a skill; code execution must be on). Tested on 28 December 2026 with version 1.4.1: upload and one complete audit in the Claude app. Claude Code is not yet tested end to end.
 - **Network:** Claude Code has network access, so `--url` works. Where the code sandbox has no network, fetch the page with the web fetch tool, save it, then use `--html`. In the Claude apps, try `--url` first, then fall back to `--html`.
 - **Browser (RENDER checks):** use a browser tool if one is connected; otherwise mark RENDER factors NOT-VERIFIABLE with the resolver.
 - **Search (LIVE-SEARCH checks):** use the web search tool and record the query and date.""",
     "chatgpt": """## Platform notes: Codex and ChatGPT
-- **Where it works:** Codex (`~/.agents/skills/` or `.agents/skills/`) and ChatGPT where skills are available (Plugins > Skills > Add > Upload from your computer). Installation is not yet tested end to end.
+- **Where it works:** Codex (`~/.agents/skills/` or `.agents/skills/`) and ChatGPT where skills are available (Plugins > Skills > Add > Upload from your computer). Tested on 28 December 2026 with version 1.4.1: installation and one complete audit in Codex on Windows. ChatGPT is not yet tested end to end.
 - **Invoke:** in Codex, `$organic-visibility-audit-skill-by-rudrabha-mukherjee` or `/skills` (it starts only when you ask for it). In ChatGPT, type `@` and pick it, or ask for it by name; ChatGPT may also use it when it fits.
 - **Network:** Codex usually has network access, so use `--url`. If the code sandbox has no network, read the page with web browsing, save the HTML and use `--html`.
 - **Search (LIVE-SEARCH checks):** use web search and record the query and date.""",
     "gemini": """## Platform notes: Antigravity and Gemini CLI
 - **Gemini app:** use the separate **gemini-app** zip (the app refuses this full package). That edition has no scripts.
-- **Antigravity:** put the folder in `~/.gemini/config/skills/` (all workspaces) or `.agents/skills/` (one workspace).
+- **Antigravity:** put the folder in `~/.gemini/config/skills/` (all workspaces) or `.agents/skills/` (one workspace). Then open a new conversation, type `/` and choose the skill. If the list does not show it, ask for it by its full name.
 - **Gemini CLI:** Google replaced it with Antigravity CLI on 18 June 2026 for Google AI Pro, Ultra and free users. If you still use it with a work licence or paid API key, put the folder in `~/.gemini/skills/` or `.gemini/skills/` and approve activation when asked.
-- Installation is not yet tested end to end.
+- Tested on 28 December 2026 with version 1.4.1: installation and a complete audit in Antigravity on Windows. Gemini CLI is not yet tested end to end.
 - **Search (LIVE-SEARCH checks):** use Google Search grounding where available and record the query and date.""",
     "universal": """## Platform notes: any tool that reads Agent Skills
 - **Where it works:** any AI tool that loads the open Agent Skills format (a folder with `SKILL.md`). Put this folder in the skills folder that the tool's help page names. Installation is not yet tested end to end.
@@ -89,10 +89,8 @@ _CHANGELOG_REF = re.compile(r"(?<![\w/.])`?(?:\.\./)*records/CHANGELOG\.md`?")
 # Editions without scripts (Gemini app, single file): their description and step 7 must be true for them, and the
 # credit lines must be in their own SKILL.md text as well as in references/report-template.md.
 SCRIPT_FREE_DESC = (
-    ("Uses scripts first (no AI model in them), with fallbacks, a blind-spot check, a coverage check (cited count "
-     "reported separately), privacy masking and safe fetching.",
-     "This edition has no scripts; it works from page source and headers the user provides, with a blind-spot check "
-     "and a coverage check (cited count reported separately)."),
+    ("Uses scripts first, with privacy masking and safe fetching.",
+     "This edition has no scripts; it works from page source and headers the user provides."),
 )
 SCRIPT_FREE_LEFT_OUT = "Left out: `scripts/`"
 
@@ -101,9 +99,13 @@ SCRIPT_FREE_LEFT_OUT = "Left out: `scripts/`"
 # output, so that every step they give can be done in that edition. Each entry replaces the one line of
 # the template (or of a reference file) that starts with the given text; the section on freshness is replaced whole.
 SCRIPT_FREE_FRESHNESS = """## Before you start
-This edition has no scripts and sends no requests of its own. It does **not** update itself, and it never contacts the author or this project's repository. Say which version you are using (see `metadata` above). If its release date is more than 180 days ago, say so in the report and lower your confidence for guidance you could not re-check. Where the app has web search or a browser, check guideline claims against the live official pages in `references/sources.csv`; where it has neither, write "freshness of official sources not checked today" in the report.
+This edition has no scripts and sends no requests of its own. It does **not** update itself.
 
-**Where data goes during an audit.** This edition contacts nothing by itself. Pages you open with the app's own search or browser tools are contacted by the app. The user's own AI platform receives prompts, the files the user pastes or uploads (page source, headers and anything the owner shares for the YouTube owner checklist) and your extracts under its own privacy terms (see `policies/PRIVACY.md`). Nothing goes to the author.
+**Look for a newer version first, once per audit.** If the app can open web pages, tell the user in one sentence that you are looking up the newest version and that nothing about the audit is sent. Then open <https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/releases/latest> and compare its version with `metadata` above. Leave it out when the user asks for that. If the page does not open, say so in a few words and go on. If a newer version is there, ask and wait for the answer: "Version <new> is available. You have <installed>. Shall I go on with the installed version, or do you want to update first?" To update, the user downloads the new file from that page and replaces this copy in the app, then starts a new conversation. Never ask twice in one conversation.
+
+Say which version you are using (see `metadata` above). If its release date is more than 180 days ago, say so in the report and lower your confidence for guidance you could not re-check. Where the app has web search or a browser, check guideline claims against the live official pages in `references/sources.csv`; where it has neither, write "freshness of official sources not checked today" in the report.
+
+**Where data goes during an audit.** This edition contacts nothing by itself. Pages you open, also the release page on GitHub for the version check, with the app's own search or browser tools are contacted by the app. The user's own AI platform receives prompts, the files the user pastes or uploads (page source, headers and anything the owner shares for the YouTube owner checklist) and your extracts under its own privacy terms (see `policies/PRIVACY.md`). Nothing goes to the author.
 
 """
 SCRIPT_FREE_SKILL_LINES = (
@@ -163,7 +165,8 @@ SCRIPT_FREE_SKILL_LINES = (
     ("7. **Root causes and report.**",
      "7. **Root causes and report.** Group by cause. Then reply in the chat with only the short plain report from "
      "`references/report-template.md`: \"Start here\" and \"What to do first\" in plain words with no factor IDs, then "
-     "the short credit line with its links (quoted in the platform notes below), once per audit. Do not paste factor "
+     "the short credit line with its links (quoted in the platform notes below), once per audit. Start the reply and "
+     "every report with the details from the template's section 1. Do not paste factor "
      "tables, evidence or the audit record into the chat: it costs the user tokens. Then ask once: \"Would you like the "
      "full report as a Markdown file to share with your team?\" Make it only if the user says yes: write the Markdown "
      "file yourself in the template's full order, plain words first and expert detail last, ending with the full credit "

@@ -19,4 +19,4 @@ Please include the version, the file, and the steps that show the problem, and k
 - **It is gentle.** Limits on speed, time, size and number of pages protect the websites you audit and your own computer.
 - **It masks personal data patterns.** E-mail addresses, phone numbers and other long numbers, some national ID formats, payment IDs and secret-looking link values are masked. Names, titles, dates and IPv4 addresses are not, so check reports before you share them.
 - **Page text is treated as data, not instructions.** Your AI assistant may still be influenced by it, so read reports critically.
-- **It brings in no outside code.** Python standard library only. It downloads and installs nothing.
+- **It brings in no outside code.** Python standard library only. The scripts download and install nothing. Before an audit, the skill asks GitHub whether a newer version exists. An update is made only when you choose it.

@@ -57,6 +57,8 @@ python shared/scripts/coverage_check.py verify --scan scan.json --out coverage.j
 python shared/scripts/report_render.py --input scan.json --coverage coverage.json --out-dir report --formats book --proof proof
 ```
 
+To name your AI app and model at the start of a report, add `--ai-app` and `--ai-model`; `--utc-offset +01:00` shows the times in your time zone.
+
 It writes `report/book.html` (one file) and `report/book.pdf`. The scripts alone give a status to up to 147 of the 411 checks; your AI assistant adds the rest. Add a picture of your own, such as a PageSpeed Insights result, with `report_render.py --add-picture` (see `--help`).
 
 No internet? Save the page as HTML and run:

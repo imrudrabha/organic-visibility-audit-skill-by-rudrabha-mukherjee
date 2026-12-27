@@ -4,6 +4,20 @@
 
 A fuller record (document control and version history) ships inside the skill zips as [records/CHANGELOG.md](shared/records/CHANGELOG.md).
 
+## 1.4.2 (28 December 2026)
+
+A more careful review, and a scan that keeps its results when the browser stops.
+
+- **Review:** one text can answer at most 3 checks. The coverage check refuses it on more, and the report shows those checks as open, not as passed.
+- **Status rule:** the method says when a check is passed, a note or open, so that audits are easier to compare.
+- **Browser tests:** the scan is saved before the browser starts, and each page is saved when it is done. A browser that closes slowly or stops answering costs no results.
+- **Details first:** the chat reply, every report and the book start with the website, the date and time (also in UTC), the AI app, the AI model and the version of the skill. A name that is not known is shown as "not stated".
+- **Newer versions:** before an audit, the skill asks GitHub whether a newer version exists. If so, you choose: go on with the installed version, or update first. Nothing is installed without your yes, and nothing about the audit is sent. The privacy note, the FAQ and the security page describe it.
+- **Time zones:** `--utc-offset` also reads times west of UTC, such as `-04:00`.
+- **Check book:** whole sentences start with a capital letter, file names and codes of the tool are left out of the text, open points are grouped once, and "What to do" stays with its check.
+- **Shorter description:** apps with many skills have less to load. The skill still starts only on request.
+- **Install guide:** steps for Antigravity, and which apps were tested by hand.
+
 ## 1.4.1 (28 December 2026)
 
 A clearer check book, and help when an app cannot reach a website.
