@@ -3,19 +3,19 @@ name: organic-visibility-audit-skill-by-rudrabha-mukherjee
 description: Organic Visibility Audit Skill by Rudrabha Mukherjee. Audits how well web search and AI answer engines can find, read and cite a website (SEO, AEO, GEO) with 411 checks, and has a YouTube owner checklist. Uses scripts first, with privacy masking and safe fetching. Use it only when someone explicitly asks for an SEO, AEO, GEO or YouTube audit, a search visibility review, a technical SEO check or help with a crawl or indexing problem, or asks why a page or video is not ranking, indexed or cited in AI answers. A link shared without such a request is not a reason to start. Never promises rankings.
 license: Code Apache-2.0; documents and catalogues CC-BY-4.0. See policies/NOTICE.md
 metadata:
-  version: "1.4.3"
+  version: "1.4.4"
   id: "organic-visibility-audit-skill-by-rudrabha-mukherjee"
   author: "Rudrabha Mukherjee"
   catalogue: "RM-SEO-001 v1.0.0 (11 December 2026)"
   released: "2026-12-28"
 ---
 
-# Organic Visibility Audit Skill by Rudrabha Mukherjee v1.4.3
+# Organic Visibility Audit Skill by Rudrabha Mukherjee v1.4.4
 
 Conceived, designed and owned by Rudrabha Mukherjee. Code: Apache-2.0. Documents and catalogues: CC BY 4.0. Keep `policies/NOTICE.md` with every copy.
 
 ## Scope of this version
-Version 1.4.3 audits (1) **websites** for organic visibility in **web search engines** (Google, Bing, Yahoo, DuckDuckGo, Brave, Yandex) and **AI answer engines** (SEO, AEO and GEO), and (2) **YouTube channels and videos** (search, recommendations, Shorts, channel pages, Google Search, Ask YouTube) through the **YouTube owner checklist**: 66 factors that the channel owner checks in YouTube Studio and on YouTube, with official links. Other social platforms and app stores are **not yet covered**: report them as out of scope, never guess.
+Version 1.4.4 audits (1) **websites** for organic visibility in **web search engines** (Google, Bing, Yahoo, DuckDuckGo, Brave, Yandex) and **AI answer engines** (SEO, AEO and GEO), and (2) **YouTube channels and videos** (search, recommendations, Shorts, channel pages, Google Search, Ask YouTube) through the **YouTube owner checklist**: 66 factors that the channel owner checks in YouTube Studio and on YouTube, with official links. Other social platforms and app stores are **not yet covered**: report them as out of scope, never guess.
 
 ## Non-negotiable rules
 1. Evidence first. Never invent findings, numbers, sources or test results.
@@ -50,7 +50,7 @@ Run every command below from this skill's own folder (the folder that holds this
 
 1. **Scope and quick intake (optional).** Confirm ownership or permission first (rule 7). Decide scope (page, site or full), note the date and time with the time zone and the tools you have. If the user has not already given context, ask once in one short message (tell them they may reply "skip" to start a public-surface audit immediately): (a) site type and business model (blog, local business, shop, software, news, etc.); (b) main SEO/AEO goal and desired visitor action (leads, sales, sign-ups, bookings, readership); (c) target country and language; (d) up to 5 priority URLs and whether AI training or search bots should be allowed or blocked; (e) whether they want to attach free owner exports (Search Console, Bing Webmaster Tools, analytics, Business Profile, or PageSpeed/CrUX; see `references/blind-spots.md`). If skipped, start a public-surface audit right away and note the missing goals and owner data in the report. Otherwise use the answers to choose which groups do not apply, which priority URLs to inspect, the site's AI-bot intent and business-impact wording.
 2. **Plan.** `python scripts/coverage_check.py plan --have <tools> --scope <scope> --out plan.json`. Tools are a comma list from: network, browser, search, owner-data. "Runnable" means your tools can try a check, not that each one will give an answer.
-3. **Collect (script, no AI model).** `python scripts/seo_scan.py --url <URL> --crawl 10 --out scan.json` (add `--urls <url1,url2>` when the user gave same-origin priority URLs). Without network: `python scripts/seo_scan.py --html page.html --base-url <URL> --out scan.json`. Read `scan.json` only, never the raw HTML. Only if the site owner offers their IndexNow key, add `--indexnow-key <key>` (F104); never ask for passwords or API keys. Never send IndexNow notifications or any other submission during an audit: for F104 and F105, check the owner's settings or logs. An existing `--out` file is kept; add `--overwrite` only when the user agrees to replace it.
+3. **Collect (script, no AI model).** `python scripts/seo_scan.py --url <URL> --crawl 50 --out scan.json` (add `--urls <url1,url2>` when the user gave same-origin priority URLs). It reads the start page and up to 50 more pages. In the report, say how many pages were read and how many addresses the sitemap lists (F162), and never say "every page" when fewer were read. For titles, descriptions, headings, images and language (F038 to F041, F186, F267, F268, F297), the scan names the pages with a fault: name them in the report too. Without network: `python scripts/seo_scan.py --html page.html --base-url <URL> --out scan.json`. Read `scan.json` only, never the raw HTML. Only if the site owner offers their IndexNow key, add `--indexnow-key <key>` (F104); never ask for passwords or API keys. Never send IndexNow notifications or any other submission during an audit: for F104 and F105, check the owner's settings or logs. An existing `--out` file is kept; add `--overwrite` only when the user agrees to replace it.
    - **With a browser:** when Chrome, Chromium or Edge is installed on this computer, add `--browser 10 --proof proof`. The scan then opens up to 10 of the pages it read as a phone, as a computer and with scripts switched off, labels 18 more checks and saves dated pictures in the folder `proof`. If the scan says that no browser was found, go on without it.
    - **Links to other websites:** add `--outside-links 20` to find links that are gone (F075).
    - The pictures show the page as visitors see it. Look at each one before you share it.

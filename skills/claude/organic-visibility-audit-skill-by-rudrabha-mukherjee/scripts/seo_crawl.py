@@ -225,8 +225,8 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
     priority_urls: optional owner-supplied URLs to sample first (still subject to exact origin, robots.txt and limit);
     F162 gives the outcome of each one. only_priority: read those and no other page.
     Besides F032, F029 and F162, the sample gives F022, F030, F031, F409, F127, F128, F226, F236, F237, F021, F024
-    and F027, and "merge" entries for F299, F110 and F139 (a 204 seen) that merge_crawl_results() joins with the
-    start page's own results. start_stats may carry "link_facts" (seo_links.page_link_checks) for the start page."""
+    and F027, and "merge" entries for F299, F110, F139 (a 204 seen) and the checks in EACH_PAGE that
+    merge_crawl_results() joins with the start page's own results. start_stats may carry "link_facts" (seo_links.page_link_checks) for the start page."""
     norm = _crawl_norm
     start = urllib.parse.urlsplit(start_url)
     if groups is None or state is None:
@@ -280,7 +280,7 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
                          "canonical_elsewhere": bool(start_stats.get("canonical_elsewhere")),
                          "blocks": start_stats.get("text_blocks"),
                          "hreflang": start_stats.get("hreflang", []), "date_modified": start_stats.get("date_modified"),
-                         "facts": start_stats.get("link_facts")}
+                         "facts": start_stats.get("link_facts"), "description": start_stats.get("description")}
     while queue and len(pages) < limit:
         if first:
             u, first = queue.pop(0), first - 1
@@ -345,7 +345,8 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
         info[final] = {"url": r["final_url"], "title": title, "h1": st.get("h1"), "noindex": bool(st.get("noindex")),
                        "canonical_elsewhere": f121.get("status") == "INFO" and f121.get("evidence", {}).get("count", 0) > 0,
                        "blocks": text_blocks(html), "hreflang": st.get("hreflang", []),
-                       "date_modified": st.get("date_modified"), "facts": link_facts(parse_facts(html), r["final_url"])}
+                       "date_modified": st.get("date_modified"), "facts": link_facts(parse_facts(html), r["final_url"]),
+                       "description": st.get("description"), "page_checks": {i: by[i]["status"] for i in EACH_PAGE if i in by}}
         for l in links if not only_priority else ():
             if len(queued) < _QUEUE_MAX and norm(l) not in queued:
                 queued.add(norm(l))
@@ -395,6 +396,7 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
     if seen_204:
         out.append(dict(status_204_check(seen_204), merge=True))
     out += _date_signals(dated, site, alias, norm)
+    out += _each_page_results(sampled_info, info, len(site.get("sitemap_locs") or []))
     lm = _lastmod_vs_page_dates(site, info, alias, norm)
     if lm:
         out.append(lm)
@@ -403,7 +405,8 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
                                                 else f"not read: over the limit of {limit} pages")
     asked = {"priority_pages": [{"url": mask(pu, 150), "outcome": outcome[pu]} for pu in dict.fromkeys(priority_urls)]
              } if priority_urls else {}
-    out.append(result("F162", "INFO", dict({"sample": pages[:limit], "skipped_other_host_entries": skipped_other_host}, **asked,
+    out.append(result("F162", "INFO", dict({"other_pages_read": len(sampled_info), "addresses_in_the_sitemap": len(site.get("sitemap_locs") or []),
+                                           "sample": pages[:limit], "skipped_other_host_entries": skipped_other_host}, **asked,
                                            **({"cloudflare_email_links_not_fetched": cf_email} if cf_email else {})),
                       CF_EMAIL_NOTE if cf_email else ""))
     return out
@@ -763,6 +766,57 @@ def _hreflang_return_links(start_n, start_alts, info, alias, in_origin, norm):
                        "Every fetched language version links back to the page that lists it."), merge=True)
 
 
+# Page checks whose answer must hold for every page read, not only for the start page: the fault in plain words.
+EACH_PAGE = {"F038": "no title", "F039": "no main heading", "F040": "no headings, or a heading level left out",
+             "F041": "no meta description", "F186": "images without a stated width and height",
+             "F267": "image file names that say nothing", "F268": "images without an alt attribute",
+             "F297": "no language named in the code"}
+_SHARED = {"F038": ("title", "the same title as another page"),
+           "F041": ("description", "the same meta description as another page")}
+
+
+def _each_page_results(others, info, listed):
+    """Merge entries for the checks in EACH_PAGE: which of the other pages read have the fault, by address.
+    others: the pages read besides the start page; info: these and the start page; listed: addresses in the sitemap."""
+    out = []
+    seen = {"other_pages_read": len(others)}
+    if listed:
+        seen["addresses_in_the_sitemap"] = listed
+    for fid, fault in EACH_PAGE.items():
+        if not others:
+            out.append(dict(result(fid, "INFO", dict(seen), "Only the start page was read, so this says nothing about "
+                                                             "the other pages."), merge=True, keep_status=True))
+            continue
+        states = {f: i["page_checks"].get(fid) for f, i in others.items()}
+        bad = [f for f, state in states.items() if state in ("WARN", "FAIL") or fid == "F040" and state == "INFO"]
+        ev, notes = dict(seen, other_pages_with_this_fault=len(bad)), []
+        status = max((states[f] for f in bad), key=_RANK.get, default="PASS")
+        def addresses(found):
+            return [mask(info[f]["url"], 150) for f in found]
+        def named(found):
+            more = len(found) - 5
+            return ", ".join(addresses(found[:5])) + (f" and {more} more" if more > 0 else "")
+        if bad:
+            ev["pages_with_this_fault"] = addresses(bad)
+            notes.append(f"Found on {len(bad)} of {len(others)} other pages read: {fault} ({named(bad)}).")
+        if fid in _SHARED:
+            key, words = _SHARED[fid]
+            groups = collections.defaultdict(list)
+            for f, i in info.items():      # a hidden page, or a copy that names its main page, does not compete
+                if i.get(key) and not i["noindex"] and not i["canonical_elsewhere"]:
+                    groups[i[key]].append(f)
+            same = [f for g in groups.values() if len(g) > 1 for f in g]
+            ev["pages_that_share_it"] = addresses(same)
+            if same:
+                status = max(status, "WARN", key=_RANK.get)
+                notes.append(f"Found on {len(same)} pages: {words} ({named(same)}).")
+        if not notes:
+            notes.append(f"The {len(others)} other pages read do not have this fault." if len(others) > 1 else
+                         "The one other page read does not have this fault.")
+        out.append(dict(result(fid, status, ev, " ".join(notes)), merge=True))
+    return out
+
+
 def _date_signals(dated, site, alias, norm):
     """First signals for F074 and F075 from the sampled pages, joined with the start page's own results: pages whose
     dates disagree, pages that the sitemap says changed more than 31 days after the page says so, and pages with
@@ -834,15 +888,16 @@ _RANK = {"PASS": 0, "NOT-APPLICABLE": 0, "INFO": 1, "NOT-VERIFIABLE": 1, "WARN":
 
 
 def merge_crawl_results(results, crawl_results):
-    """Add the crawl's results to the page and site results. Entries marked "merge" (F299 and F110) add their
+    """Add the crawl's results to the page and site results. Entries marked "merge" (such as F299 and F110) add their
     evidence to the result with the same ID: the status becomes the more serious one, and a PASS from the crawl
     turns an INFO that only lacked this evidence into PASS. A merge entry without a base result is added for
-    F299, F139, F074 and F075 and dropped for F110 (no sitemap result to join). Every result keeps one entry per ID."""
+    F299, F139, F074 and F075 and dropped for the others (no result to join). Every result keeps one entry per ID."""
     out = list(results)
     for r in crawl_results:
         if not r.pop("merge", False):
             out.append(r)
             continue
+        keep_status = r.pop("keep_status", False)
         base = next((x for x in out if x["id"] == r["id"]), None)
         if base is None:
             if r["id"] in ("F299", "F139", "F074", "F075"):
@@ -852,11 +907,13 @@ def merge_crawl_results(results, crawl_results):
         ev.update({"crawl_" + k if k in ev and k not in ("return_links_checked", "page_dates_compared") else k: v
                    for k, v in r["evidence"].items()})
         status = base["status"]
-        if _RANK.get(r["status"], 1) > _RANK.get(status, 1):
+        if not keep_status and _RANK.get(r["status"], 1) > _RANK.get(status, 1):
             status = r["status"]
         elif r["status"] == "PASS" and status == "INFO" and r["id"] == "F299" and ev.get("self_reference"):
             status = "PASS"
         note = " ".join(x for x in (base.get("note", ""), r.get("note", "")) if x)
+        if r["id"] in EACH_PAGE and base["status"] == "PASS" and r["status"] != "PASS" and "pages_with_this_fault" in r["evidence"]:
+            note = "The start page itself has no such fault. " + r["note"]
         if r["id"] == "F139" and status == r["status"]:
             note = r.get("note", "")          # the crawl saw a 204: the start page's "none seen" note does not hold
         if r["id"] == "F074" and not base["evidence"].get("date_questions"):

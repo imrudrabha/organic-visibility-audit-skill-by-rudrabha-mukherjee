@@ -60,7 +60,7 @@ Write what you saw for this check in your own words. One text can answer at most
 - **Extract, do not repeat.** Read pasted or uploaded HTML once and work from a short text extract; never quote the full page back.
 - **Batch by category.** Assess related factors in one pass (one category from `parameters.csv` at a time).
 - **Fetch once per purpose.** Read each page once and keep a short extract; never fetch a page more often than that in one audit.
-- **Sample, then expand.** Start with the page, the homepage, robots.txt, the sitemap and up to 10 linked pages. Expand only when a pattern needs confirmation.
+- **Sample, then expand.** Start with the page, the homepage, robots.txt, the sitemap and up to 50 more pages of the same site. A larger site is a sample: say how many pages were read. Open more pages by hand only when a pattern needs confirmation.
 - **Stop early on blockers.** If the page is blocked (robots.txt, noindex, 4xx/5xx, login wall), report the blocker as Critical first. Downstream factors become "Not applicable until fixed", which saves tokens.
 - **Budget.** Default budget: about 30k tokens for a page audit. A full site audit with an answer for every factor needs several hundred thousand, so say so before you start. If the user sets a lower limit, finish the Critical and High checks and list the rest as unassessed with the reason.
 - **Cheapest model that is good enough.** Where the platform lets you choose, use a smaller model for extraction and a stronger model for judgement and the final report.
