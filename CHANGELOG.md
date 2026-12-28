@@ -4,6 +4,15 @@
 
 A fuller record (document control and version history) ships inside the skill zips as [records/CHANGELOG.md](shared/records/CHANGELOG.md).
 
+## 1.4.4 (28 December 2026)
+
+Answers about "each page" now cover every page that was read.
+
+- **All pages read:** eight page checks (title, main heading, heading order, meta description, image sizes, image file names, image alt text and page language) cover the start page and every other page that the scan read. In reports made with an earlier version, these answers are about the start page.
+- **Addresses:** the answer names the pages that have the fault and says how many pages were read.
+- **Same text twice:** the scan also finds pages that share one meta description.
+- **More pages:** an audit reads up to 50 more pages instead of 10.
+
 ## 1.4.3 (28 December 2026)
 
 Right page numbers in every check book.

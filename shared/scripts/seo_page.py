@@ -988,11 +988,11 @@ def analyse_html(html, base_url, headers, headers_available=None):
     from seo_links import date_checks   # here, because seo_links imports this module
     dates, date_modified = date_checks(p, ld_objs, metas)
     R += dates
-    # title, h1, noindex and canonical_elsewhere let the crawl compare the start page with the sampled pages.
+    # title, h1, description, noindex and canonical_elsewhere let the crawl compare the start page with the sampled pages.
     stats = {"internal_urls": list(zone_of)[:500], "external_urls": external_urls[:500],   # in page order
              "menu_urls": [u for u, z in zone_of.items() if z == "menu"][:500], "forms": p.forms, "text_chars": p.text_chars,
              "title": mask(p.title, 120), "h1": mask(h1[0], 80) if h1 else None, "noindex": bool(blocking),
-             "canonical_elsewhere": canon_elsewhere,
+             "canonical_elsewhere": canon_elsewhere, "description": mask(" ".join(desc.split()), 400) if desc else None,
              "hreflang": [[h, safe_join(base_url, u)] for h, u in alts if h and u and safe_join(base_url, u)][:50]
              if base_url else [],
              "date_modified": date_modified[:40] if isinstance(date_modified, str) else None}

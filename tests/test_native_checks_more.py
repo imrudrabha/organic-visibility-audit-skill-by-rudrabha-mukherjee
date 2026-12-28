@@ -382,6 +382,59 @@ class WholeScan(unittest.TestCase):
         self.assertNotIn(KEY, text)
         self.assertEqual(sum(1 for c in calls if c[2].get("Range")), 1)       # one range request, nothing more
 
+    def scan_pages(self, pages, crawl="10"):
+        """A whole scan of a small site. pages: path -> (head, body); every page links to every other one."""
+        menu = "".join(f"<a href='{u}'>Menu {u}</a>" for u in pages)
+        routes = {O + u: (200, HTML, f"<html lang='en'><head>{h}</head><body><nav>{menu}</nav>{b}</body></html>".encode())
+                  for u, (h, b) in pages.items()}
+        routes[O + "/robots.txt"] = (200, {"content-type": "text/plain"}, b"User-agent: *\nAllow: /\n")
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(s, "_one_request", server(routes)), mock.patch.object(s, "DELAY", 0), \
+                mock.patch.object(sys, "argv", ["seo_scan.py", "--url", O + "/", "--crawl", crawl,
+                                                "--out", os.path.join(d, "o.json")]):
+            s.main()
+            results = json.loads(Path(d, "o.json").read_text(encoding="utf-8"))["results"]
+        self.assertEqual(len({r["id"] for r in results}), len(results))       # one entry per check
+        return by_id(results)
+
+    @staticmethod
+    def head(name):
+        return f"<title>{name}</title><meta name='description' content='About {name}'>"
+
+    GOOD = "<h1>Heading</h1><img src='/tree.png' alt='A tree' width='9' height='9'>"
+
+    def test_a_fault_on_another_page_is_in_the_answer(self):
+        good = {"/": (self.head("Home"), self.GOOD), "/c": (self.head("C"), self.GOOD)}
+        out = self.scan_pages(dict(good, **{"/a": ("<title>A</title>", "<h2>No main heading</h2><img src='/tree.png'>"),
+                                            "/b": ("", self.GOOD)}))
+        for fid, status, pages in (("F038", "FAIL", ["/b"]), ("F039", "WARN", ["/a"]), ("F041", "WARN", ["/a", "/b"]),
+                                   ("F186", "WARN", ["/a"]), ("F268", "WARN", ["/a"]), ("F297", "PASS", [])):
+            ev = out[fid]["evidence"]
+            self.assertEqual((out[fid]["status"], ev["other_pages_read"]), (status, 3), fid)
+            self.assertEqual(sorted(ev.get("pages_with_this_fault", [])), [O + p for p in pages], fid)
+            for p in pages:
+                self.assertIn(O + p, out[fid]["note"], fid)
+        skip = self.scan_pages(dict(good, **{"/a": (self.head("A"), "<h1>A</h1><h3>Level two is missing</h3>")}))["F040"]
+        self.assertEqual((skip["status"], skip["evidence"]["pages_with_this_fault"]), ("INFO", [O + "/a"]))
+        out = self.scan_pages(good)
+        for fid in ("F038", "F039", "F041", "F186", "F268"):
+            self.assertEqual(out[fid]["status"], "PASS", fid)
+            self.assertIn("other page read does not have this fault", out[fid]["note"], fid)
+
+    def test_the_same_description_on_two_pages(self):
+        same = "<title>%s</title><meta name='description' content='One text'>"
+        pages = {"/": (same % "Home", self.GOOD), "/a": (same % "A", self.GOOD)}
+        out = self.scan_pages(pages)
+        self.assertEqual((out["F038"]["status"], out["F041"]["status"]), ("PASS", "WARN"))
+        self.assertEqual(sorted(out["F041"]["evidence"]["pages_that_share_it"]), [O + "/", O + "/a"])
+        pages["/a"] = (same % "A" + "<meta name='robots' content='noindex'>", self.GOOD)
+        self.assertEqual(self.scan_pages(pages)["F041"]["status"], "PASS")       # a hidden page does not compete
+
+    def test_only_the_start_page_read(self):
+        out = self.scan_pages({"/": (self.head("Home"), self.GOOD)})
+        self.assertEqual(out["F041"]["status"], "PASS")
+        self.assertIn("Only the start page was read", out["F041"]["note"])
+
     def test_html_mode_gives_the_page_checks(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d, "p.html")
