@@ -248,10 +248,11 @@ class PageChoice(unittest.TestCase):
         self.assertFalse({"/privacy/", "/terms/", "/feed.xml", "/feed/"} & set(calls))
 
     def test_section_with_fewest_pages_comes_next(self):
-        import collections
-        import seo_crawl
+        import seo_links
         q = ["https://e.test/a/1", "https://e.test/a/2", "https://e.test/b/1"]
-        got = seo_crawl._next_page(q, 1, set(), collections.Counter({"a": 1}))
+        choice = seo_links.PageChoice(listed=q)
+        choice.read["/a/*"] += 1
+        got = choice.next(q, 1)
         self.assertEqual((got, len(q)), ("https://e.test/b/1", 2))
 
     def test_unclosed_tags_do_not_turn_the_page_into_a_menu(self):

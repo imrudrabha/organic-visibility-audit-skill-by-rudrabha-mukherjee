@@ -16,7 +16,7 @@
 1. Install the skill ([install guide](install.md)).
 2. Ask: *"Audit the organic visibility of https://example.org"*.
 3. The assistant:
-   - asks once for an optional 5-question intake (site type, main goal and visitor action, target country and language, priority URLs, and optional free Search Console, Bing, analytics, Business Profile or PageSpeed/CrUX exports; say "skip" to run a public-surface audit immediately, leaving owner-data checks open);
+   - asks once for an optional 5-question intake (site type, main goal and visitor action, target country and language, priority URLs, and your own search data: a connected tool, exported files, or go on without; say "skip" to run a public-surface audit immediately, leaving owner-data checks open);
    - runs the scanner (a plain script that calls no AI model);
    - checks the official guidance live, with dates;
    - reviews the content;
@@ -35,6 +35,15 @@ First get a copy of this repository: on its GitHub page click the green **Code**
 ```bash
 # Website evidence (optional: add --urls https://example.org/pricing,https://example.org/contact for priority pages)
 python shared/scripts/seo_scan.py --url https://example.org --crawl 10 --out scan.json
+
+# The same with your Search Console page list (the exported CSV or zip file): the pages with the most clicks are read first
+python shared/scripts/seo_scan.py --url https://example.org --crawl 50 --search-data Performance.zip --out scan.json
+
+# A whole website, one page after the other. Stop it with Ctrl+C; the same command goes on
+python shared/scripts/seo_scan.py --url https://example.org --long-scan long-scan.jsonl
+
+# Use the long scan in the audit
+python shared/scripts/seo_scan.py --url https://example.org --crawl 50 --add-long-scan long-scan.jsonl --out scan.json
 
 # Which factors can run with your tools, cheapest first
 python shared/scripts/coverage_check.py plan --have network,search --out plan.json

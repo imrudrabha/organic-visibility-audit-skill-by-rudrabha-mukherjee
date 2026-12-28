@@ -41,6 +41,17 @@ Without owner exports, an audit is a **public-surface audit**: 78 `OWNER-DATA` c
 | PageSpeed Insights / CrUX | Mobile and desktop real-user Core Web Vitals summary (LCP, INP, CLS) for key page templates | The 5 `FIELD-DATA` real-visitor speed checks |
 | Server, CDN, WAF, Merchant Center and Yandex Webmaster | Sample crawler access logs with bot verification, WAF or rate-limit rules, IndexNow publishing log, Merchant Center product feed diagnostics (shops only), Yandex Webmaster region setting (if targeting Russia) | Verified crawler access, bot blocks, IndexNow activity, product feed consistency, regional settings |
 
+**Steps for the user** (Google Search Console, free; give them in the user's language, and check the button names on the live help page when the user cannot find one):
+1. Open [Google Search Console](https://search.google.com/search-console) and choose the website.
+2. Open **Performance**, then **Pages**, press **Export** and choose CSV. The download is a zip file; send it as it is.
+3. Open **Pages** under Indexing, and press **Export**.
+4. Open **Links**, and press **Export external links**.
+5. Send the files in the chat.
+
+An export holds at most 1,000 rows for each table, so on a large website it shows the most important pages, not all of them ([Google's help page](https://support.google.com/webmasters/answer/12919797)).
+
+**With the page list,** the audit reads the pages with the most clicks first. Any CSV with the columns page, clicks and impressions works as well.
+
 **Privacy before sharing:** remove customer names, e-mail addresses, phone numbers, IP addresses, order IDs and secret tokens first (see `../policies/PRIVACY.md`). Never share passwords or API keys.
 
 **How to cite an export:** name each file with the date it was saved or read, for example `file:gsc-queries.csv 2026-12-24`.

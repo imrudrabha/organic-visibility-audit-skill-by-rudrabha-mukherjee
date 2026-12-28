@@ -43,7 +43,7 @@ Write what you saw for this check in your own words. One text can answer at most
 
 | Phase | What happens | Token cost |
 |---|---|---|
-| 0. Scope | Confirm ownership or permission (rule 7). Decide scope: `page`, `site` or `full`. Record the date and time, with the time zone, and note available tools (`network`, `browser`, `search`, `owner-data`). If context is missing, ask once for the optional 5-question intake (site type, main goal and visitor action, target market and language, up to 5 priority URLs and AI-bot intent, optional free owner exports); allow "skip" to run a public-surface audit immediately. | Tiny |
+| 0. Scope | Confirm ownership or permission (rule 7). Decide scope: `page`, `site` or `full`. Record the date and time, with the time zone, and note available tools (`network`, `browser`, `search`, `owner-data`). If context is missing, ask once for the optional 5-question intake (site type, main goal and visitor action, target market and language, up to 5 priority URLs and AI-bot intent, the question about the owner's own search data in SKILL.md, step 1); allow "skip" to run a public-surface audit immediately. | Tiny |
 | 1. Plan | Sort the factors by `check_method` in `parameters.csv`, cheapest first, and list what the files and tools you have cannot answer. | Small |
 | 2. Collect | Ask the user for the page source, response headers, robots.txt, llms.txt and the sitemap, and read each once. Check the `SCRIPT-*` factors from them and report them as labelled, never as auto-checked. | Small |
 | 3. Currency | This edition cannot check whether its listed sources changed. For each guideline family the findings touch, open the official URL from `sources.csv` with the app's search or browser and note the retrieval date. Do this once per family, not once per factor. If you cannot, write "freshness of official sources not checked today" in the report. | Small for reading |
@@ -60,7 +60,7 @@ Write what you saw for this check in your own words. One text can answer at most
 - **Extract, do not repeat.** Read pasted or uploaded HTML once and work from a short text extract; never quote the full page back.
 - **Batch by category.** Assess related factors in one pass (one category from `parameters.csv` at a time).
 - **Fetch once per purpose.** Read each page once and keep a short extract; never fetch a page more often than that in one audit.
-- **Sample, then expand.** Start with the page, the homepage, robots.txt, the sitemap and up to 50 more pages of the same site. A larger site is a sample: say how many pages were read. Open more pages by hand only when a pattern needs confirmation.
+- **Sample, then expand.** Start with the page, the homepage, robots.txt, the sitemap and up to 50 more pages of the same site. A larger site is a sample: say how many pages of each type were read. Open more pages by hand only when a pattern needs confirmation.
 - **Stop early on blockers.** If the page is blocked (robots.txt, noindex, 4xx/5xx, login wall), report the blocker as Critical first. Downstream factors become "Not applicable until fixed", which saves tokens.
 - **Budget.** Default budget: about 30k tokens for a page audit. A full site audit with an answer for every factor needs several hundred thousand, so say so before you start. If the user sets a lower limit, finish the Critical and High checks and list the rest as unassessed with the reason.
 - **Cheapest model that is good enough.** Where the platform lets you choose, use a smaller model for extraction and a stronger model for judgement and the final report.

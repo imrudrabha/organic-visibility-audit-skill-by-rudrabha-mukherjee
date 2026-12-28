@@ -14,7 +14,7 @@ if os.name == "nt" and not str(ROOT).startswith("\\\\?\\"):
     ROOT = Path("\\\\?\\" + str(ROOT))  # allow long paths where the system limits them to 260 characters
 SHARED, OUT, ZIPS = ROOT / "shared", ROOT / "skills", ROOT / "dist"  # unpacked skills / release zips
 NAME = "organic-visibility-audit-skill-by-rudrabha-mukherjee"
-VERSION = "1.4.4"
+VERSION = "1.5.0"
 REPO_BASE = "https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee"
 POLICY_URL = f"{REPO_BASE}/blob/v{VERSION}/shared/policies/"
 CHANGELOG_URL = f"{REPO_BASE}/blob/v{VERSION}/shared/records/CHANGELOG.md"
@@ -127,6 +127,9 @@ SCRIPT_FREE_SKILL_LINES = (
      "- Use a browser only for what the provided files cannot show (RENDER factors, and the page text for the model "
      "review), and keep one short extract per page."),
     ("- Combine commands where it is safe", None),
+    ("   - **1:** use only a tool", "   - **1:** use only a tool that the app lists as connected, only to read, and only for this website. If there is none, say so and offer 2 or 3."),
+    ("   - **2:** give the steps", "   - **2:** give the steps in `references/blind-spots.md` (\"Steps for the user\"). Read the pages with the most clicks first."),
+    ("   - **A large website:**", None),
     ("2. **Plan.**",
      "2. **Plan.** Sort the factors by check method (the `check_method` column of `references/parameters.csv`) and note "
      "which ones the files and tools you have can answer: SCRIPT factors from the page source and headers, RENDER with a "
