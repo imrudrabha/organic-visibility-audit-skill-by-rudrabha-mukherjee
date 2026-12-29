@@ -296,6 +296,17 @@ def _read_sitemap(url, scope, child=False):
     return f
 
 
+def _varied(files):
+    """Child sitemaps in an order that gives every kind of file a turn: products-1, articles-1, products-2, ..."""
+    turn = collections.Counter()
+    keyed = []
+    for n, u in enumerate(files):
+        name = re.sub(r"[0-9]+", "", u)
+        keyed.append((turn[name], n, u))
+        turn[name] += 1
+    return [u for _t, _n, u in sorted(keyed)]
+
+
 def _sitemap_answer(f):
     """What a sitemap file that could not be used answered, in a few plain words."""
     if f["state"] == "invalid":
@@ -339,7 +350,7 @@ def _sitemap_checks(origin, declared, scope):
                 break
     children, budget = [], MAX_CHILD_SITEMAPS
     for f in [f for f in files if f["info"] and f["info"]["is_index"]]:
-        kids = [u for u in dict.fromkeys(f["info"]["locs"]) if scope(u) is None]
+        kids = _varied([u for u in dict.fromkeys(f["info"]["locs"]) if scope(u) is None])
         f["kids"], done = len(kids), {c["url"] for c in children}
         take = [u for u in kids if u not in done][:budget]
         for u in take:
@@ -453,10 +464,7 @@ def _sitemap_checks(origin, declared, scope):
     extra["sitemap_is_index"] = bool(indexes)
     locs = list(dict.fromkeys(u for f in lists for u in f["info"]["locs"]))
     if locs:
-        firsts = [f["info"]["locs"][:200] for f in lists]    # the sample takes addresses from every file in turn
-        mixed = [x[n] for n in range(200) for x in firsts if n < len(x)]
-        extra["sitemap_sample"] = list(dict.fromkeys(mixed))[:200]
-        extra["sitemap_locs"] = locs[:SITEMAP_MAX_LOCS]
+        extra["sitemap_locs"], extra["sitemap_all"] = locs[:SITEMAP_MAX_LOCS], locs
         extra["sitemap_complete"] = (
             not failed and not not_full and not foreign and len(own) <= MAX_DECLARED_SITEMAPS
             and kids_total <= len(children) and not any(f["other"] for f in indexes)

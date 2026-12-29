@@ -26,6 +26,8 @@ Title the chat reply "Organic Visibility Audit: <site>". Then give, as a short n
 1. The headline: "V of 411 checks gave a pass or fix result. T things to fix." Take the numbers from your count of all factors, website factors: V is PASS + WARN + FAIL; T is WARN + FAIL.
 2. All five counts in one line: passed, need work, notes, do not apply, still open. They add up to 411. No score and no grade.
 3. Why the open checks are open, in plain words (for example "78 need your own account data such as Search Console, Bing or analytics, and 5 need real-visitor speed data"), note "public-surface audit" when no account data was shared, and add the sentence "Open checks are not known to be fine."
+4. The pages: how many were read, how many addresses the sitemap lists, and whether they were chosen by an estimate or by the owner's own search data.
+5. When owner-data checks are open, one polite sentence: the report is less complete without the owner's Search Console data, sharing it is their choice, and you can give the steps. Say it once.
 
 The report files show the same numbers under "At a glance", then "Your top 3 jobs", the 17 areas (each marked Problem found, Needs work, Nothing flagged or Not checked yet) and "Your checklist" (things to fix, still open, notes, passed).
 
@@ -67,7 +69,7 @@ A separate section, apart from the website audit, following `platforms/youtube.m
 | Market and language tested | e.g. United Kingdom, English |
 | Owner goals and context | Site type, main goal, priority pages (or "not provided: public-surface audit") |
 | Tools used | browser, web search, owner data, files provided (list) |
-| Method | Organic Visibility Audit Skill by Rudrabha Mukherjee v1.4.4, catalogue RM-SEO-001 v1.0.0 |
+| Method | Organic Visibility Audit Skill by Rudrabha Mukherjee v1.5.0, catalogue RM-SEO-001 v1.0.0 |
 | Coverage | C of 411 factors cited with dated evidence (O citing an official host, S observed on the site or elsewhere; the form of the citation is checked, not whether the source supports the finding); R checked by reading the provided files; L labelled in total; Y not verifiable; 0 unassessed |
 
 ## 9. Sources
@@ -79,7 +81,7 @@ End the chat reply with the short credit line and every report file with the ful
 - Short form (chat reply, once per audit):
   > Made with Organic Visibility Audit Skill by Rudrabha Mukherjee (https://rudrabha.com). Free and open source: https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee.
 - Full form (end of every report file):
-  > Made with Organic Visibility Audit Skill by Rudrabha Mukherjee v1.4.4 (https://rudrabha.com). Free and open source: https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee. Parameter catalogue: RM-SEO-001 v1.0.0.
+  > Made with Organic Visibility Audit Skill by Rudrabha Mukherjee v1.5.0 (https://rudrabha.com). Free and open source: https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee. Parameter catalogue: RM-SEO-001 v1.0.0.
 
 This edition makes no files by itself: add the full line, word for word, at the end of every report file you write, with the version and the two links. It is the author's request, not a licence condition; the operator may remove it.
 

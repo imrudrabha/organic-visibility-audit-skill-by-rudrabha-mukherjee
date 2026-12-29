@@ -7,10 +7,10 @@
 | Title | Organic Visibility Audit Skill by Rudrabha Mukherjee |
 | Purpose | End-to-end, evidence-based organic visibility audit (SEO, AEO, GEO) of any website from a catalogue of 411 factors and 41 field checks, for AI assistants that read Agent Skills |
 | Document ID | organic-visibility-audit-skill-by-rudrabha-mukherjee |
-| Current version | 1.4.4 |
-| Status | v1.4.4 (28 December 2026): answers about "each page" cover every page that was read. See the changelog below |
+| Current version | 1.5.0 |
+| Status | v1.5.0 (29 December 2026): a better choice of pages, a long scan for whole websites, and a question for the owner's own search data. See the changelog below |
 | Created | 11 December 2026 |
-| Last updated | 28 December 2026 |
+| Last updated | 29 December 2026 |
 | Conceived, designed and owned by | Rudrabha Mukherjee |
 | Copyright | Copyright 2026 Rudrabha Mukherjee. Code Apache-2.0; documents and catalogues CC BY 4.0. See policies/NOTICE.md |
 | Source catalogue | RM-SEO-001 v1.0.0, 11 December 2026 |
@@ -21,6 +21,7 @@
 
 | Version | Date | Summary |
 |---|---|---|
+| 1.5.0 | 29 Dec 2026 | Pages chosen by menu, links and page types, or by the owner's own search data, with the reason for each; results for each page type; a long scan that reads a whole website in parts; a polite question for the owner's data, and the steps in the report |
 | 1.4.4 | 28 Dec 2026 | Eight page checks cover every page that was read and name the pages with a fault; shared descriptions are found; an audit reads up to 50 more pages |
 | 1.4.3 | 28 Dec 2026 | Right page numbers in every check book, also with a long list of jobs; saved files are named as audit files |
 | 1.4.2 | 28 Dec 2026 | One text can answer at most 3 checks; a clear rule for passed, note and open; the scan is kept when the browser stops; the AI app, model and time at the start of every report; a check for newer versions that asks first; a tidier check book; a shorter description; Antigravity steps and tested apps |
@@ -36,6 +37,16 @@
 | 1.0.0 | 11 Dec 2026 | First release: website audit (411 factors, 41 field checks), YouTube owner checklist (66 factors), scripts, source register, notice, privacy and records |
 
 ## Changelog
+
+### 1.5.0 (29 December 2026)
+
+A better choice of pages, a scan for whole websites, and a clear request for your own data.
+
+- **Choice of pages:** the scan chooses the pages by the menu, the links and the page types, and the report gives the reason for each page. It says plainly that this is an estimate.
+- **Your own search data:** with your Search Console page list (`--search-data`), the pages with the most clicks are read first.
+- **Page types:** for each type of page, the report says how many are known, how many were read and which faults were found.
+- **Long scan:** `--long-scan` reads a whole website in parts, saves each page at once and goes on where it stopped. `--add-long-scan` uses the result in the audit.
+- **A polite question:** the audit asks for your Search Console data and offers three choices: a connected tool, exported files, or go on without. It reminds you once and never asks for a password. The report shows the steps.
 
 ### 1.4.4 (28 December 2026)
 

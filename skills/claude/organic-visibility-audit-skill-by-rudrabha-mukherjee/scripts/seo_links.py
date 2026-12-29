@@ -9,14 +9,16 @@ Page checks: Unicode domain names and fragments (F161), schema.org vocabulary, t
 and qualification of links that look paid or affiliate (F250, a heuristic). Crawl checks over the pages the
 bounded crawl already fetched: topic hubs (F021), contextual links (F024), and categories and tags (F027).
 Date checks: first signals for dates that disagree (F074) or have passed (F075).
+Page choice: which pages a crawl reads first, and why (PageChoice), also from the owner's own search data.
 No request is sent here. Page text is untrusted data; only counts, masked addresses and short labels are kept.
 Python 3.8+ standard library only.
 """
-import collections, datetime, json, re, urllib.parse
+import collections, csv, datetime, io, json, math, re, urllib.parse, zipfile
 from html.parser import HTMLParser
 from seo_privacy import _MONTHS, mask
 from seo_fetch import bare_host, safe_host, safe_join, safe_split
 from seo_page import meta_get, result
+from seo_robots import robots_canon
 
 _MAX_ANCHORS, _MAX_IDS, _MAX_ITEMS, _STACK_MAX, _TEXT_CAP = 5000, 5000, 500, 1000, 200
 _TEMPLATE_TAGS = {"nav", "header", "footer", "aside"}
@@ -614,3 +616,192 @@ def date_checks(p, ld_objs, metas, today=None):
                           "First signal only: these dates have passed. Open the page and see what each one belongs to. "
                           "An old notice, offer or event should be updated or removed; the date of an article is fine."))
     return out, mod
+
+
+# ---------------------------------------------------------------- which pages to read first
+def _crawl_norm(u):
+    """An address in the form the crawl uses to compare pages. "/a" and "/a/" stay apart: a server may
+    serve different pages or a redirect at each, so both can be sampled."""
+    s = safe_split((u or "").split("#")[0])
+    if s is None:
+        return u
+    return urllib.parse.urlunsplit((s.scheme, (s.hostname or "").lower(), robots_canon(s.path or "/"),
+                                    robots_canon(s.query), ""))
+
+
+# Addresses that are files or feeds, not pages.
+_FILE_EXT = re.compile(r"\.(pdf|jpe?g|png|gif|webp|avif|ico|svg|zip|mp4|mp3|docx?|xlsx?|xml|rss|atom|json|txt|ics|csv|css|js)$"
+                       r"|/feed/?$", re.I)
+# Pages that tell little about the site's content: read last.
+_LATE = re.compile(r"(?:^|[/_-])(?:privacy|cookies?|terms|legal|disclaimer|imprint|impressum|gdpr|licen[cs]es?|refunds?|"
+                   r"returns?|shipping|log-?in|sign-?in|sign-?up|register|account|cart|basket|checkout|search|tags?|"
+                   r"authors?)(?:[/_.-]|$)|/page/[0-9]+/?$", re.I)
+_LANGUAGE = re.compile(r"[a-z]{2}(?:[-_][a-z]{2})?", re.I)
+PER_KIND, QUEUE_START = 60, 2000      # addresses of one page type, and of all types, that wait at the start
+
+
+def is_late(url):
+    s = safe_split(url)
+    return s is None or bool(s.query) or bool(_LATE.search(s.path))
+
+
+def page_kind(url):
+    """The page type that an address suggests: "/products/*" for "/products/red-shoe" and "/en/products/red-shoe",
+    "/*" for pages at the top level. An estimate: only the address is read."""
+    s = safe_split(url)
+    parts = [x for x in (s.path if s else "").split("/") if x]
+    if len(parts) > 1 and _LANGUAGE.fullmatch(parts[0]):
+        parts = parts[1:]
+    return "/*" if len(parts) < 2 else "/" + parts[0].lower()[:60] + "/*" * (min(len(parts), 3) - 1)
+
+
+def spread(addresses, per_kind=PER_KIND, most=QUEUE_START):
+    """A small, even selection of a long address list: some of each page type, taken over the whole list, so that
+    pages listed late have the same chance as the first ones."""
+    kinds = collections.defaultdict(list)
+    for u in addresses:
+        kinds[page_kind(u)].append(u)
+    picked = []
+    for group in kinds.values():
+        step = max(1.0, len(group) / per_kind)
+        picked.append([group[int(n * step)] for n in range(min(per_kind, len(group)))])
+    turns = [group[n] for n in range(per_kind) for group in picked if n < len(group)]
+    return turns[:most]
+
+
+class PageChoice:
+    """Chooses the next page to read, and says why. Pages of the main menu (or, without one, top-level pages) and
+    pages of content take turns, so that a small sample holds both. Content comes from the page type of which the
+    smallest share was read (a large type gets somewhat more pages than a small one), and there the page that most
+    of the pages read so far link to, with more weight for a link on the start page. Legal, sign-in, search and tag
+    pages come last. This is an estimate from the public pages; owner (address -> (clicks, impressions)) holds real figures when the site owner shares them."""
+
+    def __init__(self, menu=(), listed=(), owner=None):
+        self.menu, self.owner = set(menu), owner or {}
+        self.known = collections.Counter()
+        self.read, self.links, self._seen = collections.Counter(), collections.Counter(), set()
+        self.on_start = set()          # the addresses that the start page links to: the site itself puts them first
+        self.know(listed)
+
+    def know(self, addresses):
+        for u in addresses:
+            n = _crawl_norm(u)
+            if n not in self._seen:
+                self._seen.add(n)
+                self.known[page_kind(u)] += 1
+
+    def saw_links(self, targets):
+        """targets: the addresses that one page links to, each once."""
+        self.links.update(targets)
+
+    def is_hub(self, u):
+        if self.menu:
+            return _crawl_norm(u) in self.menu
+        return len([x for x in urllib.parse.urlsplit(u).path.split("/") if x]) <= 1
+
+    def share(self, kind):
+        return self.read[kind] / (1 + math.log10(max(1, self.known[kind])))
+
+    def weight(self, u):
+        n = _crawl_norm(u)
+        return self.links[n] + (3 if n in self.on_start else 0)
+
+    def next(self, queue, turn):
+        def key(n_u):
+            n, u = n_u
+            hub = self.is_hub(u)
+            return (is_late(u), hub != (turn % 2 == 0), 0 if hub else self.share(page_kind(u)),
+                    0 if hub else -self.weight(u), n)
+        n, _u = min(enumerate(queue), key=key)
+        return queue.pop(n)
+
+    def why(self, u):
+        """One short reason for the report."""
+        n, kind = _crawl_norm(u), page_kind(u)
+        if n in self.owner:
+            clicks, views = self.owner[n]
+            return f"the owner's search data: {clicks} clicks, {views} impressions"
+        if n in self.menu:
+            return "in the main menu"
+        if n in self.on_start:
+            return "estimate: the start page links to it"
+        if self.links[n] >= 3:
+            return f"estimate: {self.links[n]} of the pages read before it link to it"
+        if self.known[kind] < 2:
+            return f"estimate: the only known address like {kind}"
+        return f"estimate: an example of {self.known[kind]} known addresses like {kind}"
+
+
+def page_types(infos, choice, faults):
+    """What was read of each page type, the largest types first, with the faults found there. infos: pages read
+    (url and page_checks); faults: check -> its fault in plain words."""
+    read, bad = collections.Counter(), collections.defaultdict(collections.Counter)
+    for i in infos:
+        kind = page_kind(i["url"])
+        read[kind] += 1
+        for fid, words in faults.items():
+            if i["page_checks"].get(fid) in ("WARN", "FAIL"):
+                bad[kind][words] += 1
+    order = sorted(set(read) | set(choice.known), key=lambda k: (-max(choice.known[k], read[k]), k))
+    return [{"addresses_like": mask(k, 80), "known": max(choice.known[k], read[k]), "read": read[k],
+             "faults": dict(bad[k])} for k in order[:20]]
+
+
+# ---------------------------------------------------------------- the owner's own search data
+OWNER_FILE_MAX = 20 * 1024 * 1024
+
+
+def _owner_number(value):
+    value = (value or "").strip()
+    if re.fullmatch(r"[0-9]+\.[0-9]{1,2}", value):
+        return int(float(value))
+    digits = re.sub(r"[^0-9]", "", value)
+    return int(digits[:15]) if digits else 0
+
+
+def _owner_rows(raw):
+    """[(address, clicks, impressions)] of one table with web addresses in one column, else []."""
+    text = raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig", errors="replace")
+    first = text.split("\n", 1)[0]
+    rows = list(csv.reader(io.StringIO(text, newline=""), delimiter=max(",;\t", key=first.count)))
+    if len(rows) < 2:
+        return []
+    page = next((n for n, x in enumerate(rows[1]) if re.match(r"https?://", x.strip(), re.I)), None)
+    if page is None:
+        return []
+    names = [x.strip().lower() for x in rows[0]]
+    clicks = next((n for n, x in enumerate(names) if "click" in x), page + 1)
+    views = next((n for n, x in enumerate(names) if "impression" in x), clicks + 1)
+    return [(r[page].strip(), _owner_number(r[clicks] if clicks < len(r) else ""),
+             _owner_number(r[views] if views < len(r) else "")) for r in rows[1:]
+            if page < len(r) and re.match(r"https?://", r[page].strip(), re.I)]
+
+
+def owner_pages(path):
+    """The page list of the site owner's search data: the CSV file or the zip file that Search Console exports, or
+    any CSV with the columns page, clicks and impressions. Most clicks first. The file is only read; ValueError
+    says in plain words why it cannot be used."""
+    with open(path, "rb") as f:
+        raw = f.read(OWNER_FILE_MAX + 1)
+    if len(raw) > OWNER_FILE_MAX:
+        raise ValueError("the file is larger than 20 MB")
+    tables = [raw]
+    if raw[:4] == b"PK\x03\x04":
+        tables = []
+        try:
+            with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                for item in [i for i in z.infolist() if i.filename.lower().endswith(".csv")][:20]:
+                    if item.file_size <= OWNER_FILE_MAX:
+                        with z.open(item) as f:
+                            tables.append(f.read(OWNER_FILE_MAX))
+        except (zipfile.BadZipFile, RuntimeError, NotImplementedError, OSError, EOFError):
+            raise ValueError("the zip file cannot be opened")
+    for table in tables:
+        try:
+            rows = _owner_rows(table)
+        except (csv.Error, UnicodeError):
+            rows = []
+        if rows:
+            return sorted(rows, key=lambda r: (-r[1], -r[2]))
+    raise ValueError("it has no table with page addresses. Export the Performance report as CSV and use the file, or "
+                     "its table of pages")

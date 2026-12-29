@@ -378,7 +378,7 @@ def reader(model):
     groups = [(n,) + key for key, n in sorted(reasons.items(), key=lambda kv: (-kv[1], kv[0])) if n]
     used = _methods_used(model)
     chips = [SCOPE_CHIP] + (["Methods used: " + ", ".join(used)] if used else [])
-    if "account data" not in used:
+    if "account data" not in used and not (_reading(model) or {"chosen": ""})["chosen"].startswith("The pages with"):
         chips.append("No account data connected")
     chips.append(SNAPSHOT_CHIP)
 
@@ -467,8 +467,79 @@ def reader(model):
                  "segments": [("pass", "Passed", by["PASS"]), ("work", "Need work", n_fix), ("info", "Notes", by["INFO"]),
                               ("na", "Do not apply", by["NOT-APPLICABLE"]), ("open", "Still open", open_n)]},
         "jobs": jobs, "findings_to_fix": n_fix, "areas": areas, "open_groups": groups, "open": open_n,
+        "owner_open": open_by.get("OWNER-DATA", 0) + open_by.get("FIELD-DATA", 0),
         "notes": by["INFO"], "passed": passed_items, "passed_total": by["PASS"],
     }
+
+
+# What only the owner can see, and how to share it. The words are the same in every report and in the book.
+OWNER_STEPS = ("Open Google Search Console and choose your website.",
+               "Open Performance, then Pages, press Export and choose CSV.",
+               "Open Pages under Indexing, and press Export.",
+               "Open Links, and press Export external links.",
+               "Send the files in the chat and ask for the audit to be updated. Never send a password.")
+
+
+def _owner_ask(n):
+    """(heading, text) of the polite request for the owner's own data; n: checks that stay open without it."""
+    return (f"Your own data can answer up to {_n(n, 'more check', 'more checks')}",
+            "This report is less complete without data that only you can see, such as your Google Search Console. That data "
+            "shows which searches and which pages bring you visitors. Sharing it is your choice. If your AI app has a "
+            "read-only Search Console tool, you can connect that instead. By hand it works like this:")
+
+
+def _reading(model):
+    """How the pages were chosen (scanner result F162), or None: {"line", "types", "pages", "faults"}."""
+    ev = next((o["values"] for o in model["observations"] if o["factor_id"] == "F162" and isinstance(o["values"], dict)
+               and isinstance(o["values"].get("page_types"), list)), None)
+    if not ev:
+        return None
+    many = "{:,}".format
+    def whole(v):
+        return v if isinstance(v, int) and not isinstance(v, bool) and v >= 0 else 0
+    long_part = ev.get("long_scan") if isinstance(ev.get("long_scan"), dict) else {}
+    source = long_part if isinstance(long_part.get("page_types"), list) else ev
+    types = [t for t in source["page_types"] if isinstance(t, dict)]
+    n = whole(ev.get("other_pages_read"))
+    line = f"Pages read: the start page and {_n(many(n), 'other page', 'other pages') if n != 1 else '1 other page'}."
+    listed = whole(ev.get("addresses_in_the_sitemap"))
+    if listed:
+        line += f" The sitemap lists {'' if ev.get('all_sitemap_files_read') else 'at least '}{many(listed)} {'address' if listed == 1 else 'addresses'}."
+    if long_part:
+        days = [str(long_part.get(k))[:10] for k in ("first_read_utc", "last_read_utc")]
+        line += (f" A long scan read {many(whole(long_part.get('pages_read')))} pages of {many(whole(long_part.get('pages_known')))} "
+                 f"known addresses, {'on ' + days[0] if days[0] == days[1] else 'from ' + days[0] + ' to ' + days[1]}.")
+    elif listed > n + 1:
+        line += " So this audit is a sample."
+    chosen = ("The pages with the most clicks in your own search data were read first. The other pages are an estimate." if
+              str(ev.get("pages_chosen_by")).startswith("the owner") else
+              "The pages were chosen by an estimate: the menu, the links between the pages, and some pages of each type. "
+              "Your own search data would show which pages matter most.")
+    rows = []
+    for t in types:
+        faults = t.get("faults") if isinstance(t.get("faults"), dict) else {}
+        rows.append(["/* (top level)" if t.get("addresses_like") == "/*" else clean(t.get("addresses_like") or "-"), many(whole(t.get("known"))), many(whole(t.get("read"))),
+                     "; ".join(f"{whole(v)} with {k}" for k, v in faults.items()) or ("none of these faults" if t.get("read") else "not read")])
+    pages = [[clean(p.get("url") or "-"), clean(p["why_chosen"])] for p in (ev.get("sample") if isinstance(ev.get("sample"), list) else [])
+             if isinstance(p, dict) and isinstance(p.get("why_chosen"), str)]
+    return {"line": line, "chosen": chosen, "types": rows, "pages": pages}
+
+
+READ_TYPES = ["Addresses like", "Known", "Read", "Found on the pages read"]
+
+
+def _reading_blocks(B, model, full):
+    got = _reading(model)
+    if not got:
+        return
+    B.append(("h3", "Which pages were read"))
+    B.append(("p", got["line"] + " " + got["chosen"]))
+    if got["types"]:
+        B.append(("p", "The page types are read from the addresses. The table counts the pages with a fault in the title, "
+                       "description, headings, images or page language."))
+        B.append(("table", "Pages by type", READ_TYPES, got["types"], [0.3, 0.12, 0.12, 0.46]))
+    if full and got["pages"]:
+        B.append(("table", "Why each page was chosen", ["Page", "Reason"], got["pages"], [0.6, 0.4]))
 
 
 def _short_details(B, model):
@@ -484,6 +555,7 @@ def _short_details(B, model):
     else:
         B.append(("p", BLOCKED_NONE if model["manifest"]["run_state"] == "blocked" else
                   "Nothing to fix from the checks that ran."))
+    _reading_blocks(B, model, False)
     limits = [_short(g["text"], 300) for g in model["gaps"] if g["kind"] not in ("not-verifiable", "unassessed")]
     if limits:
         B.append(("h3", "Limits of this run"))
@@ -549,6 +621,7 @@ def _full_details(B, model):
                   [0.08, 0.12, 0.25, 0.3, 0.25]))
     else:
         B.append(("p", "No gap was recorded."))
+    _reading_blocks(B, model, True)
     pages = _pages_read(model)
     if pages:
         B.append(("h2", "Pages read as evidence", "sources"))
@@ -571,6 +644,8 @@ def outline(model, detail="full"):
          ("note", FULL_NOTE if full else SHORT_NOTE)]
     B.append(("h2", "At a glance", "glance"))
     B.append(("hero", R["hero"]))
+    if _reading(model) and not R["blocked"]:
+        B.append(("p", _reading(model)["line"]))
     jobs = R["jobs"]
     top = jobs[:TOP_JOBS]
     B.append(("h2", "Your top job" if len(top) == 1 else f"Your top {len(top)} jobs" if top else "Your top jobs", "jobs"))
@@ -596,6 +671,11 @@ def outline(model, detail="full"):
         B.append(("table", "Why they are open", ["Checks", "What they need", "How to close them"], rows, [0.12, 0.44, 0.44]))
     else:
         B.append(("p", "Every check got an answer in this run."))
+    if R["owner_open"] and not R["blocked"]:
+        heading, text = _owner_ask(R["owner_open"])
+        B.append(("h3", heading))
+        B.append(("p", text))
+        B.append(("list", list(OWNER_STEPS)))
     B.append(("h3", f"Notes for you ({R['notes']})"))
     B.append(("p", "Useful background, not problems. The section for your web developer lists them all." if R["notes"] and full else
                    "Useful background, not problems. The full report lists them all." if R["notes"]
@@ -2380,16 +2460,20 @@ class _Book:
         need = ('<section class="pg" id="need"><h2>What is still needed</h2><p class="lead">'
                 + ("Some answers are only in your hands, and others need one more test. Each one is your choice. Never send a password.</p>" if R["open_groups"] else "Nothing. Every check has an answer.</p>")
                 + "".join(f'<div class="nd"><b>{e(how_)}</b><p>{_n(count, "check is", "checks are")} open. {"It needs" if count == 1 else "They need"} {e(why)}.</p></div>' for count, why, how_ in R["open_groups"])
-                + ('<p class="small">In Search Console, open Performance and press Export, then open Links and press Export external links. Send the files or pictures in the chat.</p>'
-                   if any("Search Console" in g[1] for g in R["open_groups"]) else "") + "</section>")
+                + (f'<h4 class="mt">{e(_owner_ask(R["owner_open"])[0])}</h4><p>{e(_owner_ask(R["owner_open"])[1])}</p><ol class="li">'
+                   + "".join(f"<li>{e(x)}</li>" for x in OWNER_STEPS) + "</ol>" if R["owner_open"] and not R["blocked"] else "") + "</section>")
         index = '<section class="pg ix" id="index"><h2>List of all checks</h2>' + "".join(
             f'<h4 class="ih">{n}. {e(self.names[code])}</h4>' + "".join(
                 f'<a href="#{i}">{self.icon(self.state(i))}<b>{self.numbers[i]}</b><span>{e(self.question(i))}</span>{self.page_of(i)}</a>'
                 for i, r in self.cat["website"].items() if r["category"].startswith(code)) for n, code in self.order) + "</section>"
         words = '<section class="pg" id="words"><h2>Word list</h2><dl class="wd">' + "".join(f"<dt>{e(a)}</dt><dd>{e(b)}</dd>" for a, b in WORD_LIST) + "</dl></section>"
-        read = _pages_read(self.m)
+        read, got = _pages_read(self.m), _reading(self.m)
+        chosen = "" if not got else (
+            f'<h4 class="mt">Which pages were read</h4><p>{e(got["line"])} {e(got["chosen"])}</p><table><tr>' + "".join(f"<th>{e(h)}</th>" for h in READ_TYPES)
+            + "</tr>" + "".join("<tr>" + "".join(f"<td>{e(x)}</td>" for x in row) + "</tr>" for row in got["types"]) + "</table>"
+            + ("<table><tr><th>Page</th><th>Why it was chosen</th></tr>" + "".join(f"<tr><td>{e(u)}</td><td>{e(w)}</td></tr>" for u, w in got["pages"]) + "</table>" if got["pages"] else ""))
         sources = ('<section class="pg" id="sources"><h2>Official pages behind the checks</h2><table><tr><th>Page</th><th>Address</th></tr>' + "".join(
-            f'<tr><td>{e(n)}</td><td><a href="{e(u)}" rel="noopener noreferrer">{e(u)}</a></td></tr>' for u, n in sorted(self.sources.items(), key=lambda x: x[1].lower())) + "</table>"
+            f'<tr><td>{e(n)}</td><td><a href="{e(u)}" rel="noopener noreferrer">{e(u)}</a></td></tr>' for u, n in sorted(self.sources.items(), key=lambda x: x[1].lower())) + "</table>" + chosen
             + ('<h4 class="mt">Pages read in this audit</h4><table><tr><th>Page</th><th>Read on</th></tr>' + "".join(f"<tr><td>{e(u)}</td><td>{e(d)}</td></tr>" for u, d, _i in read) + "</table>" if read else "") + "</section>")
         limits = [g["text"] for g in self.m["gaps"] if g["kind"] not in ("not-verifiable", "unassessed")]
         used = _methods_used(self.m)
