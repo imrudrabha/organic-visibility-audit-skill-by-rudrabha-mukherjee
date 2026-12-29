@@ -13,7 +13,7 @@ Page choice: which pages a crawl reads first, and why (PageChoice), also from th
 No request is sent here. Page text is untrusted data; only counts, masked addresses and short labels are kept.
 Python 3.8+ standard library only.
 """
-import collections, csv, datetime, io, json, math, re, urllib.parse, zipfile
+import collections, csv, datetime, io, json, math, re, urllib.parse, zipfile, zlib
 from html.parser import HTMLParser
 from seo_privacy import _MONTHS, mask
 from seo_fetch import bare_host, safe_host, safe_join, safe_split
@@ -794,7 +794,7 @@ def owner_pages(path):
                     if item.file_size <= OWNER_FILE_MAX:
                         with z.open(item) as f:
                             tables.append(f.read(OWNER_FILE_MAX))
-        except (zipfile.BadZipFile, RuntimeError, NotImplementedError, OSError, EOFError):
+        except (zipfile.BadZipFile, zlib.error, RuntimeError, NotImplementedError, OSError, EOFError, ValueError):
             raise ValueError("the zip file cannot be opened")
     for table in tables:
         try:

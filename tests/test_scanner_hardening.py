@@ -354,7 +354,7 @@ class SeoAlignment(unittest.TestCase):
             return v
         with tempfile.TemporaryDirectory() as d, mock.patch.object(s, "fetch", fake), \
                 mock.patch.object(s, "analyse_site", spy), \
-                mock.patch.object(sys, "argv", ["seo_scan.py", "--url", "https://www.example.com/p?x=1", "--out", os.path.join(d, "o.json")]):
+                mock.patch.object(sys, "argv", ["seo_scan.py", "--permission-confirmed", "--url", "https://www.example.com/p?x=1", "--out", os.path.join(d, "o.json")]):
             s.main()
             with open(os.path.join(d, "o.json"), encoding="utf-8") as f:
                 out = json.load(f)

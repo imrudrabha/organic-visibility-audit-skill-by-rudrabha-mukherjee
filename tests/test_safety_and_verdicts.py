@@ -237,7 +237,7 @@ class StopWhenAsked(unittest.TestCase):
                 return code, {"content-type": "text/html"}, b"<html>blocked</html>", False, None, 1, 1
             with tempfile.TemporaryDirectory() as d:
                 out = os.path.join(d, "scan.json")
-                argv = ["seo_scan.py", "--url", "https://blocked.test/", "--out", out]
+                argv = ["seo_scan.py", "--permission-confirmed", "--url", "https://blocked.test/", "--out", out]
                 with mock.patch.object(seo_fetch, "_one_request", one), mock.patch.object(seo_fetch, "DELAY", 0), \
                         mock.patch.object(sys, "argv", argv):
                     seo_scan.main()

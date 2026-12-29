@@ -216,7 +216,7 @@ class ScanEntryContentTypeCase(unittest.TestCase):
                 mock.patch.object(s, "soft_404_checks", return_value=[]), \
                 mock.patch.object(s, "indexnow_checks", return_value=[]), \
                 mock.patch.object(s.seo_fetch, "safe_host", return_value="example.test"), \
-                mock.patch.object(sys, "argv", ["seo_scan.py", "--url", O + "/", "--out", os.path.join(d, "scan.json")]):
+                mock.patch.object(sys, "argv", ["seo_scan.py", "--permission-confirmed", "--url", O + "/", "--out", os.path.join(d, "scan.json")]):
             try:
                 s.main()
             except SystemExit:

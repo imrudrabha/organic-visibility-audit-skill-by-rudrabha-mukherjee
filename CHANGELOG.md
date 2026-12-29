@@ -4,6 +4,18 @@
 
 A fuller record (document control and version history) ships inside the skill zips as [records/CHANGELOG.md](shared/records/CHANGELOG.md).
 
+## 1.5.2 (30 December 2026)
+
+Safer browser tests. Update if you use `--browser` or `--pictures`.
+
+- **Browser tests:** every connection of an opened page passes the same address rules as the scanner's own requests, also from frames, shared workers, pop-up windows and WebSockets. In versions 1.4.0 to 1.5.1, a harmful page could reach addresses inside your own network this way.
+- **Damaged files:** a damaged Search Console file or progress file gives a plain message.
+- **Browser as administrator:** on Linux, the browser does not start as root without its own protection, unless you add `--browser-as-root` in a throw-away container.
+- **Permission:** a command for a live audit needs `--permission-confirmed`.
+- **Pictures:** one folder holds the pictures of one website only.
+- **Links to other websites:** at most 5 for each website, and the advice is to look at a missing page by hand first.
+- **Exact words:** the privacy page, the notice and the known limitations say more exactly what is requested, saved and licensed.
+
 ## 1.5.1 (29 December 2026)
 
 Exact words about what the scripts contact.

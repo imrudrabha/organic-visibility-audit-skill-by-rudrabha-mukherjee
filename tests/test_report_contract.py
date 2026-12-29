@@ -294,25 +294,25 @@ class OutputHardening(unittest.TestCase):
             self.assertEqual(rr.safe_cell(raw), raw)
 
     def test_bidi_controls_removed_and_joiners_kept(self):
-        self.assertEqual(rr.clean("abc‮dcba⁦x⁩‏﻿"), "abcdcbax")
+        self.assertEqual(rr.clean("abc\u202edcba\u2066x\u2069\u200f﻿"), "abcdcbax")
         self.assertEqual(rr.clean("क्‍ष \U0001F468‍\U0001F469"),
                          "क्‍ष \U0001F468‍\U0001F469")
         m = copy.deepcopy(em.build_model(scan=load("mixed-defect.scan.json"), run_id=RUN_ID, now=NOW))
         f = next(x for x in m["findings"] if x["factor_id"] == "F038")
-        f["what_we_saw"] = "safe‮exe.txt"
+        f["what_we_saw"] = "safe\u202eexe.txt"
         for data in (rr.render_html(m), rr.render_markdown(m), rr.render_csv(m)):
             text = data.decode("utf-8")
-            self.assertNotIn("‮", text)
+            self.assertNotIn("\u202e", text)
             self.assertIn("safeexe.txt", text)
         import zipfile
         with zipfile.ZipFile(io.BytesIO(rr.render_docx(m))) as z:
-            self.assertNotIn("‮", z.read("word/document.xml").decode("utf-8"))
+            self.assertNotIn("\u202e", z.read("word/document.xml").decode("utf-8"))
         js = rr.render_json(m).decode("utf-8")
-        self.assertNotIn("‮", js)
+        self.assertNotIn("\u202e", js)
         self.assertIn("\\u202e", js)
         self.assertEqual(json.loads(js), m)                # data unchanged when read back
         rows = list(csv.reader(io.StringIO(rr.render_csv(m).decode("utf-8")[1:])))
-        self.assertTrue(all("‮" not in c for r in rows for c in r))
+        self.assertTrue(all("\u202e" not in c for r in rows for c in r))
 
     def test_tool_version_escaped_in_markdown(self):
         m = copy.deepcopy(em.build_model(scan=load("clean.scan.json"), run_id=RUN_ID, now=NOW))

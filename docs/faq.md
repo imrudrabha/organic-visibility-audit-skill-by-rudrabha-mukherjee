@@ -27,7 +27,7 @@ The scripts follow fixed rules. The rest is reviewed by the AI model in your app
 The book gives a ready link to each of these official tools. Open it, take a picture of the result, and the assistant adds it to the book with its date. The skill gives no score of its own.
 
 **Can it check a website with thousands of pages?**
-Yes, in two ways. An audit reads the start page and up to 50 more pages, chosen from the menu, the links and every page type, and the report says so. The long scan reads the whole website in parts on your own computer: it saves each page, and you can stop it and go on later. It covers titles, descriptions, headings, images, page language and pages that answer with an error.
+Yes, in two ways. An audit reads the start page and up to 50 more pages, chosen from the menu, the links and every page type, and the report says so. The long scan reads, in parts and on your own computer, the pages that it finds in the sitemap and through links: it saves each page, and you can stop it and go on later. It covers titles, descriptions, headings, images, page language and pages that answer with an error.
 
 **Why does it ask for my Search Console data?**
 Google shows your clicks, searches and indexing problems only to you. Without that data, up to 83 of the 411 checks stay open, and the choice of pages is an estimate. You can send the exported files, use a read-only tool that is connected to your AI app, or go on without. It never asks for your password.
