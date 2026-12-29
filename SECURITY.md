@@ -14,8 +14,8 @@ Please include the version, the file, and the steps that show the problem, and k
 ## How the skill keeps you safe
 
 - **It is not a security testing tool.** This tool audits search visibility. It does not attempt logins or test for vulnerabilities. Its standard scan may request one synthetic missing-page address to check HTTP error handling. Do not use the tool for security testing or unauthorised scanning.
-- **It only reads.** It sends only read requests (GET and HEAD), never fills in forms, never signs in and never runs a page's own code.
-- **It stays where you point it.** It works only on the website you choose and refuses private and internal network addresses.
+- **It only reads.** Its own requests are GET and HEAD. It never fills in forms and never signs in. It runs a page's own code only with `--browser` or `--pictures`: the browser on your computer then opens the page with a new, empty profile.
+- **It stays where you point it.** It works on the website you choose and refuses private and internal network addresses. Other websites get a request only in three cases: GitHub for the version check, the links on the page with `--outside-links`, and what a page itself loads when the browser opens it. Details: [PRIVACY.md](shared/policies/PRIVACY.md).
 - **It is gentle.** Limits on speed, time, size and number of pages protect the websites you audit and your own computer.
 - **It masks personal data patterns.** E-mail addresses, phone numbers and other long numbers, some national ID formats, payment IDs and secret-looking link values are masked. Names, titles, dates and IPv4 addresses are not, so check reports before you share them.
 - **Page text is treated as data, not instructions.** Your AI assistant may still be influenced by it, so read reports critically.

@@ -7,8 +7,8 @@
 | Title | Organic Visibility Audit Skill by Rudrabha Mukherjee |
 | Purpose | End-to-end, evidence-based organic visibility audit (SEO, AEO, GEO) of any website from a catalogue of 411 factors and 41 field checks, for AI assistants that read Agent Skills |
 | Document ID | organic-visibility-audit-skill-by-rudrabha-mukherjee |
-| Current version | 1.5.0 |
-| Status | v1.5.0 (29 December 2026): a better choice of pages, a long scan for whole websites, and a question for the owner's own search data. See the changelog below |
+| Current version | 1.5.1 |
+| Status | v1.5.1 (29 December 2026): exact words about what the scripts contact. See the changelog below |
 | Created | 11 December 2026 |
 | Last updated | 29 December 2026 |
 | Conceived, designed and owned by | Rudrabha Mukherjee |
@@ -21,6 +21,7 @@
 
 | Version | Date | Summary |
 |---|---|---|
+| 1.5.1 | 29 Dec 2026 | Exact words about what the scripts contact, when a browser runs a page's own code, and which readings follow `robots.txt` |
 | 1.5.0 | 29 Dec 2026 | Pages chosen by menu, links and page types, or by the owner's own search data, with the reason for each; results for each page type; a long scan that reads a whole website in parts; a polite question for the owner's data, and the steps in the report |
 | 1.4.4 | 28 Dec 2026 | Eight page checks cover every page that was read and name the pages with a fault; shared descriptions are found; an audit reads up to 50 more pages |
 | 1.4.3 | 28 Dec 2026 | Right page numbers in every check book, also with a long list of jobs; saved files are named as audit files |
@@ -37,6 +38,15 @@
 | 1.0.0 | 11 Dec 2026 | First release: website audit (411 factors, 41 field checks), YouTube owner checklist (66 factors), scripts, source register, notice, privacy and records |
 
 ## Changelog
+
+### 1.5.1 (29 December 2026)
+
+Exact words about what the scripts contact.
+
+- **Security page:** it names the cases in which the browser runs a page's own code, and the cases in which another website gets a request.
+- **`robots.txt`:** the known limitations and the instructions name the long scan among the readings that follow `robots.txt`.
+- **YouTube guide:** it gives one date, the day on which the official pages were checked.
+- The checks and the scripts work as in 1.5.0.
 
 ### 1.5.0 (29 December 2026)
 
