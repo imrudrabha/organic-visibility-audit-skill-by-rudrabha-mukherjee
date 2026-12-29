@@ -3,7 +3,7 @@
 """Ten SCRIPT-* catalogue factors checked by the scanner (F021, F024, F027, F104, F105, F139,
 F140, F161, F196, F250). Each is tested with a problem found, no problem found, not enough data
 (NOT-VERIFIABLE or NOT-APPLICABLE) and an edge case. Synthetic pages and fake responses only; no network."""
-import contextlib, csv, io, json, os, re, subprocess, sys, tempfile, unittest
+import contextlib, csv, io, json, os, re, subprocess, sys, tempfile, time, unittest, zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -658,6 +658,234 @@ class VersionCheck(unittest.TestCase):
             self.assertIn("newe", text, name)
             self.assertNotIn("never contacts the author or this", text, name)
             self.assertIn("GitHub", text, name)
+
+
+class PageChoiceTests(unittest.TestCase):
+    """Which pages a crawl reads, why, and what the owner's search data changes. The websites are made up, so the
+    right answer is known."""
+
+    MENU = "<nav>" + "".join(f"<a href='/c/{i}/'>c</a>" for i in range(5)) + "</nav>"
+
+    def crawl(self, listed, body, limit=20, owner=None, **k):
+        read = []
+        def fetch(u, **_k):
+            path = u[len("https://shop.example"):]
+            read.append(path)
+            return {"url": u, "final_url": u, "status": 200, "headers": {"content-type": "text/html"}, "chain": [], "error": None,
+                    "body": body(path).encode(), "truncated": False, "problem": None, "elapsed_ms": 1, "ttfb_ms": 1}
+        start = "https://shop.example/"
+        _res, stats = s.analyse_html(body("/"), start, {})
+        site = {"sitemap_locs": [start[:-1] + p for p in listed], "sitemap_complete": True}
+        if owner:
+            site["owner_pages"] = owner
+        with mock.patch.object(s, "fetch", fetch):
+            out = s.crawl(start, stats["internal_urls"], limit, [], "ok", site=site, start_stats=stats, **k)
+        return read, next(r for r in out if r["id"] == "F162")["evidence"]
+
+    def body(self, path):
+        popular = "" if path.startswith("/blog") else "<a href='/products/p777'>best</a>"
+        return f"<html lang=en><head><title>{path}</title></head><body>{self.MENU}<h1>x</h1><p>{popular}</p></body></html>"
+
+    def test_a_giant_shop_gives_a_sample_of_every_page_type(self):
+        listed = ([f"/products/p{i}" for i in range(180000)] + [f"/blog/a{i}" for i in range(9000)]
+                  + [f"/c/{i}/" for i in range(30)])
+        began = time.monotonic()
+        read, ev = self.crawl(listed, self.body)
+        self.assertLess(time.monotonic() - began, 60)
+        self.assertEqual(len(read), 20)
+        by = {t["addresses_like"]: t for t in ev["page_types"]}
+        self.assertEqual((by["/products/*"]["known"], by["/blog/*"]["known"], by["/c/*"]["known"]), (180000, 9000, 30))
+        self.assertTrue(all(t["read"] >= 3 and t["faults"]["no meta description"] == t["read"] for t in by.values()), by)
+        self.assertIn("/products/p777", read)                      # the page that the other pages link to
+        numbers = [int(p.split("/p")[-1]) for p in read if p.startswith("/products/")]
+        self.assertGreater(max(numbers), 1000)                     # not only the first pages of the list
+
+    def test_every_page_has_a_reason(self):
+        _read, ev = self.crawl([f"/products/p{i}" for i in range(900)], self.body, priority_urls=["https://shop.example/products/p5"])
+        why = {p["url"][20:]: p["why_chosen"] for p in ev["sample"]}
+        self.assertEqual(why["/products/p5"], "named by the user")
+        self.assertEqual(why["/c/0/"], "in the main menu")
+        self.assertTrue(all(w.startswith(("named by", "in the main menu", "estimate: ")) for w in why.values()), why)
+        self.assertTrue(ev["pages_chosen_by"].startswith("an estimate"))
+
+    def test_the_owners_pages_come_first(self):
+        owner = [(f"http://www.shop.example/products/p{i}", 9000 - i, 90000) for i in range(300, 340)] + [("https://other.example/x", 99999, 1)]
+        read, ev = self.crawl([f"/products/p{i}" for i in range(900)], self.body, owner=owner)
+        self.assertEqual(read[:12], [f"/products/p{i}" for i in range(300, 312)])
+        self.assertGreater(len([p for p in read if p.startswith("/c/")]), 2)
+        self.assertEqual(ev["sample"][0]["why_chosen"], "the owner's search data: 8700 clicks, 90000 impressions")
+        self.assertTrue(ev["pages_chosen_by"].startswith("the owner"))
+
+    def test_page_kinds(self):
+        from seo_links import page_kind
+        self.assertEqual([page_kind("https://e.test" + p) for p in ("/", "/about", "/products/a", "/en/products/a", "/de-DE/products/x/y/z/w")],
+                         ["/*", "/*", "/products/*", "/products/*", "/products/*/*"])
+
+
+class OwnerFile(unittest.TestCase):
+    """Search Console exports: a zip or a CSV, in any language of the columns. Bad files give a plain reason."""
+
+    def read(self, raw):
+        from seo_links import owner_pages
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "x")
+            with open(path, "wb") as f:
+                f.write(raw)
+            return owner_pages(path)
+
+    def test_forms(self):
+        rows = "Top pages,Clicks,Impressions,CTR,Position\nhttps://e.test/a,5,\"1,200\",0.4%,3.1\nhttps://e.test/b,70,900,7%,2\n"
+        want = [("https://e.test/b", 70, 900), ("https://e.test/a", 5, 1200)]
+        self.assertEqual(self.read(rows.encode()), want)
+        self.assertEqual(self.read(("\ufeff" + rows).encode()), want)
+        self.assertEqual(self.read(rows.encode("utf-16")), want)
+        hindi = "\u0936\u0940\u0930\u094d\u0937;\u0915\u094d\u0932\u093f\u0915;\u0907\u0902\nhttps://e.test/a;5;1200\nhttps://e.test/b;70;900\n"
+        self.assertEqual(self.read(hindi.encode()), want)
+        self.assertEqual(self.read(b"page,impressions,clicks\nhttps://e.test/a,1200,5\nhttps://e.test/b,900.0,70.0\n"), want)
+        box = io.BytesIO()
+        with zipfile.ZipFile(box, "w") as z:
+            z.writestr("Queries.csv", "Top queries,Clicks\nshoes,5\n")
+            z.writestr("Pages.csv", rows)
+        self.assertEqual(self.read(box.getvalue()), want)
+
+    def test_bad_files(self):
+        for raw in (b"", b"PK\x03\x04broken", b"Top queries,Clicks\nshoes,5\n", b"\x00\xff\x00" * 50, b"a,b\n" + b'"' * 300000):
+            with self.assertRaises(ValueError):
+                self.read(raw)
+
+
+class LongScan(unittest.TestCase):
+    """The long scan saves every page at once, goes on after a stop and never reads a page twice."""
+
+    PAGES = 40
+
+    def setUp(self):
+        self.s = s
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        self.path = os.path.join(self.dir.name, "long.jsonl")
+        self.read, self.answers, self.stop_at = [], {}, None
+        self.robots = "User-agent: *\nDisallow: /private/\nSitemap: https://e.test/map.xml\n"
+        seo_fetch.STOPPED.clear()
+        self.addCleanup(seo_fetch.STOPPED.clear)
+
+    def server(self, u, **_k):
+        path = u[len("https://e.test"):]
+        self.read.append(path)
+        if self.stop_at and len(self.read) >= self.stop_at:
+            self.stop_at = None
+            raise KeyboardInterrupt
+        status, kind, body = 200, "text/html", ""
+        if path == "/robots.txt":
+            kind, body = "text/plain", self.robots
+        elif path == "/map.xml":
+            kind = "application/xml"
+            body = "<urlset xmlns='http://www.sitemaps.org/schemas/sitemap/0.9'>" + "".join(
+                f"<url><loc>https://e.test/{k}/{i}</loc></url>" for k in ("products", "blog", "private") for i in range(self.PAGES // 2)) + "</urlset>"
+        elif path in self.answers:
+            status = self.answers[path]
+        else:
+            desc = "" if path.startswith("/blog") else f"<meta name=description content='About {path}'>"
+            body = f"<html lang=en><head><title>Page {path}</title>{desc}</head><body><h1>x</h1><a href='/found/{path[-1]}'>f</a><a href='/list?sort=1'>s</a></body></html>"
+        return {"url": u, "final_url": u, "status": status, "headers": {"content-type": kind}, "body": body.encode(), "chain": [],
+                "error": None if status else "timeout", "truncated": False, "problem": None, "elapsed_ms": 1, "ttfb_ms": 1}
+
+    def run_part(self, minutes=0):
+        self.read.clear()
+        with mock.patch.object(self.s, "fetch", self.server):
+            return self.s.long_scan("https://e.test/", self.path, minutes, say=lambda t: None)
+
+    def pages_read(self):
+        return [p for p in self.read if p not in ("/robots.txt", "/map.xml")][1:]     # the first is the start page
+
+    def test_stop_and_go_on(self):
+        self.stop_at = 15
+        first = self.run_part()
+        self.assertIn("stopped by hand", first)
+        one = self.pages_read()[:-1]                 # the last one was cut off
+        with open(self.path, "a") as f:
+            f.write('{"url": "https://e.test/products/1", "sta')          # a line that a crash cut off
+        second = self.run_part()
+        self.assertNotIn("/map.xml", self.read)      # the sitemap is read once
+        two = self.pages_read()
+        self.assertIn("complete", second)
+        self.assertEqual(set(one) & set(two), set())
+        both = one + two
+        self.assertEqual(len(both), len(set(both)))
+        self.assertEqual({p for p in both if p.startswith(("/products/", "/blog/"))}, {f"/{k}/{i}" for k in ("products", "blog") for i in range(20)})
+        self.assertFalse([p for p in both if "private" in p or "?" in p])
+        self.assertTrue([p for p in both if p.startswith("/found/")])
+        self.assertIn("/blog/*: 20 known, 20 read, 20 with no meta description", second)
+        self.assertIn("/products/*: 20 known, 20 read, none of these faults", second)
+        with open(self.path) as f:
+            self.assertNotIn("About /products", f.read())        # fingerprints only, not the words
+
+    def test_a_part_is_an_even_sample(self):
+        self.stop_at = 15
+        self.run_part()
+        kinds = [p.split("/")[1] for p in self.pages_read()]
+        self.assertGreater(min(kinds.count("products"), kinds.count("blog")), 2)
+
+    def test_errors_are_named_and_no_answer_is_tried_again(self):
+        self.answers = {"/products/3": 404, "/blog/4": None}
+        text = self.run_part()
+        self.assertIn("answer with an error: 1, for example https://e.test/products/3", text)
+        self.answers = {}
+        self.run_part()
+        self.assertEqual(self.pages_read(), ["/blog/4"])
+
+    def test_a_site_that_refuses_ends_the_part(self):
+        self.answers = {f"/{k}/{i}": 403 for k in ("products", "blog", "found") for i in range(20)}
+        self.assertIn("five pages in a row", self.run_part())
+        self.assertLess(len(self.read), 20)
+
+    def test_wrong_files_are_refused(self):
+        for text in ("", "hello\n", '{"a": 1}\n', '{"long_scan": 1, "origin": "https://other.test"}\n'):
+            with open(self.path, "w") as f:
+                f.write(text)
+            with self.assertRaises(SystemExit):
+                self.run_part()
+            with open(self.path) as f:
+                self.assertEqual(f.read(), text)
+
+    def test_the_audit_uses_it(self):
+        self.answers = {"/products/3": 404}
+        self.run_part()
+        head, pages, known = self.s.read_progress(self.path)
+        site = {"sitemap_locs": ["https://e.test/products/1"], "long_scan": (self.s.long_pages(pages), self.s.long_facts(pages, known))}
+        with mock.patch.object(self.s, "fetch", self.server):
+            out = {r["id"]: r for r in self.s.crawl("https://e.test/", ["https://e.test/products/1"], 1, [], "ok", site=site)}
+        self.assertEqual(head["origin"], "https://e.test")
+        self.assertEqual(out["F041"]["evidence"]["other_pages_with_this_fault"], 20)
+        self.assertEqual(out["F041"]["evidence"]["pages_that_share_it"], [])
+        self.assertEqual(out["F162"]["evidence"]["long_scan"]["addresses_that_answer_with_an_error"], 1)
+
+
+class ReadingInReports(unittest.TestCase):
+    """Every report says which pages were read and why, and asks once for the owner's own data."""
+
+    def report(self, evidence):
+        import evidence_model as em
+        import report_render as rr
+        scan = {"tool": "seo_scan.py", "version": "1", "mode": "url", "input_url": "https://e.test/", "limitations": [],
+                "started_utc": "2026-12-29T00:00:00Z", "finished_utc": "2026-12-29T00:01:00Z",
+                "results": [{"id": "F162", "status": "INFO", "evidence": evidence, "note": ""}]}
+        return rr.render_markdown(em.build_model(scan=scan), "full").decode("utf-8")
+
+    def test_words(self):
+        ev = {"other_pages_read": 50, "addresses_in_the_sitemap": 190000, "all_sitemap_files_read": False,
+              "pages_chosen_by": "an estimate from menu", "sample": [{"url": "https://e.test/a", "status": 200, "why_chosen": "in the main menu"}],
+              "page_types": [{"addresses_like": "/products/*", "known": 180000, "read": 17, "faults": {"no meta description": 12}}]}
+        text = self.report(ev)
+        for words in ("The sitemap lists at least 190,000 addresses", "this audit is a sample", "chosen by an estimate",
+                      "180,000 | 17 | 12 with no meta description", "in the main menu", "Your own data can answer up to 83 more checks",
+                      "Never send a password"):
+            self.assertIn(words, text)
+
+    def test_strange_values_do_not_break_the_report(self):
+        for bad in ({"page_types": [1, None, {"known": "x", "faults": 3}], "sample": 5, "other_pages_read": None},
+                    {"page_types": [], "long_scan": {"page_types": "x"}, "sample": [None, {"why_chosen": 4}]}, {"page_types": 4}):
+            self.assertIn("Organic Visibility Audit", self.report(bad))
 
 
 if __name__ == "__main__":

@@ -4,6 +4,16 @@
 
 A fuller record (document control and version history) ships inside the skill zips as [records/CHANGELOG.md](shared/records/CHANGELOG.md).
 
+## 1.5.0 (29 December 2026)
+
+A better choice of pages, a scan for whole websites, and a clear request for your own data.
+
+- **Choice of pages:** the scan chooses the pages by the menu, the links and the page types, and the report gives the reason for each page. It says plainly that this is an estimate.
+- **Your own search data:** with your Search Console page list (`--search-data`), the pages with the most clicks are read first.
+- **Page types:** for each type of page, the report says how many are known, how many were read and which faults were found.
+- **Long scan:** `--long-scan` reads a whole website in parts, saves each page at once and goes on where it stopped. `--add-long-scan` uses the result in the audit.
+- **A polite question:** the audit asks for your Search Console data and offers three choices: a connected tool, exported files, or go on without. It reminds you once and never asks for a password. The report shows the steps.
+
 ## 1.4.4 (28 December 2026)
 
 Answers about "each page" now cover every page that was read.

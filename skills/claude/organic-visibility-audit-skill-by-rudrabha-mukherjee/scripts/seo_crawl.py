@@ -14,10 +14,10 @@ Python 3.8+ standard library only.
 import collections, datetime, hashlib, re, urllib.parse
 from html.parser import HTMLParser
 from seo_privacy import mask
-from seo_fetch import UA, decode, fetch, safe_split, same_origin_scope
+from seo_fetch import UA, bare_host, decode, fetch, safe_split, same_origin_scope
 from seo_page import TRACKING_PARAMS, analyse_html, result, shown
-from seo_robots import parse_robots, path_and_query, product_token, robots_allows, robots_canon, robots_state
-from seo_links import link_facts, parse_facts, structure_results
+from seo_robots import parse_robots, path_and_query, product_token, robots_allows, robots_state
+from seo_links import _FILE_EXT, PageChoice, _crawl_norm, link_facts, page_kind, page_types, parse_facts, spread, structure_results
 from seo_http import status_204_check
 
 
@@ -107,54 +107,6 @@ def text_blocks(html):
     return bp.blocks
 
 
-def _crawl_norm(u):
-    """Compare form used by the crawl: lower-case host, no fragment, and one form for letters outside ASCII (RFC 3986,
-    section 6.2.2: '/café' and '/caf%C3%A9' are one address). '/a' and '/a/' stay different addresses: a site may
-    serve different pages or a redirect at each, so both can be sampled."""
-    s = safe_split((u or "").split("#")[0])
-    if s is None:
-        return u
-    return urllib.parse.urlunsplit((s.scheme, (s.hostname or "").lower(), robots_canon(s.path or "/"),
-                                    robots_canon(s.query), ""))
-
-
-# Addresses that are files or feeds, not pages.
-_FILE_EXT = re.compile(r"\.(pdf|jpe?g|png|gif|webp|avif|ico|svg|zip|mp4|mp3|docx?|xlsx?|xml|rss|atom|json|txt|ics|csv|css|js)$"
-                       r"|/feed/?$", re.I)
-# Pages that tell little about the site's content: read last.
-_LATE = re.compile(r"(?:^|[/_-])(?:privacy|cookies?|terms|legal|disclaimer|imprint|impressum|gdpr|licen[cs]es?|refunds?|"
-                   r"returns?|shipping|log-?in|sign-?in|sign-?up|register|account|cart|basket|checkout|search|tags?|"
-                   r"authors?)(?:[/_.-]|$)|/page/[0-9]+/?$", re.I)
-
-
-def _is_late(url):
-    s = safe_split(url)
-    return s is None or bool(s.query) or bool(_LATE.search(s.path))
-
-
-def _next_page(queue, turn, menu, sections):
-    """Take the most useful next address out of the queue. Pages of the main menu (or, without one, top-level pages)
-    and pages of content take turns, so that a small sample holds both. Content comes from the section with the fewest
-    pages read so far. Legal, sign-in, search and tag pages come last. Otherwise the order of the queue counts."""
-    def is_hub(u):
-        if menu:
-            return _crawl_norm(u) in menu
-        return len([x for x in urllib.parse.urlsplit(u).path.split("/") if x]) <= 1
-
-    def key(n_u):
-        n, u = n_u
-        hub = is_hub(u)
-        return (_is_late(u), hub != (turn % 2 == 0), 0 if hub else sections[_section(u)], n)
-    n, _u = min(enumerate(queue), key=key)
-    return queue.pop(n)
-
-
-def _section(url):
-    s = safe_split(url)
-    parts = [x for x in (s.path if s else "").split("/") if x]
-    return parts[0].lower() if len(parts) > 1 else ""
-
-
 _QUEUE_MAX = 2000
 
 
@@ -216,11 +168,12 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
     Pages are counted by their final URL after redirects, so several URLs that redirect to one page
     are one page, not duplicates.
 
-    The queue is priority_urls (same origin only), language versions, internal_urls (in order), then links found on
-    fetched pages, never more than `limit` fetches. _next_page() then chooses, so that a small sample holds menu
-    pages and content.
+    The queue is priority_urls (same origin only), the pages with most clicks in the owner's search data, language
+    versions, internal_urls (in order), some sitemap addresses of every page type, then links found on fetched pages,
+    never more than `limit` fetches. PageChoice then chooses, so that a small sample holds menu pages and content.
     start_links: the start page's own links (click depth 1); by default internal_urls.
-    site: the `extra` dict of analyse_site (sitemap URLs, completeness and lastmod values), or None.
+    site: the `extra` dict of analyse_site (sitemap URLs, completeness and lastmod values), or None; it may carry
+    "owner_pages", the rows of seo_links.owner_pages().
     start_stats: analyse_html stats of the start page (its hreflang links and optional text_blocks), or None.
     priority_urls: optional owner-supplied URLs to sample first (still subject to exact origin, robots.txt and limit);
     F162 gives the outcome of each one. only_priority: read those and no other page.
@@ -262,12 +215,20 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
             outcome[pu] = "not read: robots.txt does not allow it"
     priority = [pu for pu in dict.fromkeys(priority_urls or ()) if pu not in outcome]
     alternates = [u for _, u in (start_stats or {}).get("hreflang", []) if in_origin(u) is None]
-    head = priority if only_priority else list(dict.fromkeys(priority + alternates))
-    queue = list(dict.fromkeys(head + ([] if only_priority else list(internal_urls))))
+    languages = max(3, limit // 5)     # a site in many languages must not fill the sample with its start pages
+    listed = [u for u in site.get("sitemap_all") or site.get("sitemap_locs") or [] if in_origin(u) is None]
+    owner = _owner_figures(site.get("owner_pages"), start, norm)
+    best = [] if only_priority else [u for u in owner if u != start_n][:max(1, (limit - len(priority)) * 6 // 10)]
+    head = priority if only_priority else list(dict.fromkeys(priority + best + alternates[:languages]))
+    queue = list(dict.fromkeys(head + ([] if only_priority else list(internal_urls) + alternates[languages:] + spread(listed))))
     queued = {norm(u) for u in queue}
-    first, menu = len(head), {norm(u) for u in (start_stats or {}).get("menu_urls") or []}
-    sections, turn, dated = collections.Counter(), 0, []
+    choice = PageChoice({norm(u) for u in (start_stats or {}).get("menu_urls") or []}, listed, owner)
+    choice.know(u for u in queue if in_origin(u) is None and not _FILE_EXT.search(urllib.parse.urlsplit(u).path))
+    first, named = len(head), {norm(u) for u in priority}
+    other_language = {norm(u) for u in alternates}
+    turn, dated = 0, []
     graph = {start_n: {norm(u) for u in start_links if in_origin(u) is None}}
+    choice.on_start = graph[start_n]
     all_links = list(start_links)
     alias, info, statuses, seen_204 = {}, {}, {}, []
     answers, stopped = {}, False
@@ -285,7 +246,7 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
         if first:
             u, first = queue.pop(0), first - 1
         else:
-            u = _next_page(queue, turn, menu, sections)
+            u = choice.next(queue, turn)
         u = u.split("#")[0]
         try:
             s = urllib.parse.urlsplit(u)
@@ -303,7 +264,9 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
         seen.add(norm(u))
         if not robots_allows(groups, UA, path_and_query(u)):
             continue
-        sections[_section(u)] += 1
+        why = ("named by the user" if norm(u) in named else choice.why(u) if norm(u) in owner or norm(u) not in other_language
+               else "another language version of the start page")
+        choice.read[page_kind(u)] += not choice.is_hub(u)      # menu pages have turns of their own
         turn += 1
         r = fetch(u, allow=allow)
         answers[norm(u)] = _answer_words(r)
@@ -332,7 +295,7 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
         by = {x["id"]: x for x in res}
         title = st.get("title")   # the F038 evidence may hold a withheld marker instead of the title
         titles.setdefault(title, []).append(final)
-        pages.append({"url": mask(u, 150), "status": r["status"], "hops": len(r["chain"]),
+        pages.append({"url": mask(u, 150), "status": r["status"], "hops": len(r["chain"]), "why_chosen": why,
                       "issues": [x["id"] for x in res if x["status"] in ("FAIL", "WARN")]})
         dated.append((r["final_url"], final, by.get("F074"), by.get("F075")))
         site.setdefault("pages_read", []).append(r["final_url"])
@@ -340,6 +303,7 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
             site.setdefault("outside_links", {}).setdefault(l, r["final_url"])
         links = [l for l in st.get("internal_urls", []) if in_origin(l) is None]
         graph[final] = {norm(l) for l in links}
+        choice.saw_links(graph[final])
         all_links += st.get("internal_urls", [])
         f121 = by.get("F121") or {}
         info[final] = {"url": r["final_url"], "title": title, "h1": st.get("h1"), "noindex": bool(st.get("noindex")),
@@ -351,6 +315,7 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
             if len(queued) < _QUEUE_MAX and norm(l) not in queued:
                 queued.add(norm(l))
                 queue.append(l)
+                choice.know([l])
     dup_titles = {}
     for k, v in titles.items():
         if k and len(v) > 1:
@@ -396,7 +361,9 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
     if seen_204:
         out.append(dict(status_204_check(seen_204), merge=True))
     out += _date_signals(dated, site, alias, norm)
-    out += _each_page_results(sampled_info, info, len(site.get("sitemap_locs") or []))
+    known_long, facts_long = site.get("long_scan") or ({}, {})
+    more = {f: i for f, i in known_long.items() if f != start_n and f not in info}
+    out += _each_page_results(dict(more, **sampled_info), dict(more, **info), max(len(listed), facts_long.get("pages_known", 0)))
     lm = _lastmod_vs_page_dates(site, info, alias, norm)
     if lm:
         out.append(lm)
@@ -405,7 +372,12 @@ def _crawl(start_url, internal_urls, limit, groups=None, state=None, start_links
                                                 else f"not read: over the limit of {limit} pages")
     asked = {"priority_pages": [{"url": mask(pu, 150), "outcome": outcome[pu]} for pu in dict.fromkeys(priority_urls)]
              } if priority_urls else {}
-    out.append(result("F162", "INFO", dict({"other_pages_read": len(sampled_info), "addresses_in_the_sitemap": len(site.get("sitemap_locs") or []),
+    if facts_long:
+        asked["long_scan"] = facts_long
+    out.append(result("F162", "INFO", dict({"other_pages_read": len(sampled_info), "addresses_in_the_sitemap": len(listed),
+                                           "all_sitemap_files_read": bool(site.get("sitemap_complete")),
+                                           "pages_chosen_by": "the owner's search data first, then an estimate" if best else "an estimate from menu, links and page types",
+                                           "page_types": page_types(sampled_info.values(), choice, EACH_PAGE),
                                            "sample": pages[:limit], "skipped_other_host_entries": skipped_other_host}, **asked,
                                            **({"cloudflare_email_links_not_fetched": cf_email} if cf_email else {})),
                       CF_EMAIL_NOTE if cf_email else ""))
@@ -455,6 +427,20 @@ def _link_depths(graph, start, alias):
 
 
 _SAMPLE_NOTE = "SAMPLE: links on pages that were not fetched are not known."
+
+
+def _owner_figures(rows, start, norm):
+    """{address on this origin: (clicks, impressions)}, most clicks first. http, https and "www." forms of the same
+    host are read as the audited form."""
+    out = {}
+    for u, clicks, views in rows or ():
+        s = safe_split(u)
+        if s is None or bare_host(s.hostname) != bare_host(start.hostname) or _FILE_EXT.search(s.path):
+            continue
+        n = norm(urllib.parse.urlunsplit((start.scheme, start.netloc, s.path or "/", s.query, "")))
+        a, b = out.get(n, (0, 0))
+        out[n] = (a + clicks, b + views)
+    return dict(sorted(out.items(), key=lambda x: (-x[1][0], -x[1][1])))
 
 
 def _depth_result(info, depth, pages, complete, start_url):
@@ -775,6 +761,14 @@ _SHARED = {"F038": ("title", "the same title as another page"),
            "F041": ("description", "the same meta description as another page")}
 
 
+def words_hash(text):
+    """A short fingerprint of a title or description: enough to find the same words again, without keeping them.
+    A fingerprint made earlier stays as it is."""
+    if isinstance(text, bytes):
+        return text
+    return hashlib.sha256(" ".join(text.split()).encode("utf-8", "replace")).digest()[:12]
+
+
 def _each_page_results(others, info, listed):
     """Merge entries for the checks in EACH_PAGE: which of the other pages read have the fault, by address.
     others: the pages read besides the start page; info: these and the start page; listed: addresses in the sitemap."""
@@ -797,16 +791,16 @@ def _each_page_results(others, info, listed):
             more = len(found) - 5
             return ", ".join(addresses(found[:5])) + (f" and {more} more" if more > 0 else "")
         if bad:
-            ev["pages_with_this_fault"] = addresses(bad)
+            ev["pages_with_this_fault"] = addresses(bad[:50])
             notes.append(f"Found on {len(bad)} of {len(others)} other pages read: {fault} ({named(bad)}).")
         if fid in _SHARED:
             key, words = _SHARED[fid]
             groups = collections.defaultdict(list)
             for f, i in info.items():      # a hidden page, or a copy that names its main page, does not compete
                 if i.get(key) and not i["noindex"] and not i["canonical_elsewhere"]:
-                    groups[i[key]].append(f)
+                    groups[words_hash(i[key])].append(f)
             same = [f for g in groups.values() if len(g) > 1 for f in g]
-            ev["pages_that_share_it"] = addresses(same)
+            ev["pages_that_share_it"] = addresses(same[:50])
             if same:
                 status = max(status, "WARN", key=_RANK.get)
                 notes.append(f"Found on {len(same)} pages: {words} ({named(same)}).")
