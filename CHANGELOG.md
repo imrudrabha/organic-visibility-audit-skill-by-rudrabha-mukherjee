@@ -4,6 +4,15 @@
 
 A fuller record (document control and version history) ships inside the skill zips as [records/CHANGELOG.md](shared/records/CHANGELOG.md).
 
+## 1.5.1 (29 December 2026)
+
+Exact words about what the scripts contact.
+
+- **Security page:** it names the cases in which the browser runs a page's own code, and the cases in which another website gets a request.
+- **`robots.txt`:** the known limitations and the instructions name the long scan among the readings that follow `robots.txt`.
+- **YouTube guide:** it gives one date, the day on which the official pages were checked.
+- The checks and the scripts work as in 1.5.0.
+
 ## 1.5.0 (29 December 2026)
 
 A better choice of pages, a scan for whole websites, and a clear request for your own data.
