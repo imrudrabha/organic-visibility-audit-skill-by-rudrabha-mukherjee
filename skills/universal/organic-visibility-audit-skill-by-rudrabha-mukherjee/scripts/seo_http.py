@@ -209,7 +209,8 @@ MAX_OUTSIDE, MAX_SAME_HOST = 50, 5
 def outside_link_checks(links, limit):
     """F075 from links to other websites (only with --outside-links). links: {address: page it stands on}. One HEAD
     per address, and one small GET when HEAD gives no clear answer. Only 404 and 410 count as broken: many websites
-    refuse tools, so any other answer is reported as not clear and never as a fault. At most 5 links for each website."""
+    refuse tools, so any other answer is reported as not clear and never as a fault. At most 5 links for each
+    host name (with and without www count as one)."""
     hosts, chosen = {}, []
     for u in links:
         h = bare_host(safe_host(u) or "")
@@ -241,8 +242,8 @@ def outside_link_checks(links, limit):
 # --browser opens the pages that the scan already read in the Chrome, Chromium or Edge that is installed on this
 # computer, in a new, empty, temporary profile: no sign-in, no saved cookies. The browser is driven over its own
 # DevTools protocol on this computer (127.0.0.1), so no package is needed. Rules, checked for every request the page
-# makes: GET, HEAD and OPTIONS only, public addresses only, never YouTube, and the page itself must stay on the
-# audited site. The page's own scripts run in the browser, so files from other companies that the page uses are
+# makes: GET, HEAD and OPTIONS only, no WebSocket, public addresses only, never YouTube, and the page itself must stay
+# on the audited site. A GET request can still carry data in its address. The page's own scripts run in the browser, so files from other companies that the page uses are
 # loaded as they are for a visitor.
 BROWSER_NAMES = ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome", "microsoft-edge",
                  "microsoft-edge-stable", "msedge")
@@ -262,6 +263,7 @@ FINGER = "Emulation.setTouchEmulationEnabled"
 CONTRAST_TEXT, CONTRAST_LARGE = 4.5, 3.0   # WCAG 2.2, success criterion 1.4.3
 
 
+ONLY_WEB = {"patterns": [{"urlPattern": "http://*"}, {"urlPattern": "https://*"}]}
 ROOT_ALLOWED = [False]        # set by --browser-as-root
 
 
@@ -306,19 +308,21 @@ class Browser:
         args = [exe, "--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + self.profile, "--no-first-run",
                 "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "--disable-sync",
                 "--disable-component-update", "--disable-default-apps", "--mute-audio", "--hide-scrollbars",
-                "--disable-dev-shm-usage", "--disable-quic",
+                "--disable-dev-shm-usage", "--disable-quic", "--disable-features=Reporting,NetworkErrorLogging",
                 "--force-webrtc-ip-handling-policy=disable_non_proxied_udp"]
         self.gate = None if offline else Gate()
         if offline:
             args += ["--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND"]
         else:                                  # every connection goes through the gate, also to this computer
-            args += [f"--proxy-server=127.0.0.1:{self.gate.port}", "--proxy-bypass-list=<-loopback>"]
+            way = f"127.0.0.1:{self.gate.port}"   # a WebSocket takes the socks way, and the gate refuses that one
+            args += [f"--proxy-server=http={way};https={way};socks={way}", "--proxy-bypass-list=<-loopback>"]
         if as_root:
             args.append("--no-sandbox")        # as root the browser starts only this way
         try:
             self.proc = subprocess.Popen(args + ["about:blank"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                          stderr=subprocess.DEVNULL)
             self._connect()
+            self.call("Fetch.enable", ONLY_WEB)    # also for frames, workers and windows, which have no Tab here
         except (OSError, ValueError, BrowserError) as e:
             self.close()
             raise BrowserError(f"the browser did not start ({e})")
@@ -433,9 +437,14 @@ class Browser:
         if "id" in m:
             self.answers[m["id"]] = m
             return
-        tab = self.tabs.get(m.get("sessionId"))
+        p, tab = m.get("params") or {}, self.tabs.get(m.get("sessionId"))
         if tab is not None:
-            tab.event(m["method"], m.get("params") or {})
+            tab.event(m["method"], p)
+        elif m.get("method") == "Fetch.requestPaused":
+            why = self.refusal(p["request"]["url"], p["request"]["method"])
+            for t in self.tabs.values() if why else ():
+                t.blocked.append((p["request"]["url"], why, p.get("resourceType")))
+            self.answer(p["requestId"], why, m.get("sessionId"))
 
     def call(self, method, params=None, session=None, limit=60):
         self.n += 1
@@ -458,7 +467,14 @@ class Browser:
     def post(self, method, params, session):
         """Send a command and do not wait for its answer."""
         self.n += 1
-        self._send({"id": self.n, "method": method, "params": params, "sessionId": session})
+        self._send(dict({"id": self.n, "method": method, "params": params}, **({"sessionId": session} if session else {})))
+
+    def answer(self, request, why, session):
+        """Let a waiting request go, or refuse it when there is a reason."""
+        if why:
+            self.post("Fetch.failRequest", {"requestId": request, "errorReason": "BlockedByClient"}, session)
+        else:
+            self.post("Fetch.continueRequest", {"requestId": request}, session)
 
     def pump(self, seconds, until=None):
         end = time.monotonic() + seconds
@@ -519,7 +535,7 @@ class Tab:
         v = VIEWS[view]
         for method, params in (("Page.enable", {}), ("Runtime.enable", {}), ("Network.enable", {}),
                                ("Network.setBypassServiceWorker", {"bypass": True}),
-                               ("Fetch.enable", {"patterns": [{"urlPattern": "http://*"}, {"urlPattern": "https://*"}]}),
+                               ("Fetch.enable", ONLY_WEB),
                                ("Emulation.setDeviceMetricsOverride", v), (FINGER, {"enabled": v["mobile"]}),
                                ("Emulation.setScriptExecutionDisabled", {"value": not scripts}),
                                ("Page.addScriptToEvaluateOnNewDocument", {"source": WATCH_JS})):
@@ -545,11 +561,11 @@ class Tab:
                 why = "leaves the audited site"
             if why:
                 self.blocked.append((url, why, p.get("resourceType")))
-                self.b.post("Fetch.failRequest", {"requestId": p["requestId"], "errorReason": "BlockedByClient"}, self.s)
                 if page:
                     self.stopped = why
-            else:
-                self.b.post("Fetch.continueRequest", {"requestId": p["requestId"]}, self.s)
+            self.b.answer(p["requestId"], why, self.s)
+        elif name == "Network.webSocketCreated":
+            self.blocked.append((p["url"], "two-way connection", "WebSocket"))
         elif name == "Page.loadEventFired":
             self.loaded = True
         elif name == "Page.javascriptDialogOpening":
@@ -668,10 +684,13 @@ class Proof:
             except (OSError, ValueError, AttributeError):
                 raise SystemExit(f"Stopped: {self.file} is not a proof list that this tool wrote.")
         site = bare_host(safe_host(url) or "") if url else ""
-        before = self.data.get("site") or next((bare_host(safe_host(p.get("url") or "") or "") for p in self.data["pages"]
-                                                if isinstance(p, dict)), "")
-        if site and before and site != before:
-            raise SystemExit(f"Stopped: {folder} holds the pictures of {before}. Use a new, empty folder for each website.")
+        old = [p for p in self.data["pages"] + self.data["pictures"] if isinstance(p, dict)]
+        before = self.data.get("site") or next((bare_host(safe_host(p.get("url") or p.get("page") or "") or "") for p in old), "")
+        if site and (before or old) and site != before:
+            raise SystemExit(f"Stopped: {folder} holds the pictures of {before or 'an unknown website'}. Use a new, empty folder for each audit.")
+        days = {str(p.get("taken_at"))[:10] for p in old if p.get("taken_at")} - {local_now()[:10]}
+        if days:
+            print(f"NOTE: {folder} holds pictures of {min(days)}. For a new audit, use a new, empty folder.", file=sys.stderr)
         if site:
             self.data["site"] = site
 

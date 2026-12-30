@@ -6,12 +6,10 @@
 
 **Organic Visibility Audit Skill is a free, open-source audit tool for SEO (Search Engine Optimisation), AEO (Answer Engine Optimisation) and GEO (Generative Engine Optimisation).** It works inside AI assistants that read Agent Skills, the open skill format. It checks how well search engines and AI answer tools can find, read and cite a website, and explains in plain words what to fix first. It also covers local, image and video SEO, and has a YouTube owner checklist.
 
-Version 1.5.2 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How it works](docs/architecture.md) · [FAQ](docs/faq.md) · [Known limitations](docs/known-limitations.md)
+Version 1.5.3 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How it works](docs/architecture.md) · [FAQ](docs/faq.md) · [Known limitations](docs/known-limitations.md)
 
 <p align="center">
   <a href="https://creativecommons.org/licenses/by/4.0/"><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="Creative Commons" height="96"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="Attribution (CC BY 4.0): share and adapt the documents, give credit" height="96"></a>
-&nbsp;&nbsp;&nbsp;
-  <a href="https://reuse.software/"><img src="https://reuse.software/img/reuse.png" alt="REUSE Software: every file states its owner and licence" height="110"></a>
 &nbsp;&nbsp;&nbsp;
   <a href="https://www.python.org/"><img src="https://www.python.org/static/community_logos/python-powered-w.svg" alt="Python Powered" height="80"></a>
 &nbsp;&nbsp;&nbsp;
@@ -23,10 +21,12 @@ Version 1.5.2 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How
 &nbsp;&nbsp;&nbsp;
   <a href="https://api.reuse.software/info/github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee"><img src="https://api.reuse.software/badge/github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee" alt="REUSE status" height="28"></a>
 &nbsp;&nbsp;&nbsp;
-  <a href="https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/actions/workflows/tests.yml"><img src="https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/actions/workflows/tests.yml/badge.svg?branch=main" alt="Automated tests" height="28"></a>
+  <a href="https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/actions/workflows/tests.yml"><img src="https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/actions/workflows/tests.yml/badge.svg?branch=main" alt="Automated tests of the main branch" height="28"></a>
 &nbsp;&nbsp;&nbsp;
   <a href="https://docs.astral.sh/ruff/"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="Code checked with Ruff" height="28"></a>
 </p>
+
+<p align="center"><sub>Creative Commons and Open Content: the documents and catalogues. Python: the scripts. HTML5: the web page report. REUSE: licence details. Tests and Ruff: automatic checks. These signs are not certificates.</sub></p>
 
 ## At a glance
 
@@ -129,7 +129,7 @@ Details: [how it works](docs/architecture.md) and [running an audit](docs/gettin
 
 The names of other companies only show where an edition works. Those companies do not sponsor or approve this project.
 
-**Status:** the automated tests run on every push to a branch, and a release runs them again. Version 1.4.1 was also tested by hand on 28 December 2026: installation and a complete audit of one website in the Claude app, in Codex and in Antigravity (the last two on Windows). The other apps and editions are not yet tested end to end. The review depends on the AI model that you use, so read each report critically.
+**Status:** the automated tests start on every push to a branch, and a release runs them again. Version 1.4.1 was also tested by hand on 28 December 2026: installation and a complete audit of one website in the Claude app, in Codex and in Antigravity (the last two on Windows). The other apps and editions are not yet tested end to end. The review depends on the AI model that you use, so read each report critically.
 
 ## Run the Python audit scripts yourself
 
@@ -147,11 +147,11 @@ For the check book with screenshots: [your first audit with the scripts](docs/ge
 | What | In plain words | Check it |
 |---|---|---|
 | **Open-source code** | The code licence, Apache-2.0, is approved by the Open Source Initiative | [Licence](LICENSE), [list of approved licences](https://opensource.org/licenses) |
-| **Free documents** | The documents use CC BY 4.0 from Creative Commons: share and adapt them, also commercially, if you give credit | [Licence in plain words](https://creativecommons.org/licenses/by/4.0/) |
-| **Clear licence for every file** | Every file states its owner and licence, as the REUSE Specification 3.3 asks | [Live check by REUSE](https://api.reuse.software/info/github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee), or run `reuse lint` ([REUSE](https://reuse.software/)) |
-| **Proof of origin** | Each package file has a signed build record. GitHub states that such records provide SLSA v1.0 Build Level 2 | [Check a download](#check-a-download), [GitHub's page](https://docs.github.com/en/actions/concepts/security/artifact-attestations) |
-| **Locked releases** | The files and the tag of a published release cannot be changed | The [latest release](https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/releases/latest) shows the label **Immutable** |
-| **Automatic tests** | The tests run on every push to a branch and again before each release | [Test runs](https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/actions/workflows/tests.yml) |
+| **Free documents** | The documents use CC BY 4.0 from Creative Commons: share and adapt them, also commercially, if you follow its terms: give credit, link the licence and say what you changed | [Licence in plain words](https://creativecommons.org/licenses/by/4.0/) |
+| **Clear licence details** | REUSE reports copyright and licence details for all files that its Specification 3.3 covers. For some files, they stand in [REUSE.toml](REUSE.toml). It does not check who owns the work | [Live check by REUSE](https://api.reuse.software/info/github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee), or run `reuse lint` ([REUSE](https://reuse.software/)) |
+| **Proof of origin** | Each package file of the latest release (`.zip`, `.skill` and `.md`) has a signed build record. GitHub states that such records provide SLSA v1.0 Build Level 2 | [Check a download](#check-a-download), [GitHub's page](https://docs.github.com/en/actions/concepts/security/artifact-attestations) |
+| **Locked releases** | The files and the tag of the latest release cannot be changed | The [latest release](https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/releases/latest) shows the label **Immutable** |
+| **Automatic tests** | The tests start on every push to a branch and run again before each release | [Test runs](https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/actions/workflows/tests.yml) |
 | **Private security reports** | A security problem can be reported privately | [SECURITY.md](SECURITY.md) |
 | **Ready to cite** | The citation details use the Citation File Format 1.2.0 | [CITATION.cff](CITATION.cff) |
 
@@ -159,16 +159,16 @@ These are open licences, open standards and automatic checks. They are not a cer
 
 ## Check a download
 
-Each release is built from its version tag by the [release workflow](.github/workflows/release.yml) on a GitHub-hosted runner. Before you unpack or upload a release file:
+Each release is built from its version tag by the [release workflow](.github/workflows/release.yml) on a GitHub-hosted runner. The only official repository is `imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee` on GitHub. A copy elsewhere can show the same signs. Before you unpack or upload a release file:
 
 1. **Checksum** (a digital fingerprint of the file). Compare the zip's SHA-256 with its line in `SHA256SUMS.txt` from the same release.
-   - Windows (PowerShell): `Get-FileHash "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.2.zip" -Algorithm SHA256`
-   - macOS: `shasum -a 256 "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.2.zip"`; Linux: `sha256sum "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.2.zip"`
+   - Windows (PowerShell): `Get-FileHash "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.3.zip" -Algorithm SHA256`
+   - macOS: `shasum -a 256 "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.3.zip"`; Linux: `sha256sum "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.3.zip"`
    - Use the name of the file you downloaded.
-2. **Build record** (needs the [GitHub CLI](https://cli.github.com/), signed in). Use the name of the file you downloaded, and the release tag if it is not `v1.5.2`:
+2. **Build record** (needs the [GitHub CLI](https://cli.github.com/), signed in). Use the name of the file you downloaded, and the release tag if it is not `v1.5.3`:
 
    ```text
-   gh attestation verify "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.2.zip" --repo imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee --signer-workflow imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/.github/workflows/release.yml --source-ref refs/tags/v1.5.2 --deny-self-hosted-runners
+   gh attestation verify "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.3.zip" --repo imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee --signer-workflow imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/.github/workflows/release.yml --source-ref refs/tags/v1.5.3 --deny-self-hosted-runners
    ```
 
 This proves the zip was built by this repository's release workflow from that tag. It does not prove the content is right for you.
@@ -191,7 +191,7 @@ More answers: [full FAQ](docs/faq.md).
 
 ## Licence and citation
 
-Copyright 2026 Rudrabha Mukherjee. Code: [Apache-2.0](LICENSE). Documents and catalogues: [CC BY 4.0](LICENSES/CC-BY-4.0.txt). Details: [NOTICE](NOTICE). Third-party names and marks belong to their respective owners. "Python" and the Python logos are trademarks or registered trademarks of the Python Software Foundation. The REUSE logo and badge are by the Free Software Foundation Europe ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), and the HTML5 logo is by [W3C](https://www.w3.org/) ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). References identify services and compatible software. This independent project is not affiliated with, endorsed by, or sponsored by those third parties. To the extent permitted by applicable law, the project is provided as is, without warranties, as stated in the applicable licences. To cite, use GitHub's **Cite this repository** button ([CITATION.cff](CITATION.cff)).
+Copyright 2026 Rudrabha Mukherjee. Code: [Apache-2.0](LICENSE). Documents and catalogues: [CC BY 4.0](LICENSES/CC-BY-4.0.txt). Details: [NOTICE](NOTICE). Third-party names and marks belong to their respective owners. "Python" and the Python logos are trademarks or registered trademarks of the Python Software Foundation. The REUSE badge is by the Free Software Foundation Europe. The HTML5 logo is by [W3C](https://www.w3.org/) ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). References identify services and compatible software. This independent project is not affiliated with, endorsed by, or sponsored by those third parties. To the extent permitted by applicable law, the project is provided as is, without warranties, as stated in the applicable licences. To cite, use GitHub's **Cite this repository** button ([CITATION.cff](CITATION.cff)).
 
 Questions or problems: [contact page](https://rudrabha.com/contact/). Security: [SECURITY.md](SECURITY.md). Privacy: [PRIVACY.md](shared/policies/PRIVACY.md).
 
