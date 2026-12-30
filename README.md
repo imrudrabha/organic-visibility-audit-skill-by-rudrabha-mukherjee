@@ -21,7 +21,7 @@ Version 1.5.2 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How
 <p align="center">
   <a href="https://opendefinition.org/licenses/cc-by/"><img src="https://opendefinition.org/assets.okfn.org/images/ok_buttons/oc_80x23_blue.png" alt="Open Content: the documents" height="31"></a>
 &nbsp;&nbsp;&nbsp;
-  <a href="https://reuse.software/"><img src="https://git.fsfe.org/reuse/reuse-ci/raw/branch/master/reuse-compliant.svg" alt="REUSE compliant" height="28"></a>
+  <a href="https://api.reuse.software/info/github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee"><img src="https://api.reuse.software/badge/github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee" alt="REUSE status" height="28"></a>
 &nbsp;&nbsp;&nbsp;
   <a href="https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/actions/workflows/tests.yml"><img src="https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/actions/workflows/tests.yml/badge.svg?branch=main" alt="Automated tests" height="28"></a>
 &nbsp;&nbsp;&nbsp;
@@ -148,7 +148,7 @@ For the check book with screenshots: [your first audit with the scripts](docs/ge
 |---|---|---|
 | **Open-source code** | The code licence, Apache-2.0, is approved by the Open Source Initiative | [Licence](LICENSE), [list of approved licences](https://opensource.org/licenses) |
 | **Free documents** | The documents use CC BY 4.0 from Creative Commons: share and adapt them, also commercially, if you give credit | [Licence in plain words](https://creativecommons.org/licenses/by/4.0/) |
-| **Clear licence for every file** | Every file states its owner and licence, as the REUSE Specification 3.3 asks | Run `reuse lint` ([REUSE](https://reuse.software/)) |
+| **Clear licence for every file** | Every file states its owner and licence, as the REUSE Specification 3.3 asks | [Live check by REUSE](https://api.reuse.software/info/github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee), or run `reuse lint` ([REUSE](https://reuse.software/)) |
 | **Proof of origin** | Each package file has a signed build record. GitHub states that such records provide SLSA v1.0 Build Level 2 | [Check a download](#check-a-download), [GitHub's page](https://docs.github.com/en/actions/concepts/security/artifact-attestations) |
 | **Locked releases** | The files and the tag of a published release cannot be changed | The [latest release](https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/releases/latest) shows the label **Immutable** |
 | **Automatic tests** | The tests run on every push to a branch and again before each release | [Test runs](https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/actions/workflows/tests.yml) |
@@ -191,7 +191,7 @@ More answers: [full FAQ](docs/faq.md).
 
 ## Licence and citation
 
-Copyright 2026 Rudrabha Mukherjee. Code: [Apache-2.0](LICENSE). Documents and catalogues: [CC BY 4.0](LICENSES/CC-BY-4.0.txt). Details: [NOTICE](NOTICE). Third-party names and marks belong to their respective owners. "Python" and the Python logos are trademarks or registered trademarks of the Python Software Foundation. The REUSE logo and badge are by the Free Software Foundation Europe (CC BY-SA 4.0), and the HTML5 logo is by W3C (CC BY 3.0). References identify services and compatible software. This independent project is not affiliated with, endorsed by, or sponsored by those third parties. To the extent permitted by applicable law, the project is provided as is, without warranties, as stated in the applicable licences. To cite, use GitHub's **Cite this repository** button ([CITATION.cff](CITATION.cff)).
+Copyright 2026 Rudrabha Mukherjee. Code: [Apache-2.0](LICENSE). Documents and catalogues: [CC BY 4.0](LICENSES/CC-BY-4.0.txt). Details: [NOTICE](NOTICE). Third-party names and marks belong to their respective owners. "Python" and the Python logos are trademarks or registered trademarks of the Python Software Foundation. The REUSE logo and badge are by the Free Software Foundation Europe ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), and the HTML5 logo is by [W3C](https://www.w3.org/) ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). References identify services and compatible software. This independent project is not affiliated with, endorsed by, or sponsored by those third parties. To the extent permitted by applicable law, the project is provided as is, without warranties, as stated in the applicable licences. To cite, use GitHub's **Cite this repository** button ([CITATION.cff](CITATION.cff)).
 
 Questions or problems: [contact page](https://rudrabha.com/contact/). Security: [SECURITY.md](SECURITY.md). Privacy: [PRIVACY.md](shared/policies/PRIVACY.md).
 
