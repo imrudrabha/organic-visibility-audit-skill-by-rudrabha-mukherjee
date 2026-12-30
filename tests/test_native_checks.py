@@ -573,7 +573,7 @@ class WholeScan(unittest.TestCase):
                                               ("/c", "2026-11-04")])
         with tempfile.TemporaryDirectory() as d, \
                 mock.patch.object(s, "_one_request", server(routes)), mock.patch.object(s, "DELAY", 0), \
-                mock.patch.object(sys, "argv", ["seo_scan.py", "--url", O + "/", "--crawl", "10",
+                mock.patch.object(sys, "argv", ["seo_scan.py", "--permission-confirmed", "--url", O + "/", "--crawl", "10",
                                                 "--out", os.path.join(d, "o.json")]):
             s.main()
             rep = json.loads(Path(d, "o.json").read_text(encoding="utf-8"))
@@ -635,7 +635,7 @@ def small_site(**over):
 def scan_site(routes, *args, calls=None):
     with tempfile.TemporaryDirectory() as d, \
             mock.patch.object(s, "_one_request", server(routes, calls)), mock.patch.object(s, "DELAY", 0), \
-            mock.patch.object(sys, "argv", ["seo_scan.py", "--url", O + "/", "--out", os.path.join(d, "o.json")] + list(args)):
+            mock.patch.object(sys, "argv", ["seo_scan.py", "--permission-confirmed", "--url", O + "/", "--out", os.path.join(d, "o.json")] + list(args)):
         try:
             s.main()
         finally:

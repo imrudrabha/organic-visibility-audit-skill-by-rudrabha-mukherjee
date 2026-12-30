@@ -110,7 +110,7 @@ class MalformedStartAddress(unittest.TestCase):
             with tempfile.TemporaryDirectory() as d:
                 out = pathlib.Path(d) / "o.json"
                 with mock.patch.object(s, "_one_request", fake_server({}, calls)), \
-                        mock.patch.object(sys, "argv", ["seo_scan.py", "--url", bad, "--out", str(out)]):
+                        mock.patch.object(sys, "argv", ["seo_scan.py", "--permission-confirmed", "--url", bad, "--out", str(out)]):
                     s.main()
                 rep = json.loads(out.read_text(encoding="utf-8"))
             self.assertTrue(any("Refused for safety" in x for x in rep["limitations"]), (bad, rep["limitations"]))

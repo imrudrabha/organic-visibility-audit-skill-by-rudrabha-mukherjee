@@ -7,10 +7,10 @@
 | Title | Organic Visibility Audit Skill by Rudrabha Mukherjee |
 | Purpose | End-to-end, evidence-based organic visibility audit (SEO, AEO, GEO) of any website from a catalogue of 411 factors and 41 field checks, for AI assistants that read Agent Skills |
 | Document ID | organic-visibility-audit-skill-by-rudrabha-mukherjee |
-| Current version | 1.5.1 |
-| Status | v1.5.1 (29 December 2026): exact words about what the scripts contact. See the changelog below |
+| Current version | 1.5.2 |
+| Status | v1.5.2 (30 December 2026): safer browser tests. See the changelog below |
 | Created | 11 December 2026 |
-| Last updated | 29 December 2026 |
+| Last updated | 30 December 2026 |
 | Conceived, designed and owned by | Rudrabha Mukherjee |
 | Copyright | Copyright 2026 Rudrabha Mukherjee. Code Apache-2.0; documents and catalogues CC BY 4.0. See policies/NOTICE.md |
 | Source catalogue | RM-SEO-001 v1.0.0, 11 December 2026 |
@@ -21,6 +21,7 @@
 
 | Version | Date | Summary |
 |---|---|---|
+| 1.5.2 | 30 Dec 2026 | Safer browser tests: every connection of an opened page passes the address rules; no browser as root by default; a permission option for live audits; exact words on privacy and licences; plain messages for damaged files |
 | 1.5.1 | 29 Dec 2026 | Exact words about what the scripts contact, when a browser runs a page's own code, and which readings follow `robots.txt` |
 | 1.5.0 | 29 Dec 2026 | Pages chosen by menu, links and page types, or by the owner's own search data, with the reason for each; results for each page type; a long scan that reads a whole website in parts; a polite question for the owner's data, and the steps in the report |
 | 1.4.4 | 28 Dec 2026 | Eight page checks cover every page that was read and name the pages with a fault; shared descriptions are found; an audit reads up to 50 more pages |
@@ -38,6 +39,18 @@
 | 1.0.0 | 11 Dec 2026 | First release: website audit (411 factors, 41 field checks), YouTube owner checklist (66 factors), scripts, source register, notice, privacy and records |
 
 ## Changelog
+
+### 1.5.2 (30 December 2026)
+
+Safer browser tests. Update if you use `--browser` or `--pictures`.
+
+- **Browser tests:** every connection of an opened page passes the same address rules as the scanner's own requests, also from frames, shared workers, pop-up windows and WebSockets. In versions 1.4.0 to 1.5.1, a harmful page could reach addresses inside your own network this way.
+- **Damaged files:** a damaged Search Console file or progress file gives a plain message.
+- **Browser as administrator:** on Linux, the browser does not start as root without its own protection, unless you add `--browser-as-root` in a throw-away container.
+- **Permission:** a command for a live audit needs `--permission-confirmed`.
+- **Pictures:** one folder holds the pictures of one website only.
+- **Links to other websites:** at most 5 for each website, and the advice is to look at a missing page by hand first.
+- **Exact words:** the privacy page, the notice and the known limitations say more exactly what is requested, saved and licensed.
 
 ### 1.5.1 (29 December 2026)
 

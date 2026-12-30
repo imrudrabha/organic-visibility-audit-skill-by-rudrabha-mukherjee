@@ -6,7 +6,7 @@
 Organic Visibility Audit Skill by Rudrabha Mukherjee
 Copyright 2026 Rudrabha Mukherjee
 
-Code (the Python scripts and tools): Apache License, Version 2.0.
+Code (the Python scripts and tools, and every other file marked Apache-2.0): Apache License, Version 2.0.
 Full text: policies/LICENSE-APACHE-2.0.txt, or https://www.apache.org/licenses/LICENSE-2.0
 
 Documents and catalogues (all other files, including parameters.csv and sources.csv):

@@ -80,7 +80,7 @@ class ScopeBeforeEveryRequest(unittest.TestCase):
         routes = {"https://e.test/": (301, {"location": "https://elsewhere.test/"}, b"")}
         with tempfile.TemporaryDirectory() as d, \
                 mock.patch.object(s, "_one_request", fake_server(routes, self.calls)), \
-                mock.patch.object(sys, "argv", ["seo_scan.py", "--url", "https://e.test/", "--out", str(pathlib.Path(d) / "o.json")]):
+                mock.patch.object(sys, "argv", ["seo_scan.py", "--permission-confirmed", "--url", "https://e.test/", "--out", str(pathlib.Path(d) / "o.json")]):
             s.main()
             rep = json.loads((pathlib.Path(d) / "o.json").read_text(encoding="utf-8"))
         self.assertEqual(self.calls, ["https://e.test/"])
@@ -115,7 +115,7 @@ class DnsInsideTheTimeLimit(unittest.TestCase):
 class DocumentsMatchTheCode(unittest.TestCase):
     def test_youtube_owner_checklist_sends_nothing_to_youtube(self):
         privacy = (REPO / "shared" / "policies" / "PRIVACY.md").read_text(encoding="utf-8")
-        self.assertIn("Nothing is deleted automatically.", privacy)
+        self.assertIn("Nothing is deleted automatically, except the scripts' own temporary files.", privacy)
         self.assertIn("The owner checklist itself makes no requests to YouTube or Google.", privacy)
         guide = (REPO / "shared" / "references" / "platforms" / "youtube.md").read_text(encoding="utf-8")
         self.assertIn("never call any YouTube or Google API", guide)

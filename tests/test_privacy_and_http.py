@@ -179,7 +179,7 @@ class IndexNowKeyFromEnvironment(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, \
                 mock.patch.object(s, "_one_request", server(routes, [])), mock.patch.object(s, "DELAY", 0), \
                 mock.patch.object(s, "indexnow_checks", fake), mock.patch.dict(os.environ, env, clear=False), \
-                mock.patch.object(sys, "argv", ["seo_scan.py", "--url", O + "/", "--out", os.path.join(d, "o.json")] + argv_extra):
+                mock.patch.object(sys, "argv", ["seo_scan.py", "--permission-confirmed", "--url", O + "/", "--out", os.path.join(d, "o.json")] + argv_extra):
             if "INDEXNOW_KEY" not in env:
                 os.environ.pop("INDEXNOW_KEY", None)
             s.main()

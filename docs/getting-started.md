@@ -34,16 +34,16 @@ First get a copy of this repository: on its GitHub page click the green **Code**
 
 ```bash
 # Website evidence (optional: add --urls https://example.org/pricing,https://example.org/contact for priority pages)
-python shared/scripts/seo_scan.py --url https://example.org --crawl 10 --out scan.json
+python shared/scripts/seo_scan.py --url https://example.org --permission-confirmed --crawl 10 --out scan.json
 
 # The same with your Search Console page list (the exported CSV or zip file): the pages with the most clicks are read first
-python shared/scripts/seo_scan.py --url https://example.org --crawl 50 --search-data Performance.zip --out scan.json
+python shared/scripts/seo_scan.py --url https://example.org --permission-confirmed --crawl 50 --search-data Performance.zip --out scan.json
 
-# A whole website, one page after the other. Stop it with Ctrl+C; the same command goes on
-python shared/scripts/seo_scan.py --url https://example.org --long-scan long-scan.jsonl
+# All pages of a website that the scan can find, one after the other. Stop it with Ctrl+C; the same command goes on
+python shared/scripts/seo_scan.py --url https://example.org --permission-confirmed --long-scan long-scan.jsonl
 
 # Use the long scan in the audit
-python shared/scripts/seo_scan.py --url https://example.org --crawl 50 --add-long-scan long-scan.jsonl --out scan.json
+python shared/scripts/seo_scan.py --url https://example.org --permission-confirmed --crawl 50 --add-long-scan long-scan.jsonl --out scan.json
 
 # Which factors can run with your tools, cheapest first
 python shared/scripts/coverage_check.py plan --have network,search --out plan.json
@@ -61,7 +61,7 @@ python shared/scripts/report_render.py --input scan.json --coverage coverage.jso
 **The check book.** With Chrome, Chromium or Edge on your computer, the scan can also test pages in the browser and take dated pictures. The book then has one page for each answered check, with its proof:
 
 ```bash
-python shared/scripts/seo_scan.py --url https://example.org --crawl 10 --browser 10 --proof proof --out scan.json
+python shared/scripts/seo_scan.py --url https://example.org --permission-confirmed --crawl 10 --browser 10 --proof proof --out scan.json
 python shared/scripts/coverage_check.py verify --scan scan.json --out coverage.json
 python shared/scripts/report_render.py --input scan.json --coverage coverage.json --out-dir report --formats book --proof proof
 ```
