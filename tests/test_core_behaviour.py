@@ -247,6 +247,9 @@ class Coverage(unittest.TestCase):
             return json.loads(run_cli([self.cc, "plan", "--have", "network", "--scope", scope]).stdout)["runnable"]
         self.assertLess(runnable("page"), runnable("site"))
         self.assertLess(runnable("site"), runnable("full"))
+        said = {scope: run_cli([self.cc, "plan", "--have", "network", "--scope", scope]).stderr for scope in ("site", "full")}
+        self.assertIn("leaves out 18 of the 411 factors", said["site"])
+        self.assertNotIn("NOTE", said["full"])
 
 
 class ReleaseTools(unittest.TestCase):

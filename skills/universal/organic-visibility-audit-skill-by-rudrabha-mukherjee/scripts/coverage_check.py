@@ -264,6 +264,10 @@ def plan(args):
         (out["steps"] if ok else out["blocked"]).append(entry)
     out["runnable"] = sum(s["count"] for s in out["steps"])
     out["blocked_count"] = sum(s["count"] for s in out["blocked"])
+    left_out = sum(1 for r in load_params() if r["level"] == "factor") - len(rows)
+    if left_out:
+        print(f"NOTE: the scope '{args.scope}' leaves out {left_out} of the 411 factors. For all of them, and for the check book, "
+              "use --scope full.", file=sys.stderr)
     s = json.dumps(out, indent=1)
     if args.out:
         write_output(args.out, s, args.overwrite)

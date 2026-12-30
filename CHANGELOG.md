@@ -10,6 +10,8 @@ Keeps the pictures of separate audits apart. Update if you use `--browser` or `-
 
 - **A new folder for each audit:** a scan with `--browser` stops before its first request when the `--proof` folder already holds pictures. `--pictures` and `--add-picture` still add to the folder of the same audit.
 - **Check book:** a folder with pictures of another website is refused. A note appears when pictures were taken before the scan started.
+- **Open checks:** the book says once what a check still needs. A check that needs an answer of the live server says so, and not that it needs your records.
+- **Scope:** the plan says how many of the 411 factors a smaller scope leaves out.
 - **Exact words:** the privacy page says that the browser tests are designed to refuse data and WebSockets, and that this was tested with Chromium, not with every browser and version.
 - **For developers:** the tests also count the 411 factors, the 129 checks of the scan and the 18 of the browser.
 
