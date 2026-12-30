@@ -4,6 +4,15 @@
 
 A fuller record (document control and version history) ships inside the skill zips as [records/CHANGELOG.md](shared/records/CHANGELOG.md).
 
+## 1.5.3 (30 December 2026)
+
+Safer and more exact browser tests. Update if you use `--browser` or `--pictures`.
+
+- **Browser tests:** forms and other requests with data in their body are refused in every part of an opened page, also in frames from other websites, workers and pop-up windows. WebSockets and the browser's own error reports are refused too. In versions 1.4.0 to 1.5.2, such parts of a page could send data this way, although the privacy page said that such requests are refused.
+- **What still passes:** a page can send data in the address of a GET request. The privacy page now says so.
+- **Pictures:** a folder with pictures of an unknown website is refused, and a note appears when a folder holds pictures of an earlier day. Use a new folder for each audit.
+- **Exact words:** the pages say more exactly which requests go to other websites, what an AI app receives, when the browser runs without its own protection, and what the signs on the front page mean.
+
 ## 1.5.2 (30 December 2026)
 
 Safer browser tests. Update if you use `--browser` or `--pictures`.

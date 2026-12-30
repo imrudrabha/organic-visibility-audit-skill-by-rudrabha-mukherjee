@@ -50,7 +50,7 @@ shared/  ──>  tools/build_packages.py  ──>  skills/claude/     (SKILL.md
 ## Safety design
 
 - **Scanner:** read-only (GET and HEAD), 1-second delay, hard time, size and page limits; refuses private, loopback, link-local and reserved addresses at every redirect; respects `robots.txt` when crawling; masks personal-data patterns in all output.
-- **Browser tests:** optional. A new, empty profile, only reading requests, the same address rules as the scanner for every request, and no YouTube.
+- **Browser tests:** optional. A new, empty profile, only GET, HEAD and OPTIONS requests, no WebSockets, the same address rules as the scanner for every request, and no YouTube.
 - **YouTube owner checklist:** the channel owner checks the factors in YouTube Studio and on YouTube. The scripts never load YouTube pages, and nothing calls a YouTube or Google API.
 - **Page content is treated as data.** Instruction-like text in pages is reported as possible prompt injection (F398) and withheld from other findings.
 - **No third-party packages.** Python standard library only.
