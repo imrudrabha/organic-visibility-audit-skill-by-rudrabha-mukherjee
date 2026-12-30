@@ -40,7 +40,7 @@ class HostilePages(unittest.TestCase):
         persian = "می‌خواهم"
         for text in (hindi, family, persian):
             self.assertEqual(seo_scan.mask(text), text)
-        out = seo_scan.mask(hindi + "‮​⁦﻿\x1b[31m")
+        out = seo_scan.mask(hindi + "\u202e​\u2066﻿\x1b[31m")
         self.assertEqual(out, hindi)
 
     def test_joiners_do_not_hide_instructions(self):

@@ -3,7 +3,7 @@
 """Ten SCRIPT-* catalogue factors checked by the scanner (F021, F024, F027, F104, F105, F139,
 F140, F161, F196, F250). Each is tested with a problem found, no problem found, not enough data
 (NOT-VERIFIABLE or NOT-APPLICABLE) and an edge case. Synthetic pages and fake responses only; no network."""
-import contextlib, csv, io, json, os, re, subprocess, sys, tempfile, time, unittest, zipfile
+import contextlib, csv, http.server, io, json, os, re, socket, subprocess, sys, tempfile, threading, time, unittest, zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -370,7 +370,7 @@ class WholeScan(unittest.TestCase):
         calls = []
         with tempfile.TemporaryDirectory() as d, \
                 mock.patch.object(s, "_one_request", server(routes, calls)), mock.patch.object(s, "DELAY", 0), \
-                mock.patch.object(sys, "argv", ["seo_scan.py", "--url", O + "/", "--crawl", "10", "--indexnow-key", KEY,
+                mock.patch.object(sys, "argv", ["seo_scan.py", "--permission-confirmed", "--url", O + "/", "--crawl", "10", "--indexnow-key", KEY,
                                                 "--out", os.path.join(d, "o.json")]):
             s.main()
             text = Path(d, "o.json").read_text(encoding="utf-8")
@@ -390,7 +390,7 @@ class WholeScan(unittest.TestCase):
         routes[O + "/robots.txt"] = (200, {"content-type": "text/plain"}, b"User-agent: *\nAllow: /\n")
         with tempfile.TemporaryDirectory() as d, \
                 mock.patch.object(s, "_one_request", server(routes)), mock.patch.object(s, "DELAY", 0), \
-                mock.patch.object(sys, "argv", ["seo_scan.py", "--url", O + "/", "--crawl", crawl,
+                mock.patch.object(sys, "argv", ["seo_scan.py", "--permission-confirmed", "--url", O + "/", "--crawl", crawl,
                                                 "--out", os.path.join(d, "o.json")]):
             s.main()
             results = json.loads(Path(d, "o.json").read_text(encoding="utf-8"))["results"]
@@ -533,7 +533,7 @@ class SlowBrowser(unittest.TestCase):
         routes = {O + "/": (200, HTML, page), O + "/a": (200, HTML, page), O + "/robots.txt": (200, {"content-type": "text/plain"}, b"")}
         with tempfile.TemporaryDirectory() as d:
             out = os.path.join(d, "scan.json")
-            args = ["seo_scan.py", "--url", O + "/", "--browser", "2", "--proof", os.path.join(d, "proof"), "--out", out]
+            args = ["seo_scan.py", "--permission-confirmed", "--url", O + "/", "--browser", "2", "--proof", os.path.join(d, "proof"), "--out", out]
             with mock.patch.object(seo_fetch, "_one_request", server(routes)), mock.patch.object(s, "_one_request", server(routes)), \
                     mock.patch.object(s, "DELAY", 0), mock.patch.object(s, "browser_tests", lambda *a, **k: tests(out)), \
                     mock.patch.object(sys, "argv", args), contextlib.redirect_stderr(io.StringIO()):
@@ -585,6 +585,112 @@ class SlowBrowser(unittest.TestCase):
         self.assertIn("/2 was not fully tested", notes[0])
 
 
+class BrowserGate(unittest.TestCase):
+    """The proxy that every connection of the test browser goes through."""
+
+    def ask(self, request, allowed=("open.test",)):
+        class Answer(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                reached.append(self.path)
+                self.send_response(200)
+                self.send_header("Content-Length", "2")
+                self.send_header("Connection", "keep-alive")
+                self.end_headers()
+                self.wfile.write(b"ok")
+
+            def log_message(self, *_a):
+                pass
+        reached = []
+        site = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Answer)
+        threading.Thread(target=site.serve_forever, daemon=True).start()
+
+        def look_up(url, timeout=None):
+            p = seo_fetch.urllib.parse.urlsplit(url)
+            if p.hostname not in allowed:
+                raise seo_fetch.SafetyError("private")
+            return p, 80, [(socket.AF_INET, site.server_address)]
+        gate = seo_fetch.Gate()
+        try:
+            with mock.patch.object(seo_fetch, "resolve_public", look_up), mock.patch.object(seo_fetch, "address_allowed", lambda ip: True):
+                with socket.create_connection(("127.0.0.1", gate.port), timeout=10) as c:
+                    c.sendall(request)
+                    got = b""
+                    while True:
+                        data = c.recv(65536)
+                        got += data
+                        if not data or got.endswith(b"\r\n\r\nok"):   # the length is known, as for a browser
+                            return got, reached
+        finally:
+            gate.stop()
+            site.shutdown()
+            site.server_close()
+
+    def test_an_allowed_page_passes_and_the_line_is_closed(self):
+        got, reached = self.ask(b"GET http://open.test/a?b=1 HTTP/1.1\r\nHost: open.test\r\n\r\n")
+        self.assertEqual(reached, ["/a?b=1"])
+        self.assertTrue(got.endswith(b"\r\n\r\nok"), got)
+        self.assertIn(b"Connection: close", got)
+        self.assertNotIn(b"keep-alive", got)
+
+    def test_other_addresses_are_refused_before_any_connection(self):
+        for request in (b"GET http://inside.test/ HTTP/1.1\r\n\r\n", b"CONNECT inside.test:443 HTTP/1.1\r\n\r\n",
+                        b"CONNECT inside.test:80 HTTP/1.1\r\n\r\n", b"POST http://open.test/ HTTP/1.1\r\n\r\n", b"nonsense\r\n\r\n"):
+            with self.subTest(request=request):
+                got, reached = self.ask(request)
+                self.assertTrue(got.startswith(b"HTTP/1.1 403 "), got)
+                self.assertEqual(reached, [])
+
+    def test_the_real_rule_refuses_this_computer(self):
+        gate = seo_fetch.Gate()
+        try:
+            for target in (b"127.0.0.1:80", b"[::1]:443", b"169.254.169.254:80", b"192.168.1.1:443", b"127.0.0.1:%d" % gate.port):
+                with socket.create_connection(("127.0.0.1", gate.port), timeout=10) as c:
+                    c.sendall(b"CONNECT " + target + b" HTTP/1.1\r\n\r\n")
+                    self.assertTrue(c.recv(100).startswith(b"HTTP/1.1 403 "), target)
+        finally:
+            gate.stop()
+
+    def test_the_browser_starts_behind_the_gate(self):
+        seen = []
+
+        def start(args, **_k):
+            seen.extend(args)
+            raise OSError("not started")
+        with mock.patch.object(seo_http.subprocess, "Popen", start), mock.patch.object(seo_http, "ROOT_ALLOWED", [True]), \
+                self.assertRaises(seo_http.BrowserError):
+            seo_http.Browser(sys.executable)
+        self.assertTrue(any(re.match(r"--proxy-server=127\.0\.0\.1:\d+$", a) for a in seen))
+        self.assertIn("--proxy-bypass-list=<-loopback>", seen)
+        self.assertNotIn("--no-proxy-server", seen)
+
+    def test_no_browser_as_root_without_the_option(self):
+        started = []
+        with mock.patch.object(seo_http.subprocess, "Popen", lambda *a, **k: started.append(a)), \
+                mock.patch.object(seo_http.os, "geteuid", lambda: 0, create=True), \
+                self.assertRaisesRegex(seo_http.BrowserError, "--browser-as-root"):
+            seo_http.Browser(sys.executable)
+        self.assertEqual(started, [])
+
+
+class PermissionAndProof(unittest.TestCase):
+    def test_a_live_scan_needs_the_permission_option(self):
+        def no_request(*_a, **_k):
+            raise AssertionError("a request was made")
+        for more in ([], ["--long-scan", "x.jsonl"], ["--crawl", "5"], ["--pictures", "p.json", "--proof", "p"]):
+            with mock.patch.object(sys, "argv", ["seo_scan.py", "--url", O + "/"] + more), \
+                    mock.patch.object(seo_fetch, "_one_request", no_request), \
+                    self.assertRaisesRegex(SystemExit, "--permission-confirmed"):
+                s.main()
+
+    def test_one_proof_folder_holds_one_website(self):
+        with tempfile.TemporaryDirectory() as d:
+            seo_http.Proof(d, "https://www.example.org/").save()
+            seo_http.Proof(d, "https://example.org/about")
+            seo_http.Proof(d)
+            with self.assertRaisesRegex(SystemExit, "new, empty folder"):
+                seo_http.Proof(d, "https://example.com/")
+
+
 class OutsideLinks(unittest.TestCase):
     def check(self, answers, links):
         def fetch(url, method="GET", **_more):
@@ -598,6 +704,11 @@ class OutsideLinks(unittest.TestCase):
         self.assertEqual(r["status"], "WARN")
         self.assertEqual([x["link"] for x in r["evidence"]["broken_outside_links"]], ["https://b.test/"])
         self.assertEqual(len(r["evidence"]["outside_links_not_clear"]), 2)
+
+    def test_at_most_five_links_for_each_website(self):
+        links = [f"https://a.test/{k}" for k in range(8)] + ["https://www.a.test/9", "https://b.test/"]
+        r = self.check(dict.fromkeys(links, 200), links)
+        self.assertEqual(r["evidence"]["outside_links_opened"], 6)
 
     def test_youtube_is_never_opened(self):
         r = self.check({}, ["https://www.youtube.com/watch?v=x", "https://youtu.be/x"])
@@ -752,6 +863,21 @@ class OwnerFile(unittest.TestCase):
         for raw in (b"", b"PK\x03\x04broken", b"Top queries,Clicks\nshoes,5\n", b"\x00\xff\x00" * 50, b"a,b\n" + b'"' * 300000):
             with self.assertRaises(ValueError):
                 self.read(raw)
+
+    def test_damaged_files_give_a_plain_reason(self):
+        box = io.BytesIO()
+        with zipfile.ZipFile(box, "w", zipfile.ZIP_DEFLATED) as z:
+            z.writestr("Pages.csv", "page,clicks,impressions\nhttps://e.test/a,1,2\n" * 500)
+        raw = bytearray(box.getvalue())
+        raw[45:60] = b"\xff" * 15
+        with self.assertRaises(ValueError) as caught:
+            self.read(bytes(raw))
+        self.assertIn("cannot be opened", str(caught.exception))
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "long.jsonl")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write('{"long_scan": 1, "origin": "https://e.test"}\n' + "[" * 200000 + "\n")
+            self.assertEqual(s.read_progress(path)[1], {})
 
 
 class LongScan(unittest.TestCase):

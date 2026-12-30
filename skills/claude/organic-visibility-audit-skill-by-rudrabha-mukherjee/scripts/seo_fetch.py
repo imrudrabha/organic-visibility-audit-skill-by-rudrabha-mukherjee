@@ -8,10 +8,10 @@ GET and HEAD only, public addresses only (each host looked up once, the connecti
 address), ports 80 and 443, hard limits on time, bytes, decompressed bytes and redirects, a polite delay.
 Python 3.8+ standard library only.
 """
-import codecs, functools, http.client, ipaddress, os, re, socket, ssl, threading, time, urllib.parse, zlib
+import codecs, functools, http.client, ipaddress, os, re, select, socket, socketserver, ssl, threading, time, urllib.parse, zlib
 from seo_privacy import mask, mask_url, secret_key
 
-UA = "organic-visibility-audit-skill-by-rudrabha-mukherjee/1.5.1 (+https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee; site audit; GET/HEAD only)"
+UA = "organic-visibility-audit-skill-by-rudrabha-mukherjee/1.5.2 (+https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee; site audit; GET/HEAD only)"
 MAX_BYTES = 5 * 1024 * 1024
 TIMEOUT = 15          # seconds for each connect or read
 TOTAL_TIMEOUT = 30    # seconds for a whole request, including the body
@@ -152,6 +152,99 @@ def _connect_pinned(addrs, timeout, deadline=None):
             s.close()
             last = e
     raise last or OSError("could not connect")
+
+
+class _GateVisit(socketserver.BaseRequestHandler):
+    """One connection of the browser: check the address, connect to the checked address only, pass the bytes on."""
+
+    def handle(self):
+        up = None
+        try:
+            self.request.settimeout(TIMEOUT)
+            head, rest = self._head(self.request)
+            method, target, _version = head.split(b"\r\n", 1)[0].decode("latin-1").split(" ")
+            tunnel = method == "CONNECT"
+            if not tunnel and method not in ("GET", "HEAD", "OPTIONS"):
+                raise SafetyError("refused: sends data")
+            if tunnel:                         # TLS or a WebSocket: "host:port"
+                target = ("http" if target.endswith(":80") else "https") + "://" + target
+            p, _port, addrs = resolve_public(target)
+            up = _connect_pinned(addrs, TIMEOUT)
+            if tunnel:
+                self.request.sendall(b"HTTP/1.1 200 OK\r\n\r\n")
+                up.sendall(rest)
+                self._both(up)
+            else:                              # one request, one answer, then close: no second address on this line
+                path = (p.path or "/") + ("?" + p.query if p.query else "")
+                up.sendall(f"{method} {path} HTTP/1.1\r\n".encode("latin-1") + self._closing(head) + rest)
+                head, rest = self._head(up)
+                self.request.sendall(head.split(b"\r\n", 1)[0] + b"\r\n" + self._closing(head) + rest)
+                self._copy(up, self.request)
+        except (SafetyError, OSError, ValueError):
+            try:
+                if up is None:
+                    self.request.sendall(b"HTTP/1.1 403 Forbidden\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+            except OSError:
+                pass
+        finally:
+            if up is not None:
+                up.close()
+
+    @staticmethod
+    def _head(sock):
+        data, end = b"", time.monotonic() + TIMEOUT
+        while b"\r\n\r\n" not in data:
+            more = sock.recv(65536)
+            if not more or len(data) > 262144 or time.monotonic() > end:
+                raise ValueError("no complete header")
+            data += more
+        head, rest = data.split(b"\r\n\r\n", 1)
+        return head, rest
+
+    @staticmethod
+    def _closing(head):
+        """The header lines without the first line and without those that keep a connection open."""
+        drop = (b"connection:", b"proxy-connection:", b"keep-alive:", b"proxy-authorization:", b"upgrade:")
+        lines = [x for x in head.split(b"\r\n")[1:] if not x.lower().startswith(drop)]
+        return b"\r\n".join(lines + [b"Connection: close", b"", b""])
+
+    @staticmethod
+    def _copy(source, to):
+        while True:
+            data = source.recv(65536)
+            if not data:
+                return
+            to.sendall(data)
+
+    def _both(self, up):
+        other = {self.request: up, up: self.request}
+        while True:
+            ready = select.select(list(other), [], [], 60)[0]
+            if not ready:
+                return
+            for s in ready:
+                data = s.recv(65536)
+                if not data:
+                    return
+                other[s].sendall(data)
+
+
+class Gate(socketserver.ThreadingTCPServer):
+    """The only way out for the test browser: a small proxy on this computer. Every connection of a page, also from
+    frames, workers and WebSockets, passes the same address rules as the scanner's own requests."""
+    daemon_threads, block_on_close = True, False
+
+    def __init__(self):
+        super().__init__(("127.0.0.1", 0), _GateVisit)
+        self.port = self.server_address[1]
+        threading.Thread(target=self.serve_forever, kwargs={"poll_interval": 0.1}, daemon=True).start()
+
+    def handle_error(self, request, client_address):
+        """A broken connection is normal here and says nothing about the audit."""
+
+    def stop(self):
+        self.shutdown()
+        self.server_close()
 
 
 class _Watchdog:

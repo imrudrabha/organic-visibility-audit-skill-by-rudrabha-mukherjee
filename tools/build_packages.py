@@ -14,7 +14,7 @@ if os.name == "nt" and not str(ROOT).startswith("\\\\?\\"):
     ROOT = Path("\\\\?\\" + str(ROOT))  # allow long paths where the system limits them to 260 characters
 SHARED, OUT, ZIPS = ROOT / "shared", ROOT / "skills", ROOT / "dist"  # unpacked skills / release zips
 NAME = "organic-visibility-audit-skill-by-rudrabha-mukherjee"
-VERSION = "1.5.1"
+VERSION = "1.5.2"
 REPO_BASE = "https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee"
 POLICY_URL = f"{REPO_BASE}/blob/v{VERSION}/shared/policies/"
 CHANGELOG_URL = f"{REPO_BASE}/blob/v{VERSION}/shared/records/CHANGELOG.md"
@@ -659,7 +659,7 @@ def main():
     write_licence_texts(pkg)
     # this edition ships no code and no Apache-2.0 text, so its NOTICE names the code licence by its address only
     notice = (pkg / "policies" / "NOTICE.md").read_text(encoding="utf-8")
-    for old, new in (("Code (the Python scripts and tools): Apache License, Version 2.0.",
+    for old, new in (("Code (the Python scripts and tools, and every other file marked Apache-2.0): Apache License, Version 2.0.",
                       "Code (the Python scripts and tools of the full packages; this Gemini app edition has none):\n"
                       "Apache License, Version 2.0."),
                      ("Full text: policies/LICENSE-APACHE-2.0.txt, or https://", "Full text: https://")):

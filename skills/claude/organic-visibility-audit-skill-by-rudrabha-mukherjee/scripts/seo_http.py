@@ -13,9 +13,9 @@ On request only: links to other websites (F075, --outside-links) and browser tes
 which use the Chrome, Chromium or Edge that is installed on this computer.
 Python 3.8+ standard library only.
 """
-import base64, datetime, json, os, pathlib, re, shutil, socket, struct, subprocess, tempfile, time, urllib.parse
+import base64, datetime, json, os, pathlib, re, shutil, socket, struct, subprocess, sys, tempfile, time, urllib.parse
 from seo_privacy import mask, mask_url, scrub
-from seo_fetch import (DELAY, RANGE_HEADER, SafetyError, UA, bare_host, fetch, is_youtube_host, resolve_public,
+from seo_fetch import (DELAY, RANGE_HEADER, Gate, SafetyError, UA, bare_host, fetch, is_youtube_host, resolve_public,
                        safe_host, safe_split, same_origin_scope, same_site_scope)
 from seo_page import cap, result, shown
 from seo_robots import path_and_query, robots_allows
@@ -203,14 +203,19 @@ def indexnow_checks(origin, page_url, key=None, key_location=None):
 
 
 # ---------------------------------------------------------------- links to other websites (F075), only on request
-MAX_OUTSIDE = 50
+MAX_OUTSIDE, MAX_SAME_HOST = 50, 5
 
 
 def outside_link_checks(links, limit):
     """F075 from links to other websites (only with --outside-links). links: {address: page it stands on}. One HEAD
     per address, and one small GET when HEAD gives no clear answer. Only 404 and 410 count as broken: many websites
-    refuse tools, so any other answer is reported as not clear and never as a fault."""
-    chosen = [u for u in links if not is_youtube_host(safe_host(u))][:max(0, min(limit, MAX_OUTSIDE))]
+    refuse tools, so any other answer is reported as not clear and never as a fault. At most 5 links for each website."""
+    hosts, chosen = {}, []
+    for u in links:
+        h = bare_host(safe_host(u) or "")
+        if len(chosen) < min(limit, MAX_OUTSIDE) and not is_youtube_host(h) and hosts.get(h, 0) < MAX_SAME_HOST:
+            hosts[h] = hosts.get(h, 0) + 1
+            chosen.append(u)
     broken, unclear, works = [], [], 0
     for u in chosen:
         r = fetch(u, method="HEAD")
@@ -225,7 +230,7 @@ def outside_link_checks(links, limit):
     ev = {"outside_links_found": len(links), "outside_links_opened": len(chosen), "outside_links_that_work": works,
           "broken_outside_links": broken[:20], "outside_links_not_clear": unclear[:20]}
     note = (f"{len(broken)} of {len(chosen)} opened links to other websites lead to a page that is gone (404 or 410). "
-            "Update or remove each one." if broken else
+            "Open each one by hand first; if it is really gone, update or remove it." if broken else
             f"No opened link to another website answered 404 or 410 ({len(chosen)} opened).")
     if unclear:
         note += f" {len(unclear)} gave no clear answer to a tool: open those by hand."
@@ -255,6 +260,9 @@ VIEW_WORDS = {"phone": "on a phone screen", "computer": "on a computer screen", 
 SETTLE, LOAD_LIMIT, MAX_BROWSER_PAGES, MAX_PLACES = 2.5, 30, 25, 200
 FINGER = "Emulation.setTouchEmulationEnabled"
 CONTRAST_TEXT, CONTRAST_LARGE = 4.5, 3.0   # WCAG 2.2, success criterion 1.4.3
+
+
+ROOT_ALLOWED = [False]        # set by --browser-as-root
 
 
 class BrowserError(Exception):
@@ -289,16 +297,24 @@ class Browser:
         exe = find_browser(path)
         if not exe:
             raise BrowserError("no Chrome, Chromium or Edge was found on this computer")
+        as_root = hasattr(os, "geteuid") and os.geteuid() == 0
+        if as_root and not (offline or ROOT_ALLOWED[0]):
+            raise BrowserError("the browser would run as root (administrator) without its own protection, called the sandbox. "
+                               "Use a normal user account. Only in a throw-away container, add --browser-as-root")
         self.exe, self.offline, self.sock, self.n, self.tabs, self.hosts = exe, offline, None, 0, {}, {}
         self.answers, self.buf, self.profile = {}, b"", tempfile.mkdtemp(prefix="ova-browser-")
         args = [exe, "--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + self.profile, "--no-first-run",
                 "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "--disable-sync",
                 "--disable-component-update", "--disable-default-apps", "--mute-audio", "--hide-scrollbars",
-                "--no-proxy-server", "--disable-dev-shm-usage"]
+                "--disable-dev-shm-usage", "--disable-quic",
+                "--force-webrtc-ip-handling-policy=disable_non_proxied_udp"]
+        self.gate = None if offline else Gate()
         if offline:
-            args.append("--host-resolver-rules=MAP * ~NOTFOUND")
-        if hasattr(os, "geteuid") and os.geteuid() == 0:
-            args.append("--no-sandbox")        # as root (common in containers) the browser starts only this way
+            args += ["--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND"]
+        else:                                  # every connection goes through the gate, also to this computer
+            args += [f"--proxy-server=127.0.0.1:{self.gate.port}", "--proxy-bypass-list=<-loopback>"]
+        if as_root:
+            args.append("--no-sandbox")        # as root the browser starts only this way
         try:
             self.proc = subprocess.Popen(args + ["about:blank"], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
                                          stderr=subprocess.DEVNULL)
@@ -336,7 +352,12 @@ class Browser:
                     break
                 except (OSError, subprocess.SubprocessError):
                     pass
+        if getattr(self, "gate", None) is not None:
+            self.gate.stop()
+            self.gate = None
         shutil.rmtree(self.profile, ignore_errors=True)
+        if os.path.isdir(self.profile):
+            print(f"NOTE: the browser's temporary folder could not be deleted completely: {self.profile}", file=sys.stderr)
 
     # ---- the DevTools connection: a WebSocket on 127.0.0.1 (RFC 6455), text messages only
     def _connect(self):
@@ -631,7 +652,7 @@ _LD_TYPES = ("Script", "Stylesheet", "Image", "Font", "XHR", "Fetch", "Media")
 class Proof:
     """The folder with the pictures and proof.json, which lists each picture with its page, time and checks."""
 
-    def __init__(self, folder):
+    def __init__(self, folder, url=None):
         if os.path.islink(folder):
             raise SystemExit(f"Stopped: {folder} is a link; give a normal folder.")
         os.makedirs(folder, exist_ok=True)
@@ -646,6 +667,13 @@ class Proof:
                 self.data = old
             except (OSError, ValueError, AttributeError):
                 raise SystemExit(f"Stopped: {self.file} is not a proof list that this tool wrote.")
+        site = bare_host(safe_host(url) or "") if url else ""
+        before = self.data.get("site") or next((bare_host(safe_host(p.get("url") or "") or "") for p in self.data["pages"]
+                                                if isinstance(p, dict)), "")
+        if site and before and site != before:
+            raise SystemExit(f"Stopped: {folder} holds the pictures of {before}. Use a new, empty folder for each website.")
+        if site:
+            self.data["site"] = site
 
     def new_file(self, ending=".jpg"):
         n = len(self.data["pictures"]) + 1

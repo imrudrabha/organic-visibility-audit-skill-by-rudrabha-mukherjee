@@ -59,7 +59,7 @@ def secret_key(name):
     return any(w in _SECRET_WORDS for w in parts) or bool(_SECRET_JOINED.search(k))
 
 
-_FORMAT_CHARS = re.compile("[­؜᠎​-‏‪-‮⁠-⁤⁦-⁯﻿]")
+_FORMAT_CHARS = re.compile("[\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\ufeff]")
 _ANSI_ESC = re.compile(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|[@-Z\\-_])")
 
 

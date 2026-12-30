@@ -11,8 +11,11 @@ OFFICIAL = {line.strip().lower() for line in
             if line.strip() and not line.startswith("#")}
 OTHER_ALLOWED = {
     "rudrabha.com",                                   # the author's own site
-    "github.com", "cli.github.com",                   # hosting (paths checked below)
+    "github.com", "cli.github.com", "docs.github.com",  # hosting (paths checked below)
     "www.apache.org", "creativecommons.org",          # licence texts
+    "opensource.org", "reuse.software",               # licence bodies
+    "mirrors.creativecommons.org", "www.python.org", "www.w3.org", "opendefinition.org", "git.fsfe.org",  # official logos
+    "img.shields.io", "raw.githubusercontent.com", "docs.astral.sh",  # Ruff badge
     "policies.google.com", "search.yahoo.com", "www.googleapis.com",  # official service addresses
     "schemas.openxmlformats.org",                     # file format name space
     "antigravity.google", "code.claude.com", "learn.chatgpt.com",  # official install help pages
