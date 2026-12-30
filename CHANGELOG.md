@@ -4,6 +4,15 @@
 
 A fuller record (document control and version history) ships inside the skill zips as [records/CHANGELOG.md](shared/records/CHANGELOG.md).
 
+## 1.5.4 (31 December 2026)
+
+Keeps the pictures of separate audits apart. Update if you use `--browser` or `--pictures`.
+
+- **A new folder for each audit:** a scan with `--browser` stops before its first request when the `--proof` folder already holds pictures. `--pictures` and `--add-picture` still add to the folder of the same audit.
+- **Check book:** a folder with pictures of another website is refused. A note appears when pictures were taken before the scan started.
+- **Exact words:** the privacy page says that the browser tests are designed to refuse data and WebSockets, and that this was tested with Chromium, not with every browser and version.
+- **For developers:** the tests also count the 411 factors, the 129 checks of the scan and the 18 of the browser.
+
 ## 1.5.3 (30 December 2026)
 
 Safer and more exact browser tests. Update if you use `--browser` or `--pictures`.

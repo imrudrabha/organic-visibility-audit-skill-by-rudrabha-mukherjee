@@ -515,6 +515,23 @@ class CheckBook(unittest.TestCase):
             self.assertEqual(self.run_main(*self.files(), "--out-dir", self.out, "--formats", "book", "--proof", self.proof,
                                            "--overwrite")[0], 2, change)
 
+    def test_book_takes_only_pictures_of_the_same_website(self):
+        self.assertEqual(self.add()[0], 0)
+        path = Path(self.proof, "proof.json")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["site"] = "shop.example.test"
+        data["pictures"][0].update(taken_at="2020-01-01T10:00:00+00:00")
+        path.write_text(json.dumps(data), encoding="utf-8")
+        book = ("--proof", self.proof, "--overwrite")
+        self.assertNotIn("before this scan", self.book(*book)[2])              # added by hand: may be older
+        data["pictures"][0].pop("tool")                                        # taken by the tool itself
+        path.write_text(json.dumps(data), encoding="utf-8")
+        self.assertIn("1 of the 1 pictures were taken before this scan started", self.book(*book)[2])
+        path.write_text(json.dumps(dict(data, site="other.test")), encoding="utf-8")
+        code, _out, err = self.run_main(*self.files(), "--out-dir", self.out, "--formats", "book", *book)
+        self.assertEqual(code, 2)
+        self.assertIn("other.test", err)
+
     def test_page_numbers_are_read_from_the_print(self):
         pdf = (b"1 0 obj\n<</Type /Catalog /Pages 2 0 R /Dests 5 0 R>>\nendobj\n2 0 obj\n<</Type /Pages /Kids [3 0 R 4 0 R]>>\nendobj\n"
                b"3 0 obj\n<</Type /Page>>\nendobj\n4 0 obj\n<</Type /Page>>\nendobj\n5 0 obj\n<</index [4 0 R /XYZ 0 700 0] /F039 [3 0 R /XYZ 0 9 0]>>\nendobj\n")

@@ -6,7 +6,7 @@
 
 **Organic Visibility Audit Skill is a free, open-source audit tool for SEO (Search Engine Optimisation), AEO (Answer Engine Optimisation) and GEO (Generative Engine Optimisation).** It works inside AI assistants that read Agent Skills, the open skill format. It checks how well search engines and AI answer tools can find, read and cite a website, and explains in plain words what to fix first. It also covers local, image and video SEO, and has a YouTube owner checklist.
 
-Version 1.5.3 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How it works](docs/architecture.md) · [FAQ](docs/faq.md) · [Known limitations](docs/known-limitations.md)
+Version 1.5.4 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How it works](docs/architecture.md) · [FAQ](docs/faq.md) · [Known limitations](docs/known-limitations.md)
 
 <p align="center">
   <a href="https://creativecommons.org/licenses/by/4.0/"><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="Creative Commons" height="96"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="Attribution (CC BY 4.0): share and adapt the documents, give credit" height="96"></a>
@@ -162,13 +162,13 @@ These are open licences, open standards and automatic checks. They are not a cer
 Each release is built from its version tag by the [release workflow](.github/workflows/release.yml) on a GitHub-hosted runner. The only official repository is `imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee` on GitHub. A copy elsewhere can show the same signs. Before you unpack or upload a release file:
 
 1. **Checksum** (a digital fingerprint of the file). Compare the zip's SHA-256 with its line in `SHA256SUMS.txt` from the same release.
-   - Windows (PowerShell): `Get-FileHash "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.3.zip" -Algorithm SHA256`
-   - macOS: `shasum -a 256 "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.3.zip"`; Linux: `sha256sum "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.3.zip"`
+   - Windows (PowerShell): `Get-FileHash "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.4.zip" -Algorithm SHA256`
+   - macOS: `shasum -a 256 "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.4.zip"`; Linux: `sha256sum "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.4.zip"`
    - Use the name of the file you downloaded.
-2. **Build record** (needs the [GitHub CLI](https://cli.github.com/), signed in). Use the name of the file you downloaded, and the release tag if it is not `v1.5.3`:
+2. **Build record** (needs the [GitHub CLI](https://cli.github.com/), signed in). Use the name of the file you downloaded, and the release tag if it is not `v1.5.4`:
 
    ```text
-   gh attestation verify "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.3.zip" --repo imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee --signer-workflow imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/.github/workflows/release.yml --source-ref refs/tags/v1.5.3 --deny-self-hosted-runners
+   gh attestation verify "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.4.zip" --repo imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee --signer-workflow imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/.github/workflows/release.yml --source-ref refs/tags/v1.5.4 --deny-self-hosted-runners
    ```
 
 This proves the zip was built by this repository's release workflow from that tag. It does not prove the content is right for you.

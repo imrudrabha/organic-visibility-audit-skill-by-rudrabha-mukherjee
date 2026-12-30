@@ -52,13 +52,20 @@ class Catalogue(unittest.TestCase):
     def test_scanner_emits_147_ids_and_120_of_120_script_factors(self):
         # 129 from the scan alone and 18 more from the browser tests
         # includes the SCRIPT-* factors of tests/test_native_checks.py and test_native_checks_more.py
-        import re
+        import inspect, re   # noqa: E401
         text = "\n".join(f.read_text(encoding="utf-8") for f in (REPO / "shared" / "scripts").glob("seo_*.py"))
         ids = set(re.findall(r'"(F\d{3})"', text))
         rows = rows_of("parameters.csv")
         script = {r["id"] for r in rows if r["check_method"].startswith("SCRIPT")}
         script_factors = {r["id"] for r in rows if r["check_method"].startswith("SCRIPT") and r["level"] == "factor"}
+        import seo_http
+        others = "\n".join(f.read_text(encoding="utf-8") for f in (REPO / "shared" / "scripts").glob("seo_*.py") if f.name != "seo_http.py")
+        browser = set(re.findall(r'"(F\d{3})"', inspect.getsource(seo_http.browser_results))) - set(re.findall(r'"(F\d{3})"', others))
+        factors = {r["id"] for r in rows if r["level"] == "factor"}
+        self.assertEqual(len(factors), 411)
+        self.assertEqual(ids - factors, set())
         self.assertEqual(len(ids), 147)
+        self.assertEqual((len(ids - browser), len(browser)), (129, 18))
         self.assertEqual(len(script), 152)          # 120 factors and 32 field checks
         self.assertEqual(len(script_factors), 120)
         self.assertEqual(len(ids & script_factors), 120)

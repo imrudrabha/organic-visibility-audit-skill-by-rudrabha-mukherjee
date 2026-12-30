@@ -3,19 +3,19 @@ name: organic-visibility-audit-skill-by-rudrabha-mukherjee
 description: Organic Visibility Audit Skill by Rudrabha Mukherjee. Audits how well web search and AI answer engines can find, read and cite a website (SEO, AEO, GEO) with 411 checks, and has a YouTube owner checklist. Uses scripts first, with privacy masking and safe fetching. Use it only when someone explicitly asks for an SEO, AEO, GEO or YouTube audit, a search visibility review, a technical SEO check or help with a crawl or indexing problem, or asks why a page or video is not ranking, indexed or cited in AI answers. A link shared without such a request is not a reason to start. Never promises rankings.
 license: Code Apache-2.0; documents and catalogues CC-BY-4.0. See policies/NOTICE.md
 metadata:
-  version: "1.5.3"
+  version: "1.5.4"
   id: "organic-visibility-audit-skill-by-rudrabha-mukherjee"
   author: "Rudrabha Mukherjee"
   catalogue: "RM-SEO-001 v1.0.0 (11 December 2026)"
-  released: "2026-12-30"
+  released: "2026-12-31"
 ---
 
-# Organic Visibility Audit Skill by Rudrabha Mukherjee v1.5.3
+# Organic Visibility Audit Skill by Rudrabha Mukherjee v1.5.4
 
 Conceived, designed and owned by Rudrabha Mukherjee. Code: Apache-2.0. Documents and catalogues: CC BY 4.0. Keep `policies/NOTICE.md` with every copy.
 
 ## Scope of this version
-Version 1.5.3 audits (1) **websites** for organic visibility in **web search engines** (Google, Bing, Yahoo, DuckDuckGo, Brave, Yandex) and **AI answer engines** (SEO, AEO and GEO), and (2) **YouTube channels and videos** (search, recommendations, Shorts, channel pages, Google Search, Ask YouTube) through the **YouTube owner checklist**: 66 factors that the channel owner checks in YouTube Studio and on YouTube, with official links. Other social platforms and app stores are **not yet covered**: report them as out of scope, never guess.
+Version 1.5.4 audits (1) **websites** for organic visibility in **web search engines** (Google, Bing, Yahoo, DuckDuckGo, Brave, Yandex) and **AI answer engines** (SEO, AEO and GEO), and (2) **YouTube channels and videos** (search, recommendations, Shorts, channel pages, Google Search, Ask YouTube) through the **YouTube owner checklist**: 66 factors that the channel owner checks in YouTube Studio and on YouTube, with official links. Other social platforms and app stores are **not yet covered**: report them as out of scope, never guess.
 
 ## Non-negotiable rules
 1. Evidence first. Never invent findings, numbers, sources or test results.
@@ -67,7 +67,7 @@ Run every command below from this skill's own folder (the folder that holds this
 8. **Self-check.** Run the checklist in `references/methodology.md` section 7.
 
 **The check book (steps for step 7).** When the user asks for a thorough report, proof, screenshots or a book, make the check book: one page for each answered check, with dated pictures. What it holds: `references/report-template.md`, section 11.
-1. Answer every check you can first (steps 3 to 6). Run the scan with `--browser` and `--proof proof`.
+1. Answer every check you can first (steps 3 to 6), with `--browser` and `--proof proof` in the scan.
 2. Photograph the places that your findings name. Write `places.json`, a list such as `[{"page": "https://example.org/about", "find": "last updated", "checks": ["F074"], "caption": "The date on the page"}]` (`find` holds words on the page, or `css:` and a selector; `"view": "phone"` for the phone screen). Run `python scripts/seo_scan.py --url <URL> --permission-confirmed --pictures places.json --proof proof`. Each place gets an orange box.
 3. Add pictures from elsewhere, such as a result of an official test tool or a screenshot the user sends: `python scripts/report_render.py --add-picture <file> --proof proof --page <URL> --taken-at <2026-12-31T14:05:00+01:00> --caption "<what it shows>" --checks F194`. For a tool's result use `--official-tool pagespeed`, `rich-results` or `schema-validator` and name the tool in `--picture-from`. Before you take a picture with another browser tool, wait until the page has stopped moving (an opening animation can leave it pale or empty), then look at the picture and take it again if it is not clear. Give the real time; if nobody knows it, leave the picture out. Open these tools only by hand or with the user's own browser, and stop at a robot check.
 4. Make the book: `python scripts/report_render.py --input scan.json --coverage coverage.json --findings findings.json --out-dir report --formats book --proof proof --ai-app "<this app>" --ai-model "<this model>" --utc-offset <+01:00>`. It writes `book.html` (one file with its pictures) and, when a browser is installed, `book.pdf`. Look at some pages before you hand it over. Never add a made-up or redrawn picture as proof.

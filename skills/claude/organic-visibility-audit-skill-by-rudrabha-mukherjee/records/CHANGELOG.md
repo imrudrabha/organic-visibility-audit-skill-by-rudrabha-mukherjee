@@ -7,10 +7,10 @@
 | Title | Organic Visibility Audit Skill by Rudrabha Mukherjee |
 | Purpose | End-to-end, evidence-based organic visibility audit (SEO, AEO, GEO) of any website from a catalogue of 411 factors and 41 field checks, for AI assistants that read Agent Skills |
 | Document ID | organic-visibility-audit-skill-by-rudrabha-mukherjee |
-| Current version | 1.5.3 |
-| Status | v1.5.3 (30 December 2026): safer and more exact browser tests. See the changelog below |
+| Current version | 1.5.4 |
+| Status | v1.5.4 (31 December 2026): the pictures of separate audits stay apart. See the changelog below |
 | Created | 11 December 2026 |
-| Last updated | 30 December 2026 |
+| Last updated | 31 December 2026 |
 | Conceived, designed and owned by | Rudrabha Mukherjee |
 | Copyright | Copyright 2026 Rudrabha Mukherjee. Code Apache-2.0; documents and catalogues CC BY 4.0. See policies/NOTICE.md |
 | Source catalogue | RM-SEO-001 v1.0.0, 11 December 2026 |
@@ -21,6 +21,7 @@
 
 | Version | Date | Summary |
 |---|---|---|
+| 1.5.4 | 31 Dec 2026 | A scan with `--browser` needs a new, empty picture folder; the check book refuses pictures of another website and names pictures taken before the scan; exact words on what the browser tests refuse |
 | 1.5.3 | 30 Dec 2026 | Browser tests refuse requests with data in their body in every part of a page, WebSockets and browser error reports; exact words on what a page can still send, what an AI app receives and what the signs mean |
 | 1.5.2 | 30 Dec 2026 | Safer browser tests: every connection of an opened page passes the address rules; no browser as root by default; a permission option for live audits; exact words on privacy and licences; plain messages for damaged files |
 | 1.5.1 | 29 Dec 2026 | Exact words about what the scripts contact, when a browser runs a page's own code, and which readings follow `robots.txt` |
@@ -40,6 +41,15 @@
 | 1.0.0 | 11 Dec 2026 | First release: website audit (411 factors, 41 field checks), YouTube owner checklist (66 factors), scripts, source register, notice, privacy and records |
 
 ## Changelog
+
+### 1.5.4 (31 December 2026)
+
+Keeps the pictures of separate audits apart. Update if you use `--browser` or `--pictures`.
+
+- **A new folder for each audit:** a scan with `--browser` stops before its first request when the `--proof` folder already holds pictures. `--pictures` and `--add-picture` still add to the folder of the same audit.
+- **Check book:** a folder with pictures of another website is refused. A note appears when pictures were taken before the scan started.
+- **Exact words:** the privacy page says that the browser tests are designed to refuse data and WebSockets, and that this was tested with Chromium, not with every browser and version.
+- **For developers:** the tests also count the 411 factors, the 129 checks of the scan and the 18 of the browser.
 
 ### 1.5.3 (30 December 2026)
 
