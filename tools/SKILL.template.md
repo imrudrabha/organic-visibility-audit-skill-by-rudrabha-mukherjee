@@ -7,7 +7,7 @@ metadata:
   id: "organic-visibility-audit-skill-by-rudrabha-mukherjee"
   author: "Rudrabha Mukherjee"
   catalogue: "RM-SEO-001 v1.0.0 (11 December 2026)"
-  released: "2026-12-30"
+  released: "2026-12-31"
 ---
 
 # Organic Visibility Audit Skill by Rudrabha Mukherjee v1.5.4

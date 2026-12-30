@@ -8,9 +8,9 @@
 | Purpose | End-to-end, evidence-based organic visibility audit (SEO, AEO, GEO) of any website from a catalogue of 411 factors and 41 field checks, for AI assistants that read Agent Skills |
 | Document ID | organic-visibility-audit-skill-by-rudrabha-mukherjee |
 | Current version | 1.5.4 |
-| Status | v1.5.4 (30 December 2026): the pictures of separate audits stay apart. See the changelog below |
+| Status | v1.5.4 (31 December 2026): the pictures of separate audits stay apart. See the changelog below |
 | Created | 11 December 2026 |
-| Last updated | 30 December 2026 |
+| Last updated | 31 December 2026 |
 | Conceived, designed and owned by | Rudrabha Mukherjee |
 | Copyright | Copyright 2026 Rudrabha Mukherjee. Code Apache-2.0; documents and catalogues CC BY 4.0. See policies/NOTICE.md |
 | Source catalogue | RM-SEO-001 v1.0.0, 11 December 2026 |
@@ -21,7 +21,7 @@
 
 | Version | Date | Summary |
 |---|---|---|
-| 1.5.4 | 30 Dec 2026 | A scan with `--browser` needs a new, empty picture folder; the check book refuses pictures of another website and names pictures taken before the scan; exact words on what the browser tests refuse |
+| 1.5.4 | 31 Dec 2026 | A scan with `--browser` needs a new, empty picture folder; the check book refuses pictures of another website and names pictures taken before the scan; exact words on what the browser tests refuse |
 | 1.5.3 | 30 Dec 2026 | Browser tests refuse requests with data in their body in every part of a page, WebSockets and browser error reports; exact words on what a page can still send, what an AI app receives and what the signs mean |
 | 1.5.2 | 30 Dec 2026 | Safer browser tests: every connection of an opened page passes the address rules; no browser as root by default; a permission option for live audits; exact words on privacy and licences; plain messages for damaged files |
 | 1.5.1 | 29 Dec 2026 | Exact words about what the scripts contact, when a browser runs a page's own code, and which readings follow `robots.txt` |
@@ -42,7 +42,7 @@
 
 ## Changelog
 
-### 1.5.4 (30 December 2026)
+### 1.5.4 (31 December 2026)
 
 Keeps the pictures of separate audits apart. Update if you use `--browser` or `--pictures`.
 

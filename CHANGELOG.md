@@ -4,7 +4,7 @@
 
 A fuller record (document control and version history) ships inside the skill zips as [records/CHANGELOG.md](shared/records/CHANGELOG.md).
 
-## 1.5.4 (30 December 2026)
+## 1.5.4 (31 December 2026)
 
 Keeps the pictures of separate audits apart. Update if you use `--browser` or `--pictures`.
 
