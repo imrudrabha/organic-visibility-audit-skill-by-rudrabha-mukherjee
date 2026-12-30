@@ -668,7 +668,7 @@ _LD_TYPES = ("Script", "Stylesheet", "Image", "Font", "XHR", "Fetch", "Media")
 class Proof:
     """The folder with the pictures and proof.json, which lists each picture with its page, time and checks."""
 
-    def __init__(self, folder, url=None):
+    def __init__(self, folder, url=None, new=False):
         if os.path.islink(folder):
             raise SystemExit(f"Stopped: {folder} is a link; give a normal folder.")
         os.makedirs(folder, exist_ok=True)
@@ -688,6 +688,9 @@ class Proof:
         before = self.data.get("site") or next((bare_host(safe_host(p.get("url") or p.get("page") or "") or "") for p in old), "")
         if site and (before or old) and site != before:
             raise SystemExit(f"Stopped: {folder} holds the pictures of {before or 'an unknown website'}. Use a new, empty folder for each audit.")
+        if new and old:
+            raise SystemExit(f"Stopped: {folder} already holds pictures. Each scan with --browser needs a new, empty folder, so that two "
+                             "audits never mix. Give another --proof folder, and use the same one in the later steps.")
         days = {str(p.get("taken_at"))[:10] for p in old if p.get("taken_at")} - {local_now()[:10]}
         if days:
             print(f"NOTE: {folder} holds pictures of {min(days)}. For a new audit, use a new, empty folder.", file=sys.stderr)

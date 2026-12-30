@@ -2065,7 +2065,25 @@ def load_proof(folder):
         if not isinstance(p.get("checks") or [], list) or not _known_time(p.get("taken_at")):
             raise em.ModelError([f"proof.json: pictures[{i}] needs a list of checks and the time it was taken, for example 2026-12-27T10:47:11+05:30"])
         pics.append(dict(p, _src=_picture_data(path)))
-    return {"pages": [p for p in data["pages"] if isinstance(p, dict) and isinstance(p.get("views"), dict)], "pictures": pics}
+    return {"pages": [p for p in data["pages"] if isinstance(p, dict) and isinstance(p.get("views"), dict)], "pictures": pics,
+            "site": data.get("site")}
+
+
+def _same_audit(data, manifest):
+    """Refuses pictures of another website, and returns a line for the user when this tool took pictures before the
+    scan started. Pictures added by hand can be older."""
+    import seo_http
+    host = lambda url: seo_http.bare_host(seo_http.safe_host(str(url or "")) or "")   # noqa: E731
+    site, target = data.get("site"), host(manifest["inputs"]["target"])
+    if site and target and site != target:
+        raise em.ModelError([f"proof.json: the pictures show {seo_http.cap(str(site), 80)}, but the scan is about {target}. Use the folder of this audit"])
+    start = manifest["started_at"]
+    if not _known_time(start):
+        return []
+    old = [p for p in data["pictures"] if "tool" not in p
+           and datetime.datetime.fromisoformat(p["taken_at"]) < datetime.datetime.fromisoformat(start)]
+    return [f"NOTE: {len(old)} of the {len(data['pictures'])} pictures were taken before this scan started. "
+            "Check that they belong to this audit."] if old else []
 
 
 PICTURE_KINDS = ((b"\xff\xd8\xff", "jpeg", ".jpg"), (b"\x89PNG\r\n\x1a\n", "png", ".png"), (b"RIFF", "webp", ".webp"))
@@ -2552,15 +2570,15 @@ def render_book(model, out_dir, proof=None, utc_offset=None, browser_path=None, 
     """Write book.html, and book.pdf when a browser is installed. Returns (files written, lines to tell the user)."""
     em.validate_model(model, em.load_catalogue())
     zone, data = _zone(utc_offset) if utc_offset else None, load_proof(proof)
-    render = lambda pages: _Book(model, data, zone, pages).html()   # noqa: E731
+    render, tell = lambda pages: _Book(model, data, zone, pages).html(), _same_audit(data, model["manifest"])   # noqa: E731
     os.makedirs(out_dir, exist_ok=True)
     em.write_bytes_atomic(os.path.join(out_dir, "book.html"), render(None).encode("utf-8", "replace"), overwrite)
     import seo_http
     try:
         em.write_bytes_atomic(os.path.join(out_dir, "book.pdf"), book_pdf(render, browser_path), overwrite)
     except seo_http.BROWSER_TROUBLE as e:
-        return ["book.html"], [f"book.pdf was not made: {e}. Open book.html in a browser, choose Print, then Save as PDF."]
-    return ["book.html", "book.pdf"], []
+        return ["book.html"], tell + [f"book.pdf was not made: {e}. Open book.html in a browser, choose Print, then Save as PDF."]
+    return ["book.html", "book.pdf"], tell
 
 
 RENDERERS = {"html": render_html, "pdf": render_pdf, "docx": render_docx, "md": render_markdown,
