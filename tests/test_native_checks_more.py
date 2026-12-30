@@ -659,9 +659,34 @@ class BrowserGate(unittest.TestCase):
         with mock.patch.object(seo_http.subprocess, "Popen", start), mock.patch.object(seo_http, "ROOT_ALLOWED", [True]), \
                 self.assertRaises(seo_http.BrowserError):
             seo_http.Browser(sys.executable)
-        self.assertTrue(any(re.match(r"--proxy-server=127\.0\.0\.1:\d+$", a) for a in seen))
+        self.assertTrue(any(re.match(r"--proxy-server=http=(127\.0\.0\.1:\d+);https=\1;socks=\1$", a) for a in seen))
         self.assertIn("--proxy-bypass-list=<-loopback>", seen)
         self.assertNotIn("--no-proxy-server", seen)
+        self.assertIn("--disable-features=Reporting,NetworkErrorLogging", seen)
+
+    def test_websockets_are_refused_at_the_gate(self):
+        gate = seo_fetch.Gate()
+        try:
+            for hello in (b"\x05\x01\x00", b"\x04\x01\x01\xbb\x01\x01\x01\x01\x00"):     # socks 5 and socks 4
+                with socket.create_connection(("127.0.0.1", gate.port), timeout=5) as c:
+                    c.sendall(hello)
+                    try:
+                        self.assertEqual(c.recv(10), b"")
+                    except ConnectionResetError:
+                        pass
+        finally:
+            gate.stop()
+
+    def test_requests_of_frames_and_workers_follow_the_same_rules(self):
+        b, sent = seo_http.Browser.__new__(seo_http.Browser), []
+        tab = mock.Mock(blocked=[])
+        b.offline, b.hosts, b.tabs, b.n, b._send = False, {("https", "a.test", None): None}, {"page": tab}, 0, sent.append
+        for method, session in (("POST", None), ("GET", None), ("POST", "worker")):
+            m = {"method": "Fetch.requestPaused", "params": {"requestId": "r", "request": {"url": "https://a.test/x", "method": method}}}
+            b._handle(dict(m, sessionId=session) if session else m)
+        self.assertEqual([x["method"] for x in sent], ["Fetch.failRequest", "Fetch.continueRequest", "Fetch.failRequest"])
+        self.assertEqual([x.get("sessionId") for x in sent], [None, None, "worker"])
+        self.assertEqual(tab.blocked, [("https://a.test/x", "sends data", None)] * 2)
 
     def test_no_browser_as_root_without_the_option(self):
         started = []
@@ -689,6 +714,20 @@ class PermissionAndProof(unittest.TestCase):
             seo_http.Proof(d)
             with self.assertRaisesRegex(SystemExit, "new, empty folder"):
                 seo_http.Proof(d, "https://example.com/")
+
+    def test_old_or_unknown_pictures_are_named(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = seo_http.Proof(d, O + "/")
+            p.data["pictures"].append({"file": "picture-001.jpg", "page": O + "/", "taken_at": "2026-01-02T10:00:00+05:30"})
+            p.save()
+            with contextlib.redirect_stderr(io.StringIO()) as said:
+                seo_http.Proof(d, O + "/")
+            self.assertIn("2026-01-02", said.getvalue())
+            p.data.pop("site")
+            p.data["pictures"][0].pop("page")
+            p.save()
+            with self.assertRaisesRegex(SystemExit, "unknown website"):
+                seo_http.Proof(d, O + "/")
 
 
 class OutsideLinks(unittest.TestCase):

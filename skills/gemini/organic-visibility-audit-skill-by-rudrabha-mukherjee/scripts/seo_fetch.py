@@ -11,7 +11,7 @@ Python 3.8+ standard library only.
 import codecs, functools, http.client, ipaddress, os, re, select, socket, socketserver, ssl, threading, time, urllib.parse, zlib
 from seo_privacy import mask, mask_url, secret_key
 
-UA = "organic-visibility-audit-skill-by-rudrabha-mukherjee/1.5.2 (+https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee; site audit; GET/HEAD only)"
+UA = "organic-visibility-audit-skill-by-rudrabha-mukherjee/1.5.3 (+https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee; site audit; GET/HEAD only)"
 MAX_BYTES = 5 * 1024 * 1024
 TIMEOUT = 15          # seconds for each connect or read
 TOTAL_TIMEOUT = 30    # seconds for a whole request, including the body
@@ -161,12 +161,14 @@ class _GateVisit(socketserver.BaseRequestHandler):
         up = None
         try:
             self.request.settimeout(TIMEOUT)
+            if self.request.recv(1, socket.MSG_PEEK) in (b"", b"\x04", b"\x05"):
+                return                         # socks: the browser sends only WebSockets this way, and they are refused
             head, rest = self._head(self.request)
             method, target, _version = head.split(b"\r\n", 1)[0].decode("latin-1").split(" ")
             tunnel = method == "CONNECT"
             if not tunnel and method not in ("GET", "HEAD", "OPTIONS"):
-                raise SafetyError("refused: sends data")
-            if tunnel:                         # TLS or a WebSocket: "host:port"
+                raise SafetyError("refused: this method can send data")
+            if tunnel:                         # TLS: "host:port"
                 target = ("http" if target.endswith(":80") else "https") + "://" + target
             p, _port, addrs = resolve_public(target)
             up = _connect_pinned(addrs, TIMEOUT)
@@ -231,7 +233,7 @@ class _GateVisit(socketserver.BaseRequestHandler):
 
 class Gate(socketserver.ThreadingTCPServer):
     """The only way out for the test browser: a small proxy on this computer. Every connection of a page, also from
-    frames, workers and WebSockets, passes the same address rules as the scanner's own requests."""
+    frames and workers, passes the same address rules as the scanner's own requests. WebSockets are refused."""
     daemon_threads, block_on_close = True, False
 
     def __init__(self):

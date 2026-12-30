@@ -1,7 +1,7 @@
 version = 1
 
 # Copyright and licence for the files that do not carry this information inside them.
-# Code is Apache-2.0. Documents, catalogues and all other files are CC BY 4.0. See NOTICE.
+# These files are CC BY 4.0. Every other file that the REUSE Specification covers names its own licence. See NOTICE.
 
 [[annotations]]
 path = [
