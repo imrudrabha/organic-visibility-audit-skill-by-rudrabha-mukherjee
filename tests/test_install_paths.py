@@ -14,8 +14,8 @@ class BuildRecordOutcomes(unittest.TestCase):
         self.assertIn("**Passed:** go on.", step)
         self.assertIn("stop and install nothing", step)
         self.assertIn("**Could not run**", step)
-        self.assertIn("go on only if the checksum passed", step)
-        self.assertIn("checksum-only install: the build record was not checked", step)
+        self.assertIn("if the checksum passed, stop and ask the person", step)
+        self.assertIn("Go on only after a clear yes.", step)
 
     def test_unclear_case_stops(self):
         self.assertIn("**Not sure which case it is:** treat it as rejected and stop.", INSTALL)

@@ -4,6 +4,17 @@
 
 A fuller record (document control and version history) ships inside the skill zips as [records/CHANGELOG.md](shared/records/CHANGELOG.md).
 
+## 1.5.5 (31 December 2026)
+
+Closes gaps that a hostile web page could use, and masks more secrets. Update before you audit a website that you do not trust.
+
+- **Text aimed at the AI app:** instruction-like text is now withheld in every value of the scan file and of the picture list, also in page settings, headers, `robots.txt` lines and script errors, and when it is hidden with special characters. Until now it was withheld only in some of them. It works by patterns and cannot find every such text.
+- **Browser tests:** what the tool measures runs apart from the page's own scripts, so a page cannot simply fake its speed or contrast numbers. Connections to hosts that no opened page asked for, such as those of the browser's maker, are refused.
+- **Masking:** common access keys, "Bearer" values, PAN numbers with hyphens and more secret-looking link values are masked. Dates such as "March 2026 a" stay readable.
+- **Empty pages:** a page without any text or link is shown as a note, not as passed, in the two checks on text and links without scripts.
+- **Files:** a planted link in the picture folder cannot redirect the picture list into another file. Very deeply nested files are refused with a plain message. Page text cannot start a heading or list in the Markdown report.
+- **Installing with an AI app:** when the build record cannot be checked, the app asks you before it goes on.
+
 ## 1.5.4 (31 December 2026)
 
 Keeps the pictures of separate audits apart. Update if you use `--browser` or `--pictures`.

@@ -292,6 +292,21 @@ class OutputHardening(unittest.TestCase):
             self.assertTrue(rr.safe_cell(raw).startswith("'"), repr(raw))
         for raw in (" plain", "F038", "a=b", ""):
             self.assertEqual(rr.safe_cell(raw), raw)
+        self.assertEqual(rr.safe_cell("\u2000=1+1"), "'\u2000=1+1")
+
+    def test_page_text_starts_no_heading_or_list(self):
+        self.assertEqual(rr._md_text("a\n\n# Head\n- item"), "a  # Head - item")
+        for raw, want in (("# Head", "\\# Head"), ("- item", "\\- item"), ("--- x", "\\--- x"), ("1. one", "1\\. one"), ("-5 degrees", "-5 degrees")):
+            self.assertEqual(rr._md_text(raw), want)
+
+    def test_a_very_deep_file_is_refused_plainly(self):
+        with tempfile.TemporaryDirectory() as d:
+            for n in (150, 5000, 200000):
+                path = os.path.join(d, "deep.json")
+                with open(path, "w") as f:
+                    f.write("[" * n + "]" * n)
+                with self.assertRaises(em.ModelError):
+                    em.load_json(path)
 
     def test_bidi_controls_removed_and_joiners_kept(self):
         self.assertEqual(rr.clean("abc\u202edcba\u2066x\u2069\u200f﻿"), "abcdcbax")

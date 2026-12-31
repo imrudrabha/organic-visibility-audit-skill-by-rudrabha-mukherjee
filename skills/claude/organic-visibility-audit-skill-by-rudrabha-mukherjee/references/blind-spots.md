@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # Known blind-spot register
 
-Check every row at every audit. Write down only the rows that apply: put the row ID in the note of the result it touches (for example "B06: 10 pages read"). Rows that do not apply need no text.
+Check every row at every audit. Write down only the rows that apply: put the row ID in the note of the result it touches (for example "B06: 50 pages read"). Rows that do not apply need no text.
 
 | ID | Blind spot | Why it hides problems | Resolver |
 |---|---|---|---|
@@ -11,7 +11,7 @@ Check every row at every audit. Write down only the rows that apply: put the row
 | B03 | JavaScript-only content | Raw HTML may lack the main content, links or canonical. | RENDER check (`--browser`, or a browser tool); compare raw and rendered (F167 to F169, F123). |
 | B04 | Mobile vs desktop differences | Mobile-first indexing uses the mobile version. | Open the page at phone size (`--browser`, or a browser tool); compare content and metadata (F170, F171). |
 | B05 | Logged-in, consent or paywall gates | Content behind gates may be invisible to crawlers. | Check F174, F220, F344. Never log in or bypass a paywall. Ask the owner what crawlers should see. |
-| B06 | Sample size | A 10-page sample cannot prove site-wide health. | Say "in the sample". Ask the owner for a full crawl export or sitemap counts. |
+| B06 | Sample size | A sample, such as 50 pages, cannot prove site-wide health. | Say "in the sample". Ask the owner for a full crawl export or sitemap counts. |
 | B07 | Index state vs live state | A page can be live but not indexed, or indexed in an older form. | Owner data: URL Inspection (Google), URL Inspection (Bing). |
 | B08 | Field performance data | One lab sample is not real-user data. | Owner data: a Search Console Core Web Vitals report or a PageSpeed Insights real-user report that the owner shares. Without it, the 5 speed checks stay open (NOT-VERIFIABLE). |
 | B09 | Off-site signals | Links, mentions and reviews are not visible from the site itself. | LIVE-SEARCH with dated queries; owner's link exports. Never buy or fake signals. |

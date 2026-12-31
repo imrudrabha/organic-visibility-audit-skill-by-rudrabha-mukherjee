@@ -52,13 +52,13 @@ If you cannot reach this repository or its releases, stop and say so. Do not loo
 ### Step 3: verify the zip (before anything is unpacked)
 
 1. **Checksum.** Compute the SHA-256 of the zip and compare it with its line in `SHA256SUMS.txt`. They must be equal. If not, stop.
-2. **Build record.** If the GitHub CLI (`gh`) is available and signed in, run this, with the real zip file name in quotes and the release tag in place of `v1.5.4` if it differs:
+2. **Build record.** If the GitHub CLI (`gh`) is available and signed in, run this, with the real zip file name in quotes and the release tag in place of `v1.5.5` if it differs:
 
-   `gh attestation verify "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.4.zip" --repo imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee --signer-workflow imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/.github/workflows/release.yml --source-ref refs/tags/v1.5.4 --deny-self-hosted-runners`
+   `gh attestation verify "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.5.zip" --repo imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee --signer-workflow imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/.github/workflows/release.yml --source-ref refs/tags/v1.5.5 --deny-self-hosted-runners`
 
    - **Passed:** go on.
    - **Rejected** (for example "no matching attestation"): stop and install nothing.
-   - **Could not run** (`gh` missing, not logged in, or no network to its signing service): go on only if the checksum passed, and tell the person: "checksum-only install: the build record was not checked (reason: <the error>)."
+   - **Could not run** (`gh` missing, not logged in, or no network to its signing service): if the checksum passed, stop and ask the person: "The build record could not be checked (reason: <the error>). The checksum matches: the file is the one on the release page, but this does not prove who built it. Go on, or stop?" Go on only after a clear yes.
    - **Not sure which case it is:** treat it as rejected and stop.
 
 ### Step 4: inspect and unpack
