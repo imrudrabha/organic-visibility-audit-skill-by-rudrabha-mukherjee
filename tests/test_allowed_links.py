@@ -15,6 +15,7 @@ OTHER_ALLOWED = {
     "www.apache.org", "creativecommons.org",          # licence texts
     "opensource.org", "reuse.software",               # licence bodies
     "mirrors.creativecommons.org", "www.python.org", "www.w3.org", "opendefinition.org", "api.reuse.software",  # official logos
+    "doi.org", "zenodo.org", "orcid.org",             # citation and author records
     "img.shields.io", "raw.githubusercontent.com", "docs.astral.sh",  # Ruff badge
     "policies.google.com", "search.yahoo.com", "www.googleapis.com",  # official service addresses
     "schemas.openxmlformats.org",                     # file format name space

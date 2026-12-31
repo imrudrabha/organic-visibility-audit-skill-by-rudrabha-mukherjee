@@ -21,12 +21,14 @@ Version 1.5.5 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How
 &nbsp;&nbsp;&nbsp;
   <a href="https://api.reuse.software/info/github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee"><img src="https://api.reuse.software/badge/github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee" alt="REUSE status" height="28"></a>
 &nbsp;&nbsp;&nbsp;
+  <a href="https://doi.org/10.5281/zenodo.25831246"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.25831246.svg" alt="DOI 10.5281/zenodo.25831246 on Zenodo" height="28"></a>
+&nbsp;&nbsp;&nbsp;
   <a href="https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/actions/workflows/tests.yml"><img src="https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/actions/workflows/tests.yml/badge.svg?branch=main" alt="Automated tests of the main branch" height="28"></a>
 &nbsp;&nbsp;&nbsp;
   <a href="https://docs.astral.sh/ruff/"><img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json" alt="Code checked with Ruff" height="28"></a>
 </p>
 
-<p align="center"><sub>Creative Commons and Open Content: the documents and catalogues. Python: the scripts. HTML5: the web page report. REUSE: licence details. Tests and Ruff: automatic checks. These signs are not certificates.</sub></p>
+<p align="center"><sub>Creative Commons and Open Content: the documents and catalogues. Python: the scripts. HTML5: the web page report. REUSE: licence details. DOI: a permanent address to cite. Tests and Ruff: automatic checks. These signs are not certificates.</sub></p>
 
 ## At a glance
 
@@ -153,7 +155,7 @@ For the check book with screenshots: [your first audit with the scripts](docs/ge
 | **Locked releases** | The files and the tag of the latest release cannot be changed | The [latest release](https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/releases/latest) shows the label **Immutable** |
 | **Automatic tests** | The tests start on every push to a branch and run again before each release | [Test runs](https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/actions/workflows/tests.yml) |
 | **Private security reports** | A security problem can be reported privately | [SECURITY.md](SECURITY.md) |
-| **Ready to cite** | The citation details use the Citation File Format 1.2.0 | [CITATION.cff](CITATION.cff) |
+| **Ready to cite** | It has a DOI (Digital Object Identifier) on Zenodo, and the citation details use the Citation File Format 1.2.0 | [Zenodo record](https://doi.org/10.5281/zenodo.25831246), [CITATION.cff](CITATION.cff) |
 
 These are open licences, open standards and automatic checks. They are not a certificate from an outside auditor.
 
@@ -191,8 +193,8 @@ More answers: [full FAQ](docs/faq.md).
 
 ## Licence and citation
 
-Copyright 2026 Rudrabha Mukherjee. Code: [Apache-2.0](LICENSE). Documents and catalogues: [CC BY 4.0](LICENSES/CC-BY-4.0.txt). Details: [NOTICE](NOTICE). Third-party names and marks belong to their respective owners. "Python" and the Python logos are trademarks or registered trademarks of the Python Software Foundation. The REUSE badge is by the Free Software Foundation Europe. The HTML5 logo is by [W3C](https://www.w3.org/) ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). The CC and BY icons are by Creative Commons, the Open Content button is from the Open Definition website, and the Ruff badge is by Astral. References identify services and compatible software. This independent project is not affiliated with, endorsed by, or sponsored by those third parties. To the extent permitted by applicable law, the project is provided as is, without warranties, as stated in the applicable licences. To cite, use GitHub's **Cite this repository** button ([CITATION.cff](CITATION.cff)).
+Copyright 2026 Rudrabha Mukherjee. Code: [Apache-2.0](LICENSE). Documents and catalogues: [CC BY 4.0](LICENSES/CC-BY-4.0.txt). Details: [NOTICE](NOTICE). Third-party names and marks belong to their respective owners. "Python" and the Python logos are trademarks or registered trademarks of the Python Software Foundation. The REUSE badge is by the Free Software Foundation Europe. The HTML5 logo is by [W3C](https://www.w3.org/) ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). The CC and BY icons are by Creative Commons, the Open Content button is from the Open Definition website, and the Ruff badge is by Astral. References identify services and compatible software. This independent project is not affiliated with, endorsed by, or sponsored by those third parties. To the extent permitted by applicable law, the project is provided as is, without warranties, as stated in the applicable licences. To cite, use GitHub's **Cite this repository** button ([CITATION.cff](CITATION.cff)) or the DOI [10.5281/zenodo.25831246](https://doi.org/10.5281/zenodo.25831246).
 
 Questions or problems: [contact page](https://rudrabha.com/contact/). Security: [SECURITY.md](SECURITY.md). Privacy: [PRIVACY.md](shared/policies/PRIVACY.md).
 
-Conceived, designed and owned by [Rudrabha Mukherjee](https://rudrabha.com/).
+Conceived, designed and owned by [Rudrabha Mukherjee](https://rudrabha.com/). ORCID: [0009-0003-8818-9839](https://orcid.org/0009-0003-8818-9839).
