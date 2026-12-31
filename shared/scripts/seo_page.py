@@ -390,10 +390,10 @@ _CF_TABLE = None
 
 
 def _drop_format_chars(t):
-    """Remove every Unicode format character (category Cf). The table is built once, on first use."""
+    """Remove format characters (Cf) and marks that sit on a letter (Mn, Me; not Devanagari). Built once, on first use."""
     global _CF_TABLE
     if _CF_TABLE is None:
-        _CF_TABLE = dict.fromkeys(i for i in range(sys.maxunicode + 1) if unicodedata.category(chr(i)) == "Cf")
+        _CF_TABLE = dict.fromkeys(i for i in range(sys.maxunicode + 1) if unicodedata.category(chr(i)) in ("Cf", "Mn", "Me") and not 0x900 <= i <= 0x97F)
     return t.translate(_CF_TABLE)
 
 
@@ -436,7 +436,7 @@ def instruction_like(text, decode_base64=False):
                 raw = base64.b64decode(tok + "=" * (-len(tok) % 4), validate=True).decode("utf-8")
             except (ValueError, UnicodeDecodeError):
                 continue
-            if raw.isprintable() and _injection_search(detection_text(raw)):
+            if all(c.isprintable() or c in "\r\n\t" for c in raw) and _injection_search(detection_text(raw)):
                 return True
     return False
 

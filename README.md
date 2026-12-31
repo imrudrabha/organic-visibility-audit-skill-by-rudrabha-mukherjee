@@ -6,7 +6,7 @@
 
 **Organic Visibility Audit Skill is a free, open-source audit tool for SEO (Search Engine Optimisation), AEO (Answer Engine Optimisation) and GEO (Generative Engine Optimisation).** It works inside AI assistants that read Agent Skills, the open skill format. It checks how well search engines and AI answer tools can find, read and cite a website, and explains in plain words what to fix first. It also covers local, image and video SEO, and has a YouTube owner checklist.
 
-Version 1.5.4 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How it works](docs/architecture.md) · [FAQ](docs/faq.md) · [Known limitations](docs/known-limitations.md)
+Version 1.5.5 · [Changelog](CHANGELOG.md) · [Install](docs/install.md) · [How it works](docs/architecture.md) · [FAQ](docs/faq.md) · [Known limitations](docs/known-limitations.md)
 
 <p align="center">
   <a href="https://creativecommons.org/licenses/by/4.0/"><img src="https://mirrors.creativecommons.org/presskit/icons/cc.svg" alt="Creative Commons" height="96"><img src="https://mirrors.creativecommons.org/presskit/icons/by.svg" alt="Attribution (CC BY 4.0): share and adapt the documents, give credit" height="96"></a>
@@ -162,13 +162,13 @@ These are open licences, open standards and automatic checks. They are not a cer
 Each release is built from its version tag by the [release workflow](.github/workflows/release.yml) on a GitHub-hosted runner. The only official repository is `imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee` on GitHub. A copy elsewhere can show the same signs. Before you unpack or upload a release file:
 
 1. **Checksum** (a digital fingerprint of the file). Compare the zip's SHA-256 with its line in `SHA256SUMS.txt` from the same release.
-   - Windows (PowerShell): `Get-FileHash "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.4.zip" -Algorithm SHA256`
-   - macOS: `shasum -a 256 "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.4.zip"`; Linux: `sha256sum "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.4.zip"`
+   - Windows (PowerShell): `Get-FileHash "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.5.zip" -Algorithm SHA256`
+   - macOS: `shasum -a 256 "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.5.zip"`; Linux: `sha256sum "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.5.zip"`
    - Use the name of the file you downloaded.
-2. **Build record** (needs the [GitHub CLI](https://cli.github.com/), signed in). Use the name of the file you downloaded, and the release tag if it is not `v1.5.4`:
+2. **Build record** (needs the [GitHub CLI](https://cli.github.com/), signed in). Use the name of the file you downloaded, and the release tag if it is not `v1.5.5`:
 
    ```text
-   gh attestation verify "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.4.zip" --repo imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee --signer-workflow imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/.github/workflows/release.yml --source-ref refs/tags/v1.5.4 --deny-self-hosted-runners
+   gh attestation verify "organic-visibility-audit-skill-by-rudrabha-mukherjee-claude-v1.5.5.zip" --repo imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee --signer-workflow imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee/.github/workflows/release.yml --source-ref refs/tags/v1.5.5 --deny-self-hosted-runners
    ```
 
 This proves the zip was built by this repository's release workflow from that tag. It does not prove the content is right for you.
@@ -191,7 +191,7 @@ More answers: [full FAQ](docs/faq.md).
 
 ## Licence and citation
 
-Copyright 2026 Rudrabha Mukherjee. Code: [Apache-2.0](LICENSE). Documents and catalogues: [CC BY 4.0](LICENSES/CC-BY-4.0.txt). Details: [NOTICE](NOTICE). Third-party names and marks belong to their respective owners. "Python" and the Python logos are trademarks or registered trademarks of the Python Software Foundation. The REUSE badge is by the Free Software Foundation Europe. The HTML5 logo is by [W3C](https://www.w3.org/) ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). References identify services and compatible software. This independent project is not affiliated with, endorsed by, or sponsored by those third parties. To the extent permitted by applicable law, the project is provided as is, without warranties, as stated in the applicable licences. To cite, use GitHub's **Cite this repository** button ([CITATION.cff](CITATION.cff)).
+Copyright 2026 Rudrabha Mukherjee. Code: [Apache-2.0](LICENSE). Documents and catalogues: [CC BY 4.0](LICENSES/CC-BY-4.0.txt). Details: [NOTICE](NOTICE). Third-party names and marks belong to their respective owners. "Python" and the Python logos are trademarks or registered trademarks of the Python Software Foundation. The REUSE badge is by the Free Software Foundation Europe. The HTML5 logo is by [W3C](https://www.w3.org/) ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). The CC and BY icons are by Creative Commons, the Open Content button is from the Open Definition website, and the Ruff badge is by Astral. References identify services and compatible software. This independent project is not affiliated with, endorsed by, or sponsored by those third parties. To the extent permitted by applicable law, the project is provided as is, without warranties, as stated in the applicable licences. To cite, use GitHub's **Cite this repository** button ([CITATION.cff](CITATION.cff)).
 
 Questions or problems: [contact page](https://rudrabha.com/contact/). Security: [SECURITY.md](SECURITY.md). Privacy: [PRIVACY.md](shared/policies/PRIVACY.md).
 

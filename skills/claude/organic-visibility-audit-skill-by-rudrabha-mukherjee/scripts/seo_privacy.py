@@ -26,9 +26,14 @@ _MASKS = [
     (re.compile(r"(?<![\w.+-])[\w.+-]+\s+at\s+[\w-]+(?:\s+dot\s+[\w-]+)+", re.I), "[email-masked]"),
     # UPI payment address: handle@bank, with no dot after the '@'.
     (re.compile(r"(?<![\w.-])[\w.-]{2,}@[A-Za-z]{2,}(?![\w.@-])"), "[upi-masked]"),
-    # GSTIN (contains a PAN), then PAN in any letter case, also with spaces.
+    # Well-known key forms of web services, and the value after "Bearer".
+    (re.compile(r"(?<![\w-])(?:(?:AKIA|ASIA)[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{16,}|github_pat_\w{16,}|AIza[\w-]{30,}"
+                r"|(?:sk|rk|pk)[_-](?:live|test|proj|ant)[_-][\w-]{12,}|xox[abeprs]-[\w-]{10,})"), "[secret-masked]"),
+    (re.compile(r"(?<!\w)(Bearer\s+)(?=[A-Za-z._~+/=-]*\d)[\w.~+/=-]{12,}", re.I), r"\1[secret-masked]"),
+    # GSTIN (contains a PAN), then PAN: in any letter case when written in one piece, in capitals also with spaces or
+    # hyphens. Small letters with spaces are ordinary words ("March 2026 a report").
     (re.compile(r"(?<![A-Za-z0-9])\d{2}[A-Za-z]{5}\d{4}[A-Za-z][1-9A-Za-z][Zz][0-9A-Za-z](?![A-Za-z0-9])"), "[id-masked]"),
-    (re.compile(r"(?<![A-Za-z0-9])[A-Za-z]{5}\s?\d{4}\s?[A-Za-z](?![A-Za-z0-9])"), "[id-masked]"),
+    (re.compile(r"(?<![A-Za-z0-9])(?:[A-Za-z]{5}\d{4}[A-Za-z]|[A-Z]{5}[\s-]?\d{4}[\s-]?[A-Z])(?![A-Za-z0-9])"), "[id-masked]"),
     (re.compile(r"(?<!\d)(?:\+?91[\s-]?)?[6-9]\d{4}[\s-]?\d{5}(?!\d)"), "[phone-masked]"),
     # Aadhaar-like number (12 digits, written 4-4-4). It must run before the generic number pattern below,
     # which would otherwise take every such number first.
@@ -45,8 +50,9 @@ _PROTECT = re.compile(r"\b\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?
 # camelCase, so 'refresh_token', 'X-Amz-Security-Token', 'api-key' and 'apiKey' all match.
 _SECRET_WORDS = {"token", "tokens", "secret", "sig", "signature", "password", "passwd", "pwd", "pass", "passcode",
                  "session", "sessionid", "sessid", "jsessionid", "phpsessid", "sid", "auth", "authorization",
-                 "apikey", "key", "credential", "credentials", "jwt", "bearer", "otp", "code", "nonce", "hash"}
-_SECRET_JOINED = re.compile(r"token|secret|passw|apikey|sessionid|sessid|credential|signature", re.I)
+                 "apikey", "key", "credential", "credentials", "jwt", "bearer", "otp", "code", "nonce", "hash",
+                 "pw", "sk", "pat", "pin", "csrf", "xsrf", "cookie", "cookies", "appkey", "private", "oauth"}
+_SECRET_JOINED = re.compile(r"token|secret|passw|apikey|appkey|csrf|xsrf|sessionid|sessid|credential|signature", re.I)
 
 
 def secret_key(name):
@@ -312,13 +318,16 @@ def _mask_url(u, depth):
 _URL_IN_TEXT = re.compile(r"[A-Za-z][A-Za-z0-9+.-]{0,30}://[^\s\"'<>]+")
 
 
-def scrub(obj):
-    """Final pass over the whole output tree: every string (and dict key) is URL-cleaned and masked."""
+def scrub(obj, withhold=None):
+    """Final pass over the whole output tree: every string (and dict key) is URL-cleaned and masked. With `withhold`
+    (a test for one string), a string that the test flags, also in its percent-encoded form, is not copied at all."""
     if isinstance(obj, dict):
-        return {scrub(k): scrub(v) for k, v in obj.items()}
+        return {scrub(k, withhold): scrub(v, withhold) for k, v in obj.items()}
     if isinstance(obj, list):
-        return [scrub(v) for v in obj]
+        return [scrub(v, withhold) for v in obj]
     if isinstance(obj, str):
+        if withhold and (withhold(obj) or "%" in obj and withhold(urllib.parse.unquote_plus(obj))):
+            return "[text withheld: instruction-like text]"
         return mask(_URL_IN_TEXT.sub(lambda m: mask_url(m.group(0)), obj), limit=0)
     return obj
 

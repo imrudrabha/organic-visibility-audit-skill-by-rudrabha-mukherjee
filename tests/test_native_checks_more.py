@@ -664,6 +664,50 @@ class BrowserGate(unittest.TestCase):
         self.assertNotIn("--no-proxy-server", seen)
         self.assertIn("--disable-features=Reporting,NetworkErrorLogging", seen)
 
+    def test_a_host_that_no_page_asked_for_is_refused(self):
+        real, get = seo_fetch.Gate, b"GET http://open.test/a HTTP/1.1\r\nHost: open.test\r\n\r\n"
+        for asked, answer in ((lambda h: False, b"HTTP/1.1 403 "), (lambda h: h == "open.test", b"200 OK")):
+            with mock.patch.object(seo_fetch, "Gate", lambda asked=asked: real(asked)):
+                got, reached = self.ask(get)
+            self.assertIn(answer, got)
+            self.assertEqual(bool(reached), answer == b"200 OK")
+
+    def test_measurements_run_in_a_world_of_their_own(self):
+        tab, calls = seo_http.Tab.__new__(seo_http.Tab), []
+
+        def call(method, params=None, session=None, limit=60):
+            calls.append((method, params))
+            return {"executionContextId": 7} if method == "Page.createIsolatedWorld" else {"result": {"value": 1}}
+        tab.b, tab.s, tab.frame = mock.Mock(call=call), "s", "F"
+        self.assertEqual(tab.value("1"), 1)
+        self.assertEqual(calls[0], ("Page.createIsolatedWorld", {"frameId": "F", "worldName": seo_http.WORLD}))
+        self.assertEqual(calls[1][1]["contextId"], 7)
+
+    def test_a_planted_link_is_not_written_through(self):
+        with tempfile.TemporaryDirectory() as d:
+            victim, folder = os.path.join(d, "victim.txt"), os.path.join(d, "proof")
+            with open(victim, "w") as f:
+                f.write("mine")
+            os.mkdir(folder)
+            try:
+                os.symlink(victim, os.path.join(folder, "proof.json.tmp"))
+            except (OSError, NotImplementedError):
+                self.skipTest("no links on this computer")
+            seo_http.Proof(folder, "https://e.test/", new=True).save()
+            with open(victim) as f:
+                self.assertEqual(f.read(), "mine")
+            self.assertFalse(os.path.islink(os.path.join(folder, "proof.json")))
+
+    def test_an_empty_page_is_not_passed(self):
+        view = dict(text_length=0, links=0, title="", canonical="", robots="", h1=[], description="", viewport="", loaded_ms=1, covered=0,
+                    shadow_text=0, wider_by=0, small_controls=0, controls=0, low_contrast=0, contrast_not_clear=0, low_contrast_examples=[],
+                    text_parts=0, text_under_12px=0, script_errors=[], failed_files=[], refused_by_this_tool=[], fonts=[], uncompressed=[],
+                    no_cache_rule=[], cover_text="", layout_shift=0, long_tasks=0, longest_task_ms=0, main_part_ms=None, main_part="",
+                    main_part_file="", requests=1, kilobytes=1, script_kb=0, style_kb=0, wide_part="", files=[])
+        page = {"url": "https://e.test/", "views": {v: dict(view) for v in ("phone", "computer", "no-scripts")}}
+        got = {r["id"]: r["status"] for r in seo_http.browser_results([page], None, "Chrome 1")}
+        self.assertEqual((got["F167"], got["F172"]), ("INFO", "INFO"))
+
     def test_websockets_are_refused_at_the_gate(self):
         gate = seo_fetch.Gate()
         try:

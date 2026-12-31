@@ -11,7 +11,7 @@ Python 3.8+ standard library only.
 import codecs, functools, http.client, ipaddress, os, re, select, socket, socketserver, ssl, threading, time, urllib.parse, zlib
 from seo_privacy import mask, mask_url, secret_key
 
-UA = "organic-visibility-audit-skill-by-rudrabha-mukherjee/1.5.4 (+https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee; site audit; GET/HEAD only)"
+UA = "organic-visibility-audit-skill-by-rudrabha-mukherjee/1.5.5 (+https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee; site audit; GET/HEAD only)"
 MAX_BYTES = 5 * 1024 * 1024
 TIMEOUT = 15          # seconds for each connect or read
 TOTAL_TIMEOUT = 30    # seconds for a whole request, including the body
@@ -94,7 +94,7 @@ def resolve_public(url, timeout=None):
     The lookup is limited to `timeout` seconds (default TIMEOUT)."""
     try:
         p = urllib.parse.urlsplit(url)
-        port = p.port or (443 if p.scheme == "https" else 80)
+        port = (443 if p.scheme == "https" else 80) if p.port is None else p.port
     except ValueError:
         raise SafetyError("refused: the address could not be read")
     if p.scheme not in ("http", "https") or not p.hostname:
@@ -170,6 +170,9 @@ class _GateVisit(socketserver.BaseRequestHandler):
                 raise SafetyError("refused: this method can send data")
             if tunnel:                         # TLS: "host:port"
                 target = ("http" if target.endswith(":80") else "https") + "://" + target
+            s = safe_split(target)
+            if self.server.asked and not (s and s.hostname and self.server.asked(s.hostname)):
+                raise SafetyError("refused: no opened page asked for this host")
             p, _port, addrs = resolve_public(target)
             up = _connect_pinned(addrs, TIMEOUT)
             if tunnel:
@@ -233,11 +236,13 @@ class _GateVisit(socketserver.BaseRequestHandler):
 
 class Gate(socketserver.ThreadingTCPServer):
     """The only way out for the test browser: a small proxy on this computer. Every connection of a page, also from
-    frames and workers, passes the same address rules as the scanner's own requests. WebSockets are refused."""
+    frames and workers, passes the same address rules as the scanner's own requests. WebSockets are refused. With
+    `asked` (a test for one host name), so is every host that no opened page asked for, such as the browser maker's."""
     daemon_threads, block_on_close = True, False
 
-    def __init__(self):
+    def __init__(self, asked=None):
         super().__init__(("127.0.0.1", 0), _GateVisit)
+        self.asked = asked
         self.port = self.server_address[1]
         threading.Thread(target=self.serve_forever, kwargs={"poll_interval": 0.1}, daemon=True).start()
 
@@ -561,7 +566,7 @@ def origin_of(url):
     s = safe_split(url)
     if s is None or s.scheme not in ("http", "https") or not s.hostname:
         return None
-    return (s.scheme, s.hostname.lower().rstrip("."), s.port or (443 if s.scheme == "https" else 80))
+    return (s.scheme, s.hostname.lower().rstrip("."), (443 if s.scheme == "https" else 80) if s.port is None else s.port)
 
 
 def same_origin_scope(url):

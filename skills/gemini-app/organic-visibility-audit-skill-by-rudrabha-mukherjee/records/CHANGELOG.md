@@ -7,8 +7,8 @@
 | Title | Organic Visibility Audit Skill by Rudrabha Mukherjee |
 | Purpose | End-to-end, evidence-based organic visibility audit (SEO, AEO, GEO) of any website from a catalogue of 411 factors and 41 field checks, for AI assistants that read Agent Skills |
 | Document ID | organic-visibility-audit-skill-by-rudrabha-mukherjee |
-| Current version | 1.5.4 |
-| Status | v1.5.4 (31 December 2026): the pictures of separate audits stay apart. See the changelog below |
+| Current version | 1.5.5 |
+| Status | v1.5.5 (31 December 2026): safer reading of hostile pages. See the changelog below |
 | Created | 11 December 2026 |
 | Last updated | 31 December 2026 |
 | Conceived, designed and owned by | Rudrabha Mukherjee |
@@ -21,6 +21,7 @@
 
 | Version | Date | Summary |
 |---|---|---|
+| 1.5.5 | 31 Dec 2026 | Instruction-like text is withheld in every value of the scan file; browser measurements run apart from the page's own scripts; more secrets are masked; empty pages are not passed; the AI app asks before an install without a checked build record |
 | 1.5.4 | 31 Dec 2026 | A scan with `--browser` needs a new, empty picture folder; the check book refuses pictures of another website and names pictures taken before the scan; exact words on what the browser tests refuse |
 | 1.5.3 | 30 Dec 2026 | Browser tests refuse requests with data in their body in every part of a page, WebSockets and browser error reports; exact words on what a page can still send, what an AI app receives and what the signs mean |
 | 1.5.2 | 30 Dec 2026 | Safer browser tests: every connection of an opened page passes the address rules; no browser as root by default; a permission option for live audits; exact words on privacy and licences; plain messages for damaged files |
@@ -41,6 +42,17 @@
 | 1.0.0 | 11 Dec 2026 | First release: website audit (411 factors, 41 field checks), YouTube owner checklist (66 factors), scripts, source register, notice, privacy and records |
 
 ## Changelog
+
+### 1.5.5 (31 December 2026)
+
+Closes gaps that a hostile web page could use, and masks more secrets. Update before you audit a website that you do not trust.
+
+- **Text aimed at the AI app:** instruction-like text is now withheld in every value of the scan file and of the picture list, also in page settings, headers, `robots.txt` lines and script errors, and when it is hidden with special characters. Until now it was withheld only in some of them. It works by patterns and cannot find every such text.
+- **Browser tests:** what the tool measures runs apart from the page's own scripts, so a page cannot simply fake its speed or contrast numbers. Connections to hosts that no opened page asked for, such as those of the browser's maker, are refused.
+- **Masking:** common access keys, "Bearer" values, PAN numbers with hyphens and more secret-looking link values are masked. Dates such as "March 2026 a" stay readable.
+- **Empty pages:** a page without any text or link is shown as a note, not as passed, in the two checks on text and links without scripts.
+- **Files:** a planted link in the picture folder cannot redirect the picture list into another file. Very deeply nested files are refused with a plain message. Page text cannot start a heading or list in the Markdown report.
+- **Installing with an AI app:** when the build record cannot be checked, the app asks you before it goes on.
 
 ### 1.5.4 (31 December 2026)
 

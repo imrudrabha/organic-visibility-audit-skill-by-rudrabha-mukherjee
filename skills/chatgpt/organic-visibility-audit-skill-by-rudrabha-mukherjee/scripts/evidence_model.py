@@ -95,6 +95,7 @@ PLAIN_LIMITS = {"plain_why": 300, "done_when": 200, "job": 80}
 EXPECTED_TOTALS = {"website": 411, "field_checks": 41}
 CATALOGUE_KEYS = ("website", "field_checks")
 MAX_INPUT_BYTES = 50 * 1024 * 1024
+MAX_JSON_DEPTH = 100
 
 ID_RE = re.compile(r"^F\d{3}(?:\.\d{2})?$")
 RUN_ID_RE = re.compile(r"^[0-9a-f]{32}$")
@@ -289,7 +290,17 @@ def load_json(path, label=None):
             raise ModelError([f"{label}: file is larger than {MAX_INPUT_BYTES // (1024 * 1024)} MB"])
         with open(path, "rb") as f:
             raw = f.read()
-        return json.loads(raw.decode("utf-8-sig")), hashlib.sha256(raw).hexdigest()
+        obj, depth = json.loads(raw.decode("utf-8-sig")), 0
+        level = [obj]
+        while level:                           # the later steps walk the tree, so a very deep one is refused here
+            depth += 1
+            if depth > MAX_JSON_DEPTH:
+                raise ModelError([f"{label}: nested more than {MAX_JSON_DEPTH} levels deep"])
+            level = [v for x in level if isinstance(x, (dict, list)) for v in (x.values() if isinstance(x, dict) else x)
+                     if isinstance(v, (dict, list))]
+        return obj, hashlib.sha256(raw).hexdigest()
+    except RecursionError:
+        raise ModelError([f"{label}: nested too deep"])
     except OSError as e:
         raise ModelError([f"{label}: cannot be read ({type(e).__name__})"])
     except UnicodeDecodeError:
