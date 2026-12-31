@@ -28,7 +28,7 @@
 
 ## 3. Your first audit with the scripts
 
-You need Python 3.8 or newer. Nothing else.
+You need Python 3.8 or newer. Nothing else. Run a live audit only on a network that allows direct connections: the scripts do not use a proxy server that is set on the computer.
 
 First get a copy of this repository: on its GitHub page click the green **Code** button, then **Download ZIP**, unzip it and open a terminal in that folder. On macOS and Linux, type `python3` where the commands below say `python`, if `python` is not found.
 
@@ -65,6 +65,8 @@ python shared/scripts/seo_scan.py --url https://example.org --permission-confirm
 python shared/scripts/coverage_check.py verify --scan scan.json --out coverage.json
 python shared/scripts/report_render.py --input scan.json --coverage coverage.json --out-dir report --formats book --proof proof
 ```
+
+Give each audit its own `--proof` folder: a scan with `--browser` stops when the folder already holds pictures.
 
 To name your AI app and model at the start of a report, add `--ai-app` and `--ai-model`; `--utc-offset +01:00` shows the times in your time zone.
 

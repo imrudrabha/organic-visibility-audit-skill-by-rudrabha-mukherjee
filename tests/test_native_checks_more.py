@@ -715,6 +715,21 @@ class PermissionAndProof(unittest.TestCase):
             with self.assertRaisesRegex(SystemExit, "new, empty folder"):
                 seo_http.Proof(d, "https://example.com/")
 
+    def test_a_scan_needs_a_folder_without_pictures(self):
+        def no_request(*_a, **_k):
+            raise AssertionError("a request was made")
+        with tempfile.TemporaryDirectory() as d:
+            p = seo_http.Proof(d, O + "/", new=True)                         # a new folder is fine
+            p.data["pictures"].append({"file": "picture-001.jpg", "page": O + "/", "taken_at": seo_http.local_now()})
+            p.save()
+            before = Path(d, "proof.json").read_bytes()
+            argv = ["seo_scan.py", "--url", O + "/", "--permission-confirmed", "--browser", "--proof", d]
+            with mock.patch.object(sys, "argv", argv), mock.patch.object(seo_fetch, "_one_request", no_request), \
+                    self.assertRaisesRegex(SystemExit, "already holds pictures"):
+                s.main()
+            self.assertEqual(Path(d, "proof.json").read_bytes(), before)      # nothing is lost
+            self.assertEqual(len(seo_http.Proof(d, O + "/").data["pictures"]), 1)     # --pictures goes on with the same audit
+
     def test_old_or_unknown_pictures_are_named(self):
         with tempfile.TemporaryDirectory() as d:
             p = seo_http.Proof(d, O + "/")

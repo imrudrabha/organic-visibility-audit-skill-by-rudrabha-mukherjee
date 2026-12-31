@@ -452,6 +452,27 @@ class CheckBook(unittest.TestCase):
         for f in fixes:
             self.assertIn(f'href="#{f["id"]}"', part)       # every check of the job can still be opened
 
+    def test_open_checks_name_what_is_missing_once(self):
+        path = os.path.join(self.dir.name, "findings.json")
+        data = json.loads((FIX / "mixed-defect.findings.json").read_text(encoding="utf-8"))
+        own = {"F097": "Not available in this audit: it needs data that only the site owner has, such as Search Console, Bing or server records.",
+               "F141": "A browser hides the kind of redirect.", "F105": "Only the log shows the alerts."}
+        data = [f for f in data if f["id"] not in own] + [{"id": i, "status": "NOT-VERIFIABLE", "note": n} for i, n in own.items()]
+        Path(path).write_text(json.dumps(data), encoding="utf-8")
+        scan = json.loads((FIX / "mixed-defect.scan.json").read_text(encoding="utf-8"))
+        scan["results"] = [r for r in scan["results"] if r["id"] not in own]
+        scan_path = os.path.join(self.dir.name, "scan.json")
+        Path(scan_path).write_text(json.dumps(scan), encoding="utf-8")
+        code, _out, err = self.run_main("--input", scan_path, "--findings", path, "--out-dir", self.out, "--formats", "book")
+        self.assertEqual(code, 0, err)
+        text = Path(self.out, "book.html").read_text(encoding="utf-8")
+        def card(fid):
+            return re.search(rf'<div class="na" id="{fid}">.*?<p>(.*?)</p>', text, re.S).group(1)
+        self.assertEqual(card("F097"), "It needs data that only you have, such as Search Console, Bing or server records. "
+                                       "Share an export or a screenshot of the report that is named.")
+        self.assertEqual(card("F141"), "A browser hides the kind of redirect. Run the scan again on a computer that can reach the website.")
+        self.assertEqual(card("F105"), "Only the log shows the alerts. Share the record that is named.")
+
     def test_book_says_only_what_its_pictures_show(self):
         self.assertEqual(self.add("--checks", "F039")[0], 0)
         text = self.book("--proof", self.proof)[0]
@@ -514,6 +535,23 @@ class CheckBook(unittest.TestCase):
             path.write_text(json.dumps(bad), encoding="utf-8")
             self.assertEqual(self.run_main(*self.files(), "--out-dir", self.out, "--formats", "book", "--proof", self.proof,
                                            "--overwrite")[0], 2, change)
+
+    def test_book_takes_only_pictures_of_the_same_website(self):
+        self.assertEqual(self.add()[0], 0)
+        path = Path(self.proof, "proof.json")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        data["site"] = "shop.example.test"
+        data["pictures"][0].update(taken_at="2020-01-01T10:00:00+00:00")
+        path.write_text(json.dumps(data), encoding="utf-8")
+        book = ("--proof", self.proof, "--overwrite")
+        self.assertNotIn("before this scan", self.book(*book)[2])              # added by hand: may be older
+        data["pictures"][0].pop("tool")                                        # taken by the tool itself
+        path.write_text(json.dumps(data), encoding="utf-8")
+        self.assertIn("1 of the 1 pictures were taken before this scan started", self.book(*book)[2])
+        path.write_text(json.dumps(dict(data, site="other.test")), encoding="utf-8")
+        code, _out, err = self.run_main(*self.files(), "--out-dir", self.out, "--formats", "book", *book)
+        self.assertEqual(code, 2)
+        self.assertIn("other.test", err)
 
     def test_page_numbers_are_read_from_the_print(self):
         pdf = (b"1 0 obj\n<</Type /Catalog /Pages 2 0 R /Dests 5 0 R>>\nendobj\n2 0 obj\n<</Type /Pages /Kids [3 0 R 4 0 R]>>\nendobj\n"

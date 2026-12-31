@@ -171,10 +171,18 @@ TRIED_REASON = {
     "MODEL-REVIEW": ("facts that the public pages do not show", "Share the facts"),
     "RENDER": ("a browser test that was not possible here", "Open the pages in a browser and note what shows"),
     "FIELD-DATA": ("speed data from real visitors, which is not public for this site", "Share a Search Console Core Web Vitals or PageSpeed Insights real-user report"),
-    "SCRIPT-HTML": ("facts that the public pages do not show", "Share the facts"),
-    "SCRIPT-HTTP": ("records or keys that only you have", "Share the record that is named"),
+    "SCRIPT-HTML": ("an answer of the live server that this audit could not see", "Run the scan again on a computer that can reach the website"),
+    "SCRIPT-HTTP": ("an answer of the live server that this audit could not see", "Run the scan again on a computer that can reach the website"),
+    "OWNER-KEY": ("records or keys that only you have", "Share the record that is named"),   # F104 and F105 (IndexNow)
     "SCRIPT-CRAWL": ("pages that this audit did not read", "Run the scan again with a larger page crawl"),
 }
+OWNER_KEYS = ("F104", "F105")
+
+
+def _tried_method(fid, method):
+    return "OWNER-KEY" if fid in OWNER_KEYS else method
+
+
 METHODS_USED = (("MODEL-REVIEW", "page review"), ("RENDER", "browser test"),
                 ("LIVE-SEARCH", "live search"), ("FIELD-DATA", "real-visitor data"), ("OWNER-DATA", "account data"))
 REAL_RESULTS = ("PASS", "WARN", "FAIL", "INFO")   # results that show a method was really used
@@ -363,8 +371,9 @@ def reader(model):
     open_by, tried = {}, {}
     for f in website:
         if f["status"] == "NOT-VERIFIABLE":
-            open_by[f["method"]] = open_by.get(f["method"], 0) + 1
-            tried[f["method"]] = tried.get(f["method"], 0) + 1
+            m = _tried_method(f["factor_id"], f["method"])
+            open_by[m] = open_by.get(m, 0) + 1
+            tried[m] = tried.get(m, 0) + 1
     for method, block in (web.get("by_method") or {}).items():
         if block["unassessed"]:
             open_by[method] = open_by.get(method, 0) + block["unassessed"]
@@ -2065,7 +2074,25 @@ def load_proof(folder):
         if not isinstance(p.get("checks") or [], list) or not _known_time(p.get("taken_at")):
             raise em.ModelError([f"proof.json: pictures[{i}] needs a list of checks and the time it was taken, for example 2026-12-27T10:47:11+05:30"])
         pics.append(dict(p, _src=_picture_data(path)))
-    return {"pages": [p for p in data["pages"] if isinstance(p, dict) and isinstance(p.get("views"), dict)], "pictures": pics}
+    return {"pages": [p for p in data["pages"] if isinstance(p, dict) and isinstance(p.get("views"), dict)], "pictures": pics,
+            "site": data.get("site")}
+
+
+def _same_audit(data, manifest):
+    """Refuses pictures of another website, and returns a line for the user when this tool took pictures before the
+    scan started. Pictures added by hand can be older."""
+    import seo_http
+    host = lambda url: seo_http.bare_host(seo_http.safe_host(str(url or "")) or "")   # noqa: E731
+    site, target = data.get("site"), host(manifest["inputs"]["target"])
+    if site and target and site != target:
+        raise em.ModelError([f"proof.json: the pictures show {seo_http.cap(str(site), 80)}, but the scan is about {target}. Use the folder of this audit"])
+    start = manifest["started_at"]
+    if not _known_time(start):
+        return []
+    old = [p for p in data["pictures"] if "tool" not in p
+           and datetime.datetime.fromisoformat(p["taken_at"]) < datetime.datetime.fromisoformat(start)]
+    return [f"NOTE: {len(old)} of the {len(data['pictures'])} pictures were taken before this scan started. "
+            "Check that they belong to this audit."] if old else []
 
 
 PICTURE_KINDS = ((b"\xff\xd8\xff", "jpeg", ".jpg"), (b"\x89PNG\r\n\x1a\n", "png", ".png"), (b"RIFF", "webp", ".webp"))
@@ -2318,8 +2345,11 @@ class _Book:
             self.sources[url] = name
         if st == "OPEN":
             words = _capital(_short(_plain_text(f["exception_reason"]), 260)) if f else ""
-            need, how = (TRIED_REASON if f else OPEN_REASON).get(row.get("check_method"), ("more checks", "Run the full audit"))
-            words = (words + " " if words else "") + f"It needs {need}. {how}."
+            need, how = (TRIED_REASON if f else OPEN_REASON).get(
+                _tried_method(fid, row.get("check_method")) if f else row.get("check_method"), ("more checks", "Run the full audit"))
+            if not words or words.startswith("Not available in this audit: "):     # no reason of its own: say the need once
+                words = f"It needs {need}."
+            words = f"{words} {how}."
         else:
             words = _capital(_short(_plain_text(f["exception_reason"] or f["what_we_saw"]), 320))
             words = "This website has nothing of this kind." if words.startswith(("{", "[")) or not words else words
@@ -2552,15 +2582,15 @@ def render_book(model, out_dir, proof=None, utc_offset=None, browser_path=None, 
     """Write book.html, and book.pdf when a browser is installed. Returns (files written, lines to tell the user)."""
     em.validate_model(model, em.load_catalogue())
     zone, data = _zone(utc_offset) if utc_offset else None, load_proof(proof)
-    render = lambda pages: _Book(model, data, zone, pages).html()   # noqa: E731
+    render, tell = lambda pages: _Book(model, data, zone, pages).html(), _same_audit(data, model["manifest"])   # noqa: E731
     os.makedirs(out_dir, exist_ok=True)
     em.write_bytes_atomic(os.path.join(out_dir, "book.html"), render(None).encode("utf-8", "replace"), overwrite)
     import seo_http
     try:
         em.write_bytes_atomic(os.path.join(out_dir, "book.pdf"), book_pdf(render, browser_path), overwrite)
     except seo_http.BROWSER_TROUBLE as e:
-        return ["book.html"], [f"book.pdf was not made: {e}. Open book.html in a browser, choose Print, then Save as PDF."]
-    return ["book.html", "book.pdf"], []
+        return ["book.html"], tell + [f"book.pdf was not made: {e}. Open book.html in a browser, choose Print, then Save as PDF."]
+    return ["book.html", "book.pdf"], tell
 
 
 RENDERERS = {"html": render_html, "pdf": render_pdf, "docx": render_docx, "md": render_markdown,
