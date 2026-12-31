@@ -9,6 +9,8 @@ date-released: "2026-12-31"
 authors:
   - family-names: "Mukherjee"
     given-names: "Rudrabha"
+    orcid: "https://orcid.org/0009-0003-8818-9839"
+doi: "10.5281/zenodo.25831246"
 repository-code: "https://github.com/imrudrabha/organic-visibility-audit-skill-by-rudrabha-mukherjee"
 license:
   - Apache-2.0
