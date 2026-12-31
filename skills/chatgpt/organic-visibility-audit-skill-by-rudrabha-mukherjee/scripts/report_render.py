@@ -171,10 +171,18 @@ TRIED_REASON = {
     "MODEL-REVIEW": ("facts that the public pages do not show", "Share the facts"),
     "RENDER": ("a browser test that was not possible here", "Open the pages in a browser and note what shows"),
     "FIELD-DATA": ("speed data from real visitors, which is not public for this site", "Share a Search Console Core Web Vitals or PageSpeed Insights real-user report"),
-    "SCRIPT-HTML": ("facts that the public pages do not show", "Share the facts"),
-    "SCRIPT-HTTP": ("records or keys that only you have", "Share the record that is named"),
+    "SCRIPT-HTML": ("an answer of the live server that this audit could not see", "Run the scan again on a computer that can reach the website"),
+    "SCRIPT-HTTP": ("an answer of the live server that this audit could not see", "Run the scan again on a computer that can reach the website"),
+    "OWNER-KEY": ("records or keys that only you have", "Share the record that is named"),   # F104 and F105 (IndexNow)
     "SCRIPT-CRAWL": ("pages that this audit did not read", "Run the scan again with a larger page crawl"),
 }
+OWNER_KEYS = ("F104", "F105")
+
+
+def _tried_method(fid, method):
+    return "OWNER-KEY" if fid in OWNER_KEYS else method
+
+
 METHODS_USED = (("MODEL-REVIEW", "page review"), ("RENDER", "browser test"),
                 ("LIVE-SEARCH", "live search"), ("FIELD-DATA", "real-visitor data"), ("OWNER-DATA", "account data"))
 REAL_RESULTS = ("PASS", "WARN", "FAIL", "INFO")   # results that show a method was really used
@@ -363,8 +371,9 @@ def reader(model):
     open_by, tried = {}, {}
     for f in website:
         if f["status"] == "NOT-VERIFIABLE":
-            open_by[f["method"]] = open_by.get(f["method"], 0) + 1
-            tried[f["method"]] = tried.get(f["method"], 0) + 1
+            m = _tried_method(f["factor_id"], f["method"])
+            open_by[m] = open_by.get(m, 0) + 1
+            tried[m] = tried.get(m, 0) + 1
     for method, block in (web.get("by_method") or {}).items():
         if block["unassessed"]:
             open_by[method] = open_by.get(method, 0) + block["unassessed"]
@@ -2336,8 +2345,11 @@ class _Book:
             self.sources[url] = name
         if st == "OPEN":
             words = _capital(_short(_plain_text(f["exception_reason"]), 260)) if f else ""
-            need, how = (TRIED_REASON if f else OPEN_REASON).get(row.get("check_method"), ("more checks", "Run the full audit"))
-            words = (words + " " if words else "") + f"It needs {need}. {how}."
+            need, how = (TRIED_REASON if f else OPEN_REASON).get(
+                _tried_method(fid, row.get("check_method")) if f else row.get("check_method"), ("more checks", "Run the full audit"))
+            if not words or words.startswith("Not available in this audit: "):     # no reason of its own: say the need once
+                words = f"It needs {need}."
+            words = f"{words} {how}."
         else:
             words = _capital(_short(_plain_text(f["exception_reason"] or f["what_we_saw"]), 320))
             words = "This website has nothing of this kind." if words.startswith(("{", "[")) or not words else words
