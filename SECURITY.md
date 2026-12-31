@@ -13,7 +13,7 @@ Please include the version, the file, and the steps that show the problem, and k
 
 ## How the skill keeps you safe
 
-- **It is not a security testing tool.** This tool audits search visibility. It does not attempt logins or test for vulnerabilities. Its standard scan may request one synthetic missing-page address to check HTTP error handling. Do not use the tool for security testing or unauthorised scanning.
+- **It is not a security testing tool.** This tool audits search visibility. It does not attempt logins or test for vulnerabilities. Its standard scan may request one synthetic missing-page address to check HTTP error handling. Do not use the tool for security testing or unauthorised scanning. Do not run live audits of government, protected or other sensitive systems without written permission from the body that is responsible for them.
 - **It only reads.** Its own requests are GET and HEAD. It never fills in forms and never signs in. It runs a page's own code only with `--browser` or `--pictures`: the browser on your computer then opens the page with a new, empty profile. Forms and other requests with data in their body are refused there, but a page can still send data in the address of a request.
 - **It stays where you point it.** It works on the website you choose and refuses private and internal network addresses. Other websites get a request only in three cases: GitHub for the version check, the links on the page with `--outside-links`, and what a page itself loads when the browser opens it. Details: [PRIVACY.md](shared/policies/PRIVACY.md).
 - **It is gentle.** Limits on speed, time, size and number of pages protect the websites you audit and your own computer.

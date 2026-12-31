@@ -1848,10 +1848,10 @@ def _md_cell(text):
 
 def _md_text(text):
     """Escape the characters that would start Markdown structure or HTML in text taken from pages."""
-    t = clean(text).replace("\\", "\\\\")
+    t = " ".join(clean(text).splitlines()).replace("\\", "\\\\")
     for ch in "<>[]`*_":
         t = t.replace(ch, "\\" + ch)
-    return t
+    return re.sub(r"^(\s*)([#=~]|[+-](?=[\s-]))", r"\1\\\2", re.sub(r"^(\s*\d{1,9})([.)]\s)", r"\1\\\2", t))
 
 
 MD_SYMBOL = {"pass": "\u2713", "work": "\u25b2", "bad": "\u2716", "open": "?"}
@@ -1943,14 +1943,13 @@ def render_json(model):
 
 
 FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
-_LEADING_BLANKS = " \t\r\n\u00a0\u3000"
 
 
 def safe_cell(value):
     """A spreadsheet-safe cell: text that could start a formula gets a leading single quote. Leading spaces or
     line breaks do not hide a formula: " =1+1" and "\\n=1+1" are quoted too."""
     s = clean(value)
-    if s.startswith(FORMULA_START) or s.lstrip(_LEADING_BLANKS).startswith(FORMULA_START[:4]):
+    if s.startswith(FORMULA_START) or s.lstrip().startswith(FORMULA_START[:4]):
         return "'" + s
     return s
 

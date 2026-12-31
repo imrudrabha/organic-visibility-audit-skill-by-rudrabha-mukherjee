@@ -17,7 +17,7 @@ import base64, datetime, json, os, pathlib, re, shutil, socket, struct, subproce
 from seo_privacy import mask, mask_url, scrub
 from seo_fetch import (DELAY, RANGE_HEADER, Gate, SafetyError, UA, bare_host, fetch, is_youtube_host, resolve_public,
                        safe_host, safe_split, same_origin_scope, same_site_scope)
-from seo_page import cap, result, shown
+from seo_page import cap, instruction_like, result, shown
 from seo_robots import path_and_query, robots_allows
 
 
@@ -310,7 +310,7 @@ class Browser:
                 "--disable-component-update", "--disable-default-apps", "--mute-audio", "--hide-scrollbars",
                 "--disable-dev-shm-usage", "--disable-quic", "--disable-features=Reporting,NetworkErrorLogging",
                 "--force-webrtc-ip-handling-policy=disable_non_proxied_udp"]
-        self.gate = None if offline else Gate()
+        self.gate = None if offline else Gate(lambda host: any(k[1] == host and not why for k, why in list(self.hosts.items())))
         if offline:
             args += ["--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND"]
         else:                                  # every connection goes through the gate, also to this computer
@@ -526,7 +526,7 @@ class Tab:
 
     def __init__(self, browser, view, scope=None, scripts=True):
         self.b, self.view, self.scope, self.loaded, self.status, self.stopped = browser, view, scope, False, None, None
-        self.requests, self.failed, self.blocked, self.errors, self.main_request = {}, [], [], [], None
+        self.requests, self.failed, self.blocked, self.errors, self.main_request, self.frame = {}, [], [], [], None, None
         self.context = browser.call("Target.createBrowserContext", {"disposeOnDetach": True})["browserContextId"]
         target = browser.call("Target.createTarget", {"url": "about:blank", "browserContextId": self.context})["targetId"]
         self.s = browser.call("Target.attachToTarget", {"targetId": target, "flatten": True})["sessionId"]
@@ -538,7 +538,7 @@ class Tab:
                                ("Fetch.enable", ONLY_WEB),
                                ("Emulation.setDeviceMetricsOverride", v), (FINGER, {"enabled": v["mobile"]}),
                                ("Emulation.setScriptExecutionDisabled", {"value": not scripts}),
-                               ("Page.addScriptToEvaluateOnNewDocument", {"source": WATCH_JS})):
+                               ("Page.addScriptToEvaluateOnNewDocument", {"source": WATCH_JS, "worldName": WORLD})):
             browser.call(method, params, self.s)
         ua = self.value("navigator.userAgent") or ""
         if v["mobile"]:
@@ -596,7 +596,10 @@ class Tab:
             raise BrowserError(f"the page was not opened: {self.stopped or 'no answer'}")
 
     def value(self, js):
-        r = self.b.call("Runtime.evaluate", {"expression": js, "returnByValue": True, "awaitPromise": True}, self.s)
+        params = {"expression": js, "returnByValue": True, "awaitPromise": True}
+        if self.frame:                         # a world of its own: the page's scripts cannot change what is measured
+            params["contextId"] = self.b.call("Page.createIsolatedWorld", {"frameId": self.frame, "worldName": WORLD}, self.s)["executionContextId"]
+        r = self.b.call("Runtime.evaluate", params, self.s)
         if "exceptionDetails" in r:
             raise BrowserError("a test did not run on this page")
         return (r.get("result") or {}).get("value")
@@ -610,6 +613,7 @@ class Tab:
         return when
 
 
+WORLD = "organic-visibility-audit"
 WATCH_JS = """(()=>{const o=window.__ova={lcp:null,cls:0,long:0,longest:0};const w=(t,f)=>{try{new PerformanceObserver(l=>
 l.getEntries().forEach(f)).observe({type:t,buffered:true})}catch(e){}};
 w('largest-contentful-paint',e=>o.lcp={ms:Math.round(e.startTime),part:e.element?e.element.tagName.toLowerCase():'',file:e.url||''});
@@ -712,8 +716,10 @@ class Proof:
 
     def save(self):
         tmp = self.file + ".tmp"
-        with open(tmp, "w", encoding="utf-8", errors="backslashreplace") as f:
-            json.dump(scrub(self.data), f, indent=1, ensure_ascii=False)
+        if os.path.lexists(tmp):
+            os.remove(tmp)                     # a rest of an earlier run, or a link: never written through
+        with open(tmp, "x", encoding="utf-8", errors="backslashreplace") as f:
+            json.dump(scrub(self.data, instruction_like), f, indent=1, ensure_ascii=False)
         for wait in (0.2, 0.5, 1, 2, None):    # on Windows another program (a virus scanner) can hold the file briefly
             try:
                 return os.replace(tmp, self.file)
@@ -880,10 +886,12 @@ def browser_results(pages, groups=None, version=""):
     ratio = lambda a, b: a / b if b else 1.0   # noqa: E731
     # ---- the page with and without its scripts
     share = [round(100 * min(1.0, ratio(ns(p)["text_length"], pc(p)["text_length"]))) for p in full]
+    empty = not any(pc(p)["text_length"] for p in full)
     thin = _where(full, lambda p: ratio(ns(p)["text_length"], pc(p)["text_length"]) < 0.5)
-    add("F167", "WARN" if thin else "PASS" if min(share) >= 90 else "INFO",
+    add("F167", "WARN" if thin else "PASS" if min(share) >= 90 and not empty else "INFO",
         {"text_without_scripts_percent": {"lowest": min(share), "highest": max(share)}, "pages_that_need_scripts": thin},
         "On the listed pages, more than half of the text appears only after scripts run." if thin else
+        "No text was found on the opened pages, with or without scripts." if empty else
         "The text is in the page before any script runs." if min(share) >= 90 else
         "Part of the text appears only after scripts run. Check that it is not the main content.")
     keys = ("title", "canonical", "robots", "h1")
@@ -893,9 +901,10 @@ def browser_results(pages, groups=None, version=""):
         "Scripts change the listed parts. Search engines may read the first version." if differ else
         "Title, canonical address, robots tag and main heading are the same before and after scripts run.")
     links = _where(full, lambda p: pc(p)["links"] and ratio(ns(p)["links"], pc(p)["links"]) < 0.5)
-    add("F172", "WARN" if links else "PASS" if all(ratio(ns(p)["links"], pc(p)["links"]) >= 0.9 for p in full) else "INFO",
+    add("F172", "WARN" if links else "INFO" if not any(pc(p)["links"] for p in full) else "PASS" if all(ratio(ns(p)["links"], pc(p)["links"]) >= 0.9 for p in full) else "INFO",
         {"links_on_the_start_page": pc(full[0])["links"], "links_without_scripts": ns(full[0])["links"], "pages_that_need_scripts": links},
         "On the listed pages, most links appear only after scripts run." if links else
+        "No link was found on the opened pages." if not any(pc(p)["links"] for p in full) else
         "Links are in the page as normal links, without a click, a scroll or a script."
         if all(ratio(ns(p)["links"], pc(p)["links"]) >= 0.9 for p in full) else "Some links appear only after scripts run.")
     late = [round(100 * (ratio(pc(p).get("text_length_after_scroll", pc(p)["text_length"]), pc(p)["text_length"]) - 1)) for p in full]
